@@ -1,0 +1,11 @@
+{
+  "name": "tiny-prototype",
+  "version": "1.0.0",
+  "description": "Tiny Prototype — Cozy Korean Life Game",
+  "private": true,
+  "scripts": {
+    "extract": "node scripts/extract-audio.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

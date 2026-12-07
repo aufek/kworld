@@ -1,0 +1,5 @@
+audit-shots/
+verify-out/
+node_modules/
+tiny-prototype.html
+.DS_Store

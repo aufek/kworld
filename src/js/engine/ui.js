@@ -1,0 +1,333 @@
+(function () {
+  var TT = (window.TT = window.TT || {});
+
+  function $(sel, ctx) {
+    return (ctx || document).querySelector(sel);
+  }
+
+  function $$(sel, ctx) {
+    return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
+  }
+
+  function updateDialogueUI(ko, en, rom) {
+    var dKo = $("#dialogueKo");
+    var dRom = $("#dialogueRom");
+    var dEn = $("#dialogueEn");
+    if (dKo) dKo.textContent = ko || "";
+    if (dRom) {
+      var showRom = !!(rom && TT.state && TT.state.data.romOn);
+      dRom.hidden = !showRom;
+      dRom.textContent = showRom ? rom : "";
+    }
+    if (dEn) dEn.textContent = en || "";
+    var box = $("#dialogueBox");
+    if (box) {
+      box.classList.remove("pop");
+      void box.offsetWidth;
+      box.classList.add("pop");
+    }
+  }
+
+  function say(ko, en, rom, gender, opts) {
+    if (gender && typeof gender === "object") {
+      opts = gender;
+      gender = "female";
+    }
+    gender = gender || "female";
+    opts = opts || { priority: "tap" };
+    if (TT.state) {
+      TT.state.data.lastKo = ko;
+      TT.state.data.lastEn = en || "";
+      TT.state.data.lastRom = rom || "";
+      TT.state.data.lastGender = gender;
+      TT.state.recordWord(ko, en, rom);
+    }
+    updateDialogueUI(ko, en, rom);
+    if (TT.audio) TT.audio.speakKO(ko, gender, opts);
+  }
+
+  function sayName(ko, en, rom, opts) {
+    opts = opts || { priority: "tap" };
+    if (TT.state) {
+      TT.state.data.lastKo = ko;
+      TT.state.data.lastEn = en || "";
+      TT.state.data.lastRom = rom || "";
+      TT.state.data.lastGender = "female";
+      TT.state.recordWord(ko, en, rom);
+    }
+    updateDialogueUI(ko, ko + (en ? " — " + en : ""), rom);
+    if (TT.audio) TT.audio.speakKO(ko, "female", opts);
+    if (TT.WORLD && TT.WORLD.isStore && TT.WORLD.isStore(TT.state.data.place) && window.innerWidth > 600) {
+      displayBubble($("#bubbleStore"), ko, en, rom);
+    }
+  }
+
+  function resolveAnchor(el) {
+    if (!el) return null;
+    var anchorSel = el.getAttribute("data-anchor");
+    if (anchorSel) return $(anchorSel);
+    var map = {
+      bubbleStore: "#storeChar",
+      bubbleKeeper: "#storeKeeper",
+      bubbleCloset: "#closetChar",
+      bubblePlayer: "#shopChar",
+      bubbleCustomer: "#customer",
+      bubbleTeacher: "#schoolTeacher",
+      bubbleSchool: "#schoolChar",
+      bubblePlay: "#playChar",
+      bubbleBakery: "#bakeryChar",
+      bubbleBaker: "#bakeryChef",
+      bubblePark: "#parkChar",
+      bubbleHome: "#homeChar"
+    };
+    return map[el.id] ? $(map[el.id]) : null;
+  }
+
+  function anchorBubble(el) {
+    var stage = $("#stage");
+    var anchor = resolveAnchor(el);
+    if (!stage || !anchor) return;
+    var sr = stage.getBoundingClientRect();
+    var ar = anchor.getBoundingClientRect();
+    if (!sr.width || !sr.height) return;
+    var cx = ar.left + ar.width / 2 - sr.left;
+    var topY = ar.top - sr.top;
+
+    var maxBubbleW = Math.min(220, sr.width * 0.56);
+    var halfW = maxBubbleW / 2;
+    var clampedX = Math.max(halfW + 10, Math.min(sr.width - halfW - 10, cx));
+    var bottomPx = sr.height - topY + 10;
+    bottomPx = Math.max(40, Math.min(sr.height - 76, bottomPx));
+
+    el.style.left = clampedX + "px";
+    el.style.top = "auto";
+    el.style.bottom = bottomPx + "px";
+    var tailOffset = Math.max(-halfW + 18, Math.min(halfW - 18, cx - clampedX));
+    el.style.setProperty("--tail-x", tailOffset + "px");
+  }
+
+  function displayBubble(el, ko, en, rom) {
+    if (!el) return;
+    var bKo = el.querySelector(".b-ko");
+    var bRom = el.querySelector(".b-rom");
+    var bEn = el.querySelector(".b-en");
+    if (bKo) bKo.textContent = ko || "";
+    if (bRom) {
+      var showRom = !!(rom && TT.state && TT.state.data.romOn);
+      bRom.hidden = !showRom;
+      bRom.textContent = showRom ? rom : "";
+    }
+    if (bEn) bEn.textContent = en || "";
+
+    anchorBubble(el);
+    el.classList.add("show");
+    anchorBubble(el);
+
+    if (el.__hideTimer) clearTimeout(el.__hideTimer);
+    el.__hideTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2800);
+  }
+
+  function bubbleSay(el, ko, en, rom, gender, opts) {
+    displayBubble(el, ko, en, rom);
+    say(ko, en, rom, gender, opts);
+  }
+
+  function hideBubbles() {
+    $$(".bubble").forEach(function (b) {
+      b.classList.remove("show");
+    });
+  }
+
+  var HEART_SVG =
+    '<svg width="22" height="20" viewBox="0 0 24 22"><path d="M12 20 C4 14 2 9 4.5 5.5 C6.5 2.8 10.5 3 12 6 C13.5 3 17.5 2.8 19.5 5.5 C22 9 20 14 12 20Z" fill="#ff6b9d"/></svg>';
+  var COIN_SVG =
+    '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#d9a40f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#d9a40f" stroke-width="2"/></svg>';
+  var STAR_SVG =
+    '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 l2.8 6.2 6.7.6 -5 4.4 1.5 6.6 L12 16.4 6 19.8 7.5 13.2 2.5 8.8 9.2 8.2Z" fill="#ffc93c" stroke="#d9a40f" stroke-width="1.4"/></svg>';
+
+  function floaty(sceneId, svg, xPct, yPct) {
+    var scene = document.getElementById(sceneId);
+    if (!scene) return;
+    var el = document.createElement("div");
+    el.className = "floaty";
+    el.innerHTML = svg;
+    el.style.left = (xPct != null ? xPct : 50) + "%";
+    el.style.bottom = (yPct != null ? yPct : 44) + "%";
+    scene.appendChild(el);
+    setTimeout(function () {
+      el.remove();
+    }, 1150);
+  }
+
+  function hearts(sceneId, xPct) {
+    var base = xPct != null ? xPct : 46;
+    floaty(sceneId, HEART_SVG, base - 10, 44);
+    setTimeout(function () {
+      floaty(sceneId, HEART_SVG, base + 10, 48);
+    }, 140);
+    setTimeout(function () {
+      floaty(sceneId, HEART_SVG, base, 52);
+    }, 280);
+  }
+
+  function coinsBurst(sceneId, xPct) {
+    var base = xPct != null ? xPct : 52;
+    [0, 110, 220].forEach(function (delay, i) {
+      setTimeout(function () {
+        floaty(sceneId, COIN_SVG, base + (i - 1) * 7, 46 + i * 3);
+      }, delay);
+    });
+  }
+
+  function confetti(sceneId) {
+    var scene = document.getElementById(sceneId);
+    if (!scene) return;
+    var colors = ["#ff6b9d", "#ffc93c", "#3ecf8e", "#4db8ff", "#b388ff", "#ff8a5b"];
+    for (var i = 0; i < 16; i++) {
+      (function (idx) {
+        var dot = document.createElement("div");
+        dot.className = "confetti-piece";
+        dot.style.left = 10 + Math.random() * 80 + "%";
+        dot.style.top = 12 + Math.random() * 35 + "%";
+        dot.style.background = colors[idx % colors.length];
+        dot.style.setProperty("--dx", (Math.random() - 0.5) * 90 + "px");
+        dot.style.setProperty("--dy", 60 + Math.random() * 90 + "px");
+        dot.style.setProperty("--rot", (Math.random() - 0.5) * 360 + "deg");
+        scene.appendChild(dot);
+        setTimeout(function () {
+          dot.remove();
+        }, 1200);
+      })(i);
+    }
+  }
+
+  var toastTimer = null;
+  function hideToast() {
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    var el = $("#stageToast");
+    if (el) el.classList.remove("show");
+  }
+  function toast(msg, kind) {
+    var el = $("#stageToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "stage-toast show" + (kind ? " " + kind : "");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2400);
+  }
+
+  function bounce(el, cls) {
+    if (!el) return;
+    var c = cls || "bounce";
+    el.classList.remove(c);
+    void el.offsetWidth;
+    el.classList.add(c);
+    setTimeout(function () {
+      el.classList.remove(c);
+    }, 620);
+  }
+
+  function refreshCharacters() {
+    if (!TT.art || !TT.art.renderCharacter || !TT.state) return;
+    var d = TT.state.data;
+    var scale = d.charSize || 1;
+    $$("[data-char-slot]").forEach(function (slot) {
+      var bw = parseFloat(slot.getAttribute("data-bw")) || 88;
+      var bh = parseFloat(slot.getAttribute("data-bh")) || 116;
+      var allowSize = slot.getAttribute("data-scalable") !== "false";
+      var w = Math.round(bw * (allowSize ? scale : 1));
+      var h = Math.round(bh * (allowSize ? scale : 1));
+      var mode = slot.getAttribute("data-pose-mode") || "";
+      slot.innerHTML = TT.art.renderCharacter({
+        outfit: d.outfit,
+        hair: d.hair,
+        hairColor: d.hairColor,
+        skinTone: d.skinTone,
+        expression: d.expression,
+        accessories: d.accessories,
+        pose: mode || d.pose,
+        width: w,
+        height: h
+      });
+    });
+  }
+
+  function renderCoins() {
+    if (!TT.state) return;
+    var c = $("#coinCount");
+    if (c) c.textContent = TT.state.data.coins;
+    var box = $("#coinBox");
+    if (box) {
+      box.classList.remove("bump");
+      void box.offsetWidth;
+      box.classList.add("bump");
+    }
+  }
+
+  function updateBagBadge() {
+    if (!TT.state || !TT.DATA) return;
+    var d = TT.state.data;
+    var unplacedFurn = Object.keys(d.ownedFurniture || {}).filter(function (k) {
+      return d.ownedFurniture[k] && !TT.state.isFurniturePlaced(k);
+    }).length;
+    var badge = $("#bagCount");
+    if (badge) {
+      badge.hidden = !unplacedFurn;
+      badge.textContent = unplacedFurn;
+    }
+  }
+
+  function updateQuestBadge() {
+    if (!TT.state || !TT.QUESTS) return;
+    var claimable = TT.QUESTS.QUESTS.filter(function (q) {
+      return !TT.state.data.questClaimed[q.id] && (TT.state.data.questProgress[q.progressKey] || 0) >= q.target;
+    }).length;
+    var badge = $("#questBadge");
+    if (badge) {
+      badge.hidden = !claimable;
+      badge.textContent = claimable;
+    }
+  }
+
+  function updateWordBadge() {
+    if (!TT.state) return;
+    var count = Object.keys(TT.state.data.discoveredWords || {}).length;
+    var badge = $("#bookBadge");
+    if (badge) {
+      badge.hidden = !count;
+      badge.textContent = count;
+    }
+  }
+
+  TT.ui = {
+    $: $,
+    $$: $$,
+    HEART_SVG: HEART_SVG,
+    COIN_SVG: COIN_SVG,
+    STAR_SVG: STAR_SVG,
+    say: say,
+    sayName: sayName,
+    displayBubble: displayBubble,
+    bubbleSay: bubbleSay,
+    hideBubbles: hideBubbles,
+    floaty: floaty,
+    hearts: hearts,
+    coinsBurst: coinsBurst,
+    confetti: confetti,
+    toast: toast,
+    hideToast: hideToast,
+    bounce: bounce,
+    refreshCharacters: refreshCharacters,
+    renderCoins: renderCoins,
+    updateBagBadge: updateBagBadge,
+    updateQuestBadge: updateQuestBadge,
+    updateWordBadge: updateWordBadge
+  };
+})();

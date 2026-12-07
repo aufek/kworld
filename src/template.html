@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Tiny Prototype — Cozy Korean Life Game</title>
+<!-- {{STYLES}} -->
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span>🌸 Tiny Prototype</span>
+      <small>Cozy Korean World</small>
+    </div>
+
+    <nav class="places" role="tablist" aria-label="Choose a place">
+      <button class="place-btn active" id="tabHome" data-place-tab="home" role="tab" aria-selected="true">
+        <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M2 11 L12 2 L22 11 Z" fill="#e84e4e"/><rect x="5" y="10" width="14" height="10" fill="#ffd9a8"/><rect x="10" y="14" width="4" height="6" fill="#a96f35"/></svg>
+        Home · 우리 집
+      </button>
+      <button class="place-btn" id="tabShop" data-place-tab="shop" role="tab" aria-selected="false">
+        <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M3 3 h18 l-2 6 H5 Z" fill="#ff6b6b"/><rect x="5" y="9" width="14" height="11" fill="#dff7e8"/><rect x="10" y="13" width="4" height="7" fill="#157347"/></svg>
+        My Shop · 내 가게
+      </button>
+      <button class="place-btn" id="tabMap" data-place-tab="map" role="tab" aria-selected="false">
+        <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 C12 21 4 13.5 4 8.5 A8 7 0 1 1 20 8.5 C20 13.5 12 21 12 21Z" fill="#4db8ff"/><circle cx="12" cy="8.5" r="3" fill="#fff"/></svg>
+        Map · 지도
+      </button>
+    </nav>
+
+    <button class="pill-btn" id="bookBtn" aria-label="Korean Word Book">
+      📖 Words <span class="badge-dot" id="bookBadge" hidden>0</span>
+    </button>
+    <button class="pill-btn" id="questsBtn" aria-label="Cozy Quests">
+      ⭐ Quests <span class="badge-dot" id="questBadge" hidden>0</span>
+    </button>
+    <button class="pill-btn on" id="voiceToggle" aria-pressed="true" aria-label="Toggle Korean Voice">🔊 Voice</button>
+    <button class="pill-btn on" id="sfxToggle" aria-pressed="true" aria-label="Toggle Sound Effects">🎵 SFX</button>
+    <button class="pill-btn on" id="romToggle" aria-pressed="true" aria-label="Toggle Romanization">Aa Rom</button>
+    <button class="pill-btn on" id="labelsToggle" aria-pressed="true" aria-label="Toggle Scene Labels">🏷️ Labels</button>
+    <div class="coins" id="coinBox" aria-label="Coins">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#d9a40f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#d9a40f" stroke-width="2"/></svg>
+      <span id="coinCount">15</span>
+    </div>
+  </header>
+
+  <div class="hint-bar">
+    <p class="hint" id="hintText">Your 4-room house! <b>Drag furniture &amp; pets</b>, tap furniture to interact, or tap foods below to eat together.</p>
+    <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
+  </div>
+
+  <main class="stage" id="stage">
+
+    <!-- HOME -->
+    <section class="scene on" id="sceneHome" aria-label="Our Home">
+      <div class="room-backdrop" id="homeBackdrop"></div>
+      <div class="pill-row room-tabs" id="homeRoomTabs" role="tablist" aria-label="Rooms"></div>
+      <div class="pill-row home-tools">
+        <button class="pill-btn" id="homeTimeBtn" aria-label="Switch time of day">☀️ Day</button>
+        <button class="pill-btn" id="bagBtn" aria-label="Open Bag">
+          🎒 Bag <span class="badge-dot" id="bagCount" hidden>0</span>
+        </button>
+      </div>
+      <button class="stage-btn" id="closetBtnHome" aria-label="Open Closet">
+        🚪 옷장 · Closet
+      </button>
+      <div id="homeItemsLayer"></div>
+      <div id="homePetsLayer"></div>
+      <div class="actor" id="homeChar" data-char-slot data-bw="86" data-bh="112" aria-label="Your character"></div>
+      <div id="homePlate" hidden></div>
+      <div class="bubble" id="bubbleHome" data-anchor="#homeChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="piano-modal" id="pianoModal" aria-label="Mini Piano">
+        <div class="piano-card">
+          <h3 class="piano-title">🎹 피아노 · Cozy Mini Piano</h3>
+          <div class="piano-keys" id="pianoKeys"></div>
+          <button class="piano-close" id="pianoCloseBtn">Done · 닫기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSET -->
+    <section class="scene" id="sceneCloset" aria-label="My Closet">
+      <button class="stage-btn" id="closetBackBtn" aria-label="Back to Home">← 우리 집 · Home</button>
+      <div class="actor" id="closetChar" data-char-slot data-bw="126" data-bh="164" aria-label="Your character in the mirror"></div>
+      <div class="pill-row" id="closetTabs" role="tablist" aria-label="Closet categories"></div>
+      <div id="closetGridStage"></div>
+      <div class="bubble" id="bubbleCloset" data-anchor="#closetChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- MY SHOP -->
+    <section class="scene" id="sceneShop" aria-label="My Shop">
+      <div class="shop-window"></div>
+      <div id="shelfGoods" aria-label="Items for sale"></div>
+      <div class="actor" id="shopChar" data-char-slot data-bw="88" data-bh="114" aria-label="You, the shopkeeper"></div>
+      <div id="counterDisplay" aria-hidden="true"></div>
+      <div class="actor" id="customer" aria-hidden="true"></div>
+      <div id="inShopControls">
+        <button class="open-btn" id="openShopBtn">Open Shop · 가게 열기</button>
+        <button class="auto-btn" id="autoHelperBtn" aria-pressed="false">🤖 Helper: Off</button>
+        <div class="streak-badge" id="shopStreak">⭐ Streak: 0</div>
+      </div>
+      <div class="bubble" id="bubblePlayer" data-anchor="#shopChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleCustomer" data-anchor="#customer" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- MAP -->
+    <section class="scene" id="sceneMap" aria-label="World Map">
+      <div class="map-svg" id="mapBackdrop"></div>
+      <div id="mapBuildings"></div>
+      <div id="mapPin" aria-hidden="true"></div>
+      <div id="mapTraveler" aria-hidden="true"></div>
+    </section>
+
+    <!-- BUYING STORES (Hair, Clothing, Bike, Car, Furniture, Pet Shop) -->
+    <section class="scene" id="sceneStore" aria-label="Town Store">
+      <div id="storeWall"></div>
+      <div id="storeFloor"></div>
+      <div id="storeFixtures"></div>
+      <div id="storeSign">가게</div>
+      <div class="pill-row" id="storeCategoryTabs"></div>
+      <div id="storeShowcase"></div>
+      <div class="actor" id="storeChar" data-char-slot data-bw="84" data-bh="110" aria-label="Your character"></div>
+      <button class="actor" id="storeKeeper" aria-label="Talk to the shopkeeper"></button>
+      <aside id="cartPanel" aria-label="Shopping Cart">
+        <button class="cart-head cart-toggle" id="cartToggleBtn" type="button" aria-expanded="true" aria-label="Toggle Shopping Cart">
+          <span class="cart-icon" aria-hidden="true">🛒</span>
+          <span class="cart-label">Cart</span>
+          <span class="cart-count" id="cartCount">0</span>
+          <span class="cart-chev" aria-hidden="true"></span>
+        </button>
+        <div class="cart-body">
+          <div class="cart-list" id="cartList"></div>
+        </div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotal">0 coins</span>
+        </div>
+        <div class="cart-actions">
+          <button class="buy-btn primary" id="checkoutBtn" disabled>Pay · 사기</button>
+        </div>
+      </aside>
+      <div class="bubble" id="bubbleStore" data-anchor="#storeChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleKeeper" data-anchor="#storeKeeper" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- SCHOOL -->
+    <section class="scene" id="sceneSchool" aria-label="Korean School">
+      <div id="schoolWall"></div>
+      <div id="schoolFloor"></div>
+      <button class="stage-btn" id="playgroundGate" aria-label="Go outside to Playground">🎠 놀이터 · Playground →</button>
+      <div class="pill-row" id="schoolTabs" role="tablist" aria-label="School lessons"></div>
+      <div id="schoolContent"></div>
+      <button class="actor" id="schoolTeacher" aria-label="Talk to Ms Kim"></button>
+      <div class="actor" id="schoolChar" data-char-slot data-bw="82" data-bh="108" aria-label="Your character at school"></div>
+      <div class="bubble" id="bubbleTeacher" data-anchor="#schoolTeacher" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleSchool" data-anchor="#schoolChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- PLAYGROUND -->
+    <section class="scene" id="scenePlayground" aria-label="Playground">
+      <div id="playSky"></div>
+      <div id="playGrass"></div>
+      <button class="stage-btn" id="classroomBtn" aria-label="Back to Classroom">← 교실 · Classroom</button>
+      <button class="equip" id="equipSlide" aria-label="Slide"></button>
+      <button class="equip" id="equipSwing" aria-label="Swing"></button>
+      <button class="equip" id="equipSeesaw" aria-label="Seesaw"></button>
+      <button class="equip" id="equipSandbox" aria-label="Sandbox"></button>
+      <button class="equip" id="equipTrampoline" aria-label="Trampoline"></button>
+      <div id="butterfliesLayer"></div>
+      <div class="actor" id="playChar" data-char-slot data-bw="76" data-bh="100" aria-label="Your character playing"></div>
+      <div class="bubble" id="bubblePlay" data-anchor="#playChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- BAKERY -->
+    <section class="scene" id="sceneBakery" aria-label="Bakery">
+      <div id="bakeryBg"></div>
+      <button class="actor" id="bakeryChef" aria-label="Talk to Chef Minho"></button>
+      <div class="actor" id="bakeryChar" data-char-slot data-bw="84" data-bh="110" aria-label="Your character at the bakery"></div>
+      <div id="bakeryCounter">
+        <div class="cake-preview" id="cakePreview"></div>
+        <div class="snacks" id="bakerySnacks"></div>
+      </div>
+      <div class="bubble" id="bubbleBaker" data-anchor="#bakeryChef" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleBakery" data-anchor="#bakeryChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- PARK -->
+    <section class="scene" id="scenePark" aria-label="Cozy Town Park">
+      <div id="parkBg"></div>
+      <div id="parkPond" role="button" tabindex="0" aria-label="Pond"></div>
+      <div id="parkDucks"></div>
+      <button class="equip" id="parkFlowers" aria-label="Water flowers"></button>
+      <button class="equip" id="parkPicnic" aria-label="Picnic mat"></button>
+      <div id="parkBobber" hidden></div>
+      <button class="stage-btn" id="parkFishBtn">🎣 Cast Line · 낚시하기</button>
+      <div class="actor" id="parkChar" data-char-slot data-bw="80" data-bh="104" aria-label="Your character at the park"></div>
+      <div class="bubble" id="bubblePark" data-anchor="#parkChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- BAG DRAWER -->
+    <aside id="panelInventory" aria-label="My Bag">
+      <header class="inv-head">
+        <span>🎒 내 가방 · My Bag</span>
+        <button class="inv-close close-btn" id="bagCloseBtn" aria-label="Close Bag">✕</button>
+      </header>
+      <span class="inv-hint">Tap an item or drag it into your room!</span>
+      <div class="inv-tabs" id="bagTabs"></div>
+      <div class="inv-grid" id="inventoryGrid"></div>
+    </aside>
+  </main>
+
+  <!-- DIALOGUE PANEL -->
+  <section class="dialogue" id="dialogueBox" role="status" aria-live="polite">
+    <div class="dialogue-ko" id="dialogueKo">안녕하세요!</div>
+    <div class="dialogue-rom" id="dialogueRom">annyeonghaseyo!</div>
+    <div class="dialogue-en" id="dialogueEn">Hello! Tap anything to hear Korean.</div>
+    <div class="dialogue-tools">
+      <button class="speak-again" id="speakAgain" aria-label="Hear Korean again">🔊 Hear Again</button>
+      <button class="speed-btn" id="slowSpeechToggle" aria-pressed="false" aria-label="Toggle slow pronunciation">🐢 Normal</button>
+    </div>
+  </section>
+
+  <!-- CONTEXTUAL ACTION DOCK -->
+  <section id="actionDock" aria-label="Scene actions"></section>
+
+  <footer class="foot">
+    <p>Tiny Prototype v2 · Cozy Korean Life Game · All progress saves automatically on this device.</p>
+    <button class="reset-btn" id="resetSaveBtn">Start over — erase saved game</button>
+  </footer>
+</div>
+
+<!-- WORD BOOK & QUESTS MODAL -->
+<div id="modalBackdrop" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <h2 class="modal-title" id="modalTitle">📖 Word Book &amp; Quests</h2>
+      <button class="modal-close close-btn" id="modalCloseBtn" aria-label="Close">✕</button>
+    </header>
+    <div class="modal-tabs" id="modalTabs"></div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- {{SCRIPT}} -->
+</body>
+</html>

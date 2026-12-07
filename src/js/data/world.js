@@ -1,0 +1,377 @@
+(function () {
+  var TT = (window.TT = window.TT || {});
+
+  var PLACES = {
+    home: {
+      key: "home",
+      ko: "우리 집",
+      en: "Our Home",
+      rom: "uri jip",
+      hint: "Your 4-room house! <b>Drag furniture &amp; pets</b>, tap furniture to interact, or tap foods below to eat together.",
+      isStore: false
+    },
+    closet: {
+      key: "closet",
+      ko: "옷장",
+      en: "My Closet",
+      rom: "otjang",
+      hint: "Your dressing room! Switch outfits, accessories, skin tone, expressions, size, and companion pets.",
+      isStore: false
+    },
+    shop: {
+      key: "shop",
+      ko: "내 가게",
+      en: "My Shop",
+      rom: "nae gage",
+      hint: "Your cozy shop! Open the shop, read what customers ask for in Korean, and tap the matching item on the shelf.",
+      isStore: false
+    },
+    map: {
+      key: "map",
+      ko: "지도",
+      en: "World Map",
+      rom: "jido",
+      hint: "Tap any building on the town loop to walk, ride your bike, or drive your car there!",
+      isStore: false
+    },
+    hair: {
+      key: "hair",
+      ko: "미용실",
+      en: "Hairdresser",
+      rom: "miyongsil",
+      hint: "Welcome to Mrs Seo's Salon! Tap hairstyles to preview &amp; add to cart, or dye your hair color for free.",
+      isStore: true
+    },
+    clothing: {
+      key: "clothing",
+      ko: "옷 가게",
+      en: "Clothing Shop",
+      rom: "ot gage",
+      hint: "Welcome to Hana's Boutique! Tap outfits &amp; accessories to try them on and add them to your cart.",
+      isStore: true
+    },
+    bike: {
+      key: "bike",
+      ko: "자전거 가게",
+      en: "Bike Shop",
+      rom: "jajeongeo gage",
+      hint: "Welcome to Mr Jun's Bike Shop! Pick a bike or scooter to ride faster along the town map.",
+      isStore: true
+    },
+    car: {
+      key: "car",
+      ko: "자동차 가게",
+      en: "Car Shop",
+      rom: "jadongcha gage",
+      hint: "Welcome to Mr Dae's Car Showroom! Pick a car, ice cream truck, or cozy camper for the road.",
+      isStore: true
+    },
+    furniture: {
+      key: "furniture",
+      ko: "가구 가게",
+      en: "Furniture Shop",
+      rom: "gagu gage",
+      hint: "Welcome to Aunt Mi's Home Shop! Buy furniture, interactive toys, and wallpapers for your 4 rooms.",
+      isStore: true
+    },
+    petshop: {
+      key: "petshop",
+      ko: "동물 가게",
+      en: "Pet Shop",
+      rom: "dongmul gage",
+      hint: "Welcome to Suji's Pet Corner! Adopt cute companions and pet accessories for your home.",
+      isStore: true
+    },
+    school: {
+      key: "school",
+      ko: "학교",
+      en: "School",
+      rom: "hakgyo",
+      hint: "Welcome to Ms Kim's Classroom! Learn Hangul letters, build syllables, play the listening quiz, or study flashcards.",
+      isStore: false
+    },
+    playground: {
+      key: "playground",
+      ko: "놀이터",
+      en: "Playground",
+      rom: "noriteo",
+      hint: "Recess time! Tap the slide, swing, seesaw, sandbox, trampoline, or fluttering butterflies.",
+      isStore: false
+    },
+    bakery: {
+      key: "bakery",
+      ko: "빵집",
+      en: "Bakery",
+      rom: "ppangjip",
+      hint: "Chef Minho's Bakery! Decorate a custom Korean cake or taste warm street snacks.",
+      isStore: false
+    },
+    park: {
+      key: "park",
+      ko: "공원",
+      en: "Park",
+      rom: "gongwon",
+      hint: "Cozy Town Park! Feed the ducks, water the flowers, relax on the picnic mat, or go fishing in the pond.",
+      isStore: false
+    }
+  };
+
+  var PLACE_KO = {};
+  var PLACE_EN = {};
+  var PLACE_ROM = {};
+  Object.keys(PLACES).forEach(function (k) {
+    PLACE_KO[k] = PLACES[k].ko;
+    PLACE_EN[k] = PLACES[k].en;
+    PLACE_ROM[k] = PLACES[k].rom;
+  });
+
+  function isStore(place) {
+    return !!(PLACES[place] && PLACES[place].isStore);
+  }
+
+  var STORES = {
+    hair: { sign: "미용실 · Hairdresser", wall: "#ffe0ec", floor: "#ffd3e2" },
+    clothing: { sign: "옷 가게 · Clothing Shop", wall: "#efe3ff", floor: "#f3cfa6" },
+    bike: { sign: "자전거 가게 · Bike Shop", wall: "#dff1ff", floor: "#c9d3e0" },
+    car: { sign: "자동차 가게 · Car Shop", wall: "#e4e8f0", floor: "#b8c0cf" },
+    furniture: { sign: "가구 가게 · Furniture Shop", wall: "#fff0d0", floor: "#e0b07a" },
+    petshop: { sign: "동물 가게 · Pet Shop", wall: "#dff7e8", floor: "#f4e4c4" }
+  };
+
+  var MAP_VIEW = { w: 840, h: 480 };
+
+  var ROAD_LOOP = [
+    { k: "home", x: 108, y: 120 },
+    { k: "hair", x: 256, y: 88 },
+    { k: "clothing", x: 420, y: 82 },
+    { k: "bike", x: 584, y: 88 },
+    { k: "petshop", x: 732, y: 124 },
+    { k: "car", x: 732, y: 266 },
+    { k: "bakery", x: 646, y: 348 },
+    { k: "furniture", x: 488, y: 358 },
+    { k: "shop", x: 320, y: 358 },
+    { k: "park", x: 170, y: 332 },
+    { k: "school", x: 108, y: 228 }
+  ];
+
+  var MAP_BUILDINGS = ROAD_LOOP.map(function (pt) {
+    var p = PLACES[pt.k];
+    return {
+      key: pt.k,
+      x: pt.x,
+      y: pt.y,
+      xPct: +((pt.x / MAP_VIEW.w) * 100).toFixed(2),
+      yPct: +((pt.y / MAP_VIEW.h) * 100).toFixed(2),
+      ko: p.ko,
+      en: p.en,
+      rom: p.rom
+    };
+  });
+
+  var PLACE_POS = {};
+  MAP_BUILDINGS.forEach(function (b) {
+    PLACE_POS[b.key] = { x: b.xPct, y: b.yPct };
+  });
+  PLACE_POS.closet = PLACE_POS.home;
+  PLACE_POS.playground = PLACE_POS.school;
+
+  var SHOPKEEPERS = {
+    hair: {
+      tag: "서 선생님 · Mrs Seo",
+      gender: "female",
+      skin: "#ffd9bf",
+      hairC: "#4a2f22",
+      hair: "bun",
+      outfit: "party",
+      h: 118,
+      glasses: false,
+      greetKo: "어서 오세요! 머리 하러 오셨죠?",
+      greetEn: "Welcome! Here to have your hair done? (Mrs Seo)",
+      greetRom: "eoseo oseyo! meori hareo osyeotjyo?",
+      girlKo: "네! 머리를 보고 싶어요.",
+      girlEn: "Yes! I'd like to look at hairstyles.",
+      girlRom: "ne! meorireul bogo sipeoyo.",
+      browseKo: "그 머리, 잘 어울려요!",
+      browseEn: "That hairstyle suits you! (Mrs Seo)",
+      browseRom: "geu meori, jal eoullyeoyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
+    clothing: {
+      tag: "하나 · Hana",
+      gender: "female",
+      skin: "#ffe9d2",
+      hairC: "#2e2a26",
+      hair: "long",
+      outfit: "dress",
+      h: 122,
+      glasses: false,
+      greetKo: "어서 오세요! 예쁜 옷이 많아요.",
+      greetEn: "Welcome! We have lots of pretty clothes. (Hana)",
+      greetRom: "eoseo oseyo! yeppeun osi manayo.",
+      girlKo: "네! 옷을 보고 싶어요.",
+      girlEn: "Yes! I'd like to look at the clothes.",
+      girlRom: "ne! oseul bogo sipeoyo.",
+      browseKo: "그 옷, 정말 예뻐요!",
+      browseEn: "That outfit is really pretty! (Hana)",
+      browseRom: "geu ot, jeongmal yeppeoyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
+    bike: {
+      tag: "준 아저씨 · Mr Jun",
+      gender: "male",
+      skin: "#f4c79f",
+      hairC: "#2e2a26",
+      hair: "cap",
+      capC: "#4db8ff",
+      outfit: "overalls",
+      h: 126,
+      glasses: false,
+      greetKo: "어서 오세요! 자전거 보러 오셨나요?",
+      greetEn: "Welcome! Are you here to look at bikes? (Mr Jun)",
+      greetRom: "eoseo oseyo! jajeongeo boreo osyeonnayo?",
+      girlKo: "네! 자전거를 보고 싶어요.",
+      girlEn: "Yes! I'd like to look at the bikes.",
+      girlRom: "ne! jajeongeoreul bogo sipeoyo.",
+      browseKo: "좋은 자전거예요!",
+      browseEn: "That's a good bike! (Mr Jun)",
+      browseRom: "joeun jajeongeoyeyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
+    car: {
+      tag: "대 아저씨 · Mr Dae",
+      gender: "male",
+      skin: "#f4c79f",
+      hairC: "#3a3230",
+      hair: "short",
+      outfit: "hoodie",
+      h: 128,
+      glasses: true,
+      greetKo: "어서 오세요! 자동차를 보여 드릴게요.",
+      greetEn: "Welcome! Let me show you the cars. (Mr Dae)",
+      greetRom: "eoseo oseyo! jadongchareul boyeo deurilgeyo.",
+      girlKo: "네! 자동차를 보고 싶어요.",
+      girlEn: "Yes! I'd like to look at the cars.",
+      girlRom: "ne! jadongchareul bogo sipeoyo.",
+      browseKo: "멋진 자동차예요!",
+      browseEn: "That's a cool car! (Mr Dae)",
+      browseRom: "meotjin jadongchayeyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
+    furniture: {
+      tag: "미 이모 · Aunt Mi",
+      gender: "female",
+      skin: "#ffd9bf",
+      hairC: "#6b3f2a",
+      hair: "bob",
+      outfit: "sweater",
+      h: 122,
+      glasses: false,
+      greetKo: "어서 오세요! 가구가 많아요.",
+      greetEn: "Welcome! We have lots of furniture. (Aunt Mi)",
+      greetRom: "eoseo oseyo! gaguga manayo.",
+      girlKo: "네! 우리 집 가구를 사고 싶어요.",
+      girlEn: "Yes! I'd like to buy furniture for my house.",
+      girlRom: "ne! uri jip gagureul sago sipeoyo.",
+      browseKo: "우리 집에 잘 어울려요!",
+      browseEn: "That will look lovely in your house! (Aunt Mi)",
+      browseRom: "uri jibe jal eoullyeoyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
+    petshop: {
+      tag: "수지 · Suji",
+      gender: "female",
+      skin: "#ffe9d2",
+      hairC: "#b84a27",
+      hair: "pigtails",
+      outfit: "cat",
+      h: 118,
+      glasses: false,
+      greetKo: "어서 오세요!",
+      greetEn: "Welcome to the Pet Shop! (Suji)",
+      greetRom: "eoseo oseyo!",
+      girlKo: "귀여운 친구들이 많아요!",
+      girlEn: "There are so many cute friends here!",
+      girlRom: "gwiyeoun chingudeuri manayo!",
+      browseKo: "정말 귀여워요!",
+      browseEn: "So adorable! (Suji)",
+      browseRom: "jeongmal gwiyeowoyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
+    bakery: {
+      tag: "민호 셰프 · Chef Minho",
+      gender: "male",
+      skin: "#ffd9bf",
+      hairC: "#2e2a26",
+      hair: "chef",
+      outfit: "baker",
+      h: 124,
+      glasses: false,
+      greetKo: "어서 오세요!",
+      greetEn: "Welcome to the Bakery! Let's bake together! (Chef Minho)",
+      greetRom: "eoseo oseyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Enjoy your treat!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    }
+  };
+
+  var TEACHER = {
+    tag: "김 선생님 · Ms Kim",
+    gender: "female",
+    skin: "#ffe9d2",
+    hairC: "#3a3230",
+    hair: "bun",
+    outfit: "sailor",
+    h: 120,
+    glasses: true,
+    greetKo: "어서 오세요! 한글을 배워요.",
+    greetEn: "Welcome! Let's learn Hangul. (Ms Kim)",
+    greetRom: "eoseo oseyo! hangeureul baewoyo.",
+    girlKo: "네! 한글을 배우고 싶어요.",
+    girlEn: "Yes! I want to learn Hangul.",
+    girlRom: "ne! hangeureul baeugo sipeoyo."
+  };
+
+  var SHOPPERS = [
+    { id: "mina", label: "Mina", gender: "female", skin: "#ffd9bf", hairC: "#6b3f2a", hair: "pigtails", outfit: "dress", h: 108, glasses: false },
+    { id: "juno", label: "Juno", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "cap", capC: "#3ecf8e", outfit: "overalls", h: 108, glasses: false },
+    { id: "sora", label: "Sora", gender: "female", skin: "#ffe9d2", hairC: "#2e2a26", hair: "bob", outfit: "party", h: 120, glasses: false },
+    { id: "tae", label: "Tae", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "hoodie", h: 124, glasses: false },
+    { id: "mshan", label: "Mrs Han", gender: "female", skin: "#ffd9bf", hairC: "#6b3f2a", hair: "bun", outfit: "hanbok", h: 128, glasses: false },
+    { id: "mrpark", label: "Mr Park", gender: "male", skin: "#d9a06f", hairC: "#3a3230", hair: "short", outfit: "sailor", h: 132, glasses: true },
+    { id: "grandma", label: "Grandma Ok", gender: "female", skin: "#ffd9bf", hairC: "#cfcfcf", hair: "bun", outfit: "rainbow", h: 122, glasses: true },
+    { id: "grandpa", label: "Grandpa Man", gender: "male", skin: "#f4c79f", hairC: "#e8e8e8", hair: "bald", outfit: "sweater", h: 128, glasses: true },
+    { id: "yuna", label: "Yuna", gender: "female", skin: "#ffe9d2", hairC: "#b84a27", hair: "wavy", outfit: "berry", h: 122, glasses: false },
+    { id: "minsu", label: "Minsu", gender: "male", skin: "#d9a06f", hairC: "#2e2a26", hair: "cap", capC: "#ff8a5b", outfit: "raincoat", h: 112, glasses: false },
+    { id: "haeun", label: "Haeun", gender: "female", skin: "#a56b45", hairC: "#2e2a26", hair: "curly", outfit: "lemon", h: 118, glasses: false },
+    { id: "jiho", label: "Jiho", gender: "male", skin: "#ffe9d2", hairC: "#6b3f2a", hair: "short", outfit: "star", h: 116, glasses: true }
+  ];
+
+  TT.WORLD = {
+    PLACES: PLACES,
+    PLACE_KO: PLACE_KO,
+    PLACE_EN: PLACE_EN,
+    PLACE_ROM: PLACE_ROM,
+    isStore: isStore,
+    STORES: STORES,
+    MAP_VIEW: MAP_VIEW,
+    ROAD_LOOP: ROAD_LOOP,
+    MAP_BUILDINGS: MAP_BUILDINGS,
+    PLACE_POS: PLACE_POS,
+    SHOPKEEPERS: SHOPKEEPERS,
+    TEACHER: TEACHER,
+    SHOPPERS: SHOPPERS
+  };
+})();
