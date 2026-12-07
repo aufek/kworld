@@ -611,7 +611,7 @@ body.labels-off .drag-label {
   border-top: 5px solid var(--ink);
   box-shadow: inset 0 -10px 0 rgba(138, 90, 60, 0.25);
 }
-#sceneShop > * {
+#sceneShop > :not(.bubble):not(.floaty):not(.confetti-piece) {
   z-index: 6;
 }
 #shopWindow,
@@ -632,8 +632,8 @@ body.labels-off .drag-label {
   z-index: 7;
   left: 24%;
   right: 4%;
-  top: 17%;
-  min-height: 24%;
+  top: 13%;
+  min-height: 20%;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;

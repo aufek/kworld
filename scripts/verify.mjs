@@ -293,6 +293,18 @@ try {
     }
   }
   assert(servedOk, "Shopper order & interactive serve failed");
+  const shopZ = await cdp.eval(`(() => {
+    const shelf = document.getElementById('shelfGoods');
+    const cust = document.getElementById('bubbleCustomer');
+    const player = document.getElementById('bubblePlayer');
+    return {
+      shelfZ: parseInt(getComputedStyle(shelf).zIndex, 10) || 0,
+      custZ: parseInt(getComputedStyle(cust).zIndex, 10) || 0,
+      playerZ: parseInt(getComputedStyle(player).zIndex, 10) || 0
+    };
+  })()`);
+  assert(shopZ.custZ > shopZ.shelfZ, `Customer dialogue z-index (${shopZ.custZ}) must exceed #shelfGoods (${shopZ.shelfZ})`);
+  assert(shopZ.playerZ > shopZ.shelfZ, `Player dialogue z-index (${shopZ.playerZ}) must exceed #shelfGoods (${shopZ.shelfZ})`);
   await sleep(200);
   await cdp.screenshot("shop.png");
   console.log("  [OK] My Shop interactive customer ordering & coin reward passed");
