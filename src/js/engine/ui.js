@@ -57,7 +57,8 @@
     }
     updateDialogueUI(ko, ko + (en ? " — " + en : ""), rom);
     if (TT.audio) TT.audio.speakKO(ko, "female", opts);
-    if (TT.WORLD && TT.WORLD.isStore && TT.WORLD.isStore(TT.state.data.place) && window.innerWidth > 600) {
+    if (TT.WORLD && TT.WORLD.isStore && TT.WORLD.isStore(TT.state.data.place)) {
+      /* #bubbleStore is a side-right floor-corridor bubble: safe on every width */
       displayBubble($("#bubbleStore"), ko, en, rom);
     }
   }
@@ -84,6 +85,17 @@
   }
 
   function anchorBubble(el) {
+    if (!el) return;
+    /* horizontal floor-corridor bubbles are positioned purely by CSS */
+    if (el.classList.contains("side-left") || el.classList.contains("side-right")) {
+      if (el.style.left || el.style.bottom || el.style.top) {
+        el.style.left = "";
+        el.style.top = "";
+        el.style.bottom = "";
+        el.style.removeProperty("--tail-x");
+      }
+      return;
+    }
     var stage = $("#stage");
     var anchor = resolveAnchor(el);
     if (!stage || !anchor) return;
@@ -120,6 +132,14 @@
     if (bEn) bEn.textContent = en || "";
 
     anchorBubble(el);
+    if (el.classList.contains("side-left") || el.classList.contains("side-right")) {
+      var st = $("#stage");
+      if (st && st.clientWidth && st.clientWidth < 560) {
+        var peerId = el.id === "bubbleKeeper" ? "bubbleStore" : el.id === "bubbleStore" ? "bubbleKeeper" : "";
+        var peer = peerId ? document.getElementById(peerId) : null;
+        if (peer) peer.classList.remove("show");
+      }
+    }
     el.classList.add("show");
     anchorBubble(el);
 

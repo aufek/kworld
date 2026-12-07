@@ -62,10 +62,26 @@
     return e;
   }
 
+  /* catalog items whose category isn't one of this store's tabs fall back to
+     a sensible tab so every existing (and future) catalog entry is sold. */
+  var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor" };
+
+  function tabCategory(p, cat) {
+    var tabs = STORE_TABS[p] || [];
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].id === cat) return cat;
+    }
+    return CATEGORY_FALLBACK[p] || (tabs[0] && tabs[0].id);
+  }
+
+  function vehicleShop(v) {
+    if (v.shop === "bike" || v.shop === "car") return v.shop;
+    return v.type === "car" ? "car" : "bike";
+  }
+
   function entriesFor(p, t) {
     var C = TT.DATA;
     var out = [];
-    var k;
     if (p === "hair") {
       if (t === "colors") {
         C.HAIR_COLORS.forEach(function (c) {
@@ -83,7 +99,7 @@
         });
       } else {
         Object.keys(C.OUTFITS).forEach(function (key) {
-          if (C.OUTFITS[key].category === t) out.push(entry("outfit", key, C.OUTFITS[key]));
+          if (tabCategory("clothing", C.OUTFITS[key].category) === t) out.push(entry("outfit", key, C.OUTFITS[key]));
         });
       }
     } else if (p === "furniture") {
@@ -93,12 +109,12 @@
         });
       } else {
         Object.keys(C.FURNITURE).forEach(function (key) {
-          if (C.FURNITURE[key].category === t) out.push(entry("furniture", key, C.FURNITURE[key]));
+          if (tabCategory("furniture", C.FURNITURE[key].category) === t) out.push(entry("furniture", key, C.FURNITURE[key]));
         });
       }
     } else if (p === "bike" || p === "car") {
       Object.keys(C.VEHICLES).forEach(function (key) {
-        if (C.VEHICLES[key].shop === p) out.push(entry("vehicle", key, C.VEHICLES[key]));
+        if (vehicleShop(C.VEHICLES[key]) === p) out.push(entry("vehicle", key, C.VEHICLES[key]));
       });
     } else if (p === "petshop") {
       Object.keys(C.PETS).forEach(function (key) {
@@ -151,6 +167,15 @@
   }
 
   function iconFor(kind, key, size, hairColor) {
+    try {
+      return iconSVG(kind, key, size, hairColor) || "";
+    } catch (err) {
+      /* missing art for a new catalog item must never break the showcase */
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#ffe3ee" stroke="#3d2c29" stroke-width="3"/><text x="32" y="40" text-anchor="middle" font-size="22">✨</text></svg>';
+    }
+  }
+
+  function iconSVG(kind, key, size, hairColor) {
     switch (kind) {
       case "outfit":
         return TT.art.outfitIconSVG(key, size);
@@ -579,15 +604,33 @@
     if (panel) panel.classList.toggle("collapsed", !!collapsed);
     if (scene) scene.classList.toggle("cart-collapsed", !!collapsed);
     if (tgl) tgl.setAttribute("aria-expanded", collapsed ? "false" : "true");
-    if (!collapsed && window.innerWidth <= 600 && TT.ui && TT.ui.hideBubbles) {
-      TT.ui.hideBubbles();
-    }
+    /* speech bubbles live in the floor corridor below the cart, so toggling
+       the cart never needs to hide or move the shopkeeper's speech. */
+    ensureSideBubbles();
+  }
+
+  /* keeper speaks to the LEFT of #storeKeeper, the girl to the RIGHT of
+     #storeChar; ui.anchorBubble leaves side-* bubbles to CSS. */
+  function ensureSideBubbles() {
+    var keeperB = $("#bubbleKeeper");
+    var meB = $("#bubbleStore");
+    [[keeperB, "side-left", "side-right"], [meB, "side-right", "side-left"]].forEach(function (row) {
+      var el = row[0];
+      if (!el) return;
+      el.classList.remove(row[2]);
+      if (!el.classList.contains(row[1])) el.classList.add(row[1]);
+      el.style.left = "";
+      el.style.top = "";
+      el.style.bottom = "";
+      el.style.removeProperty("--tail-x");
+    });
   }
 
   /* ---------- lifecycle ---------- */
   function init() {
     if (inited) return;
     inited = true;
+    ensureSideBubbles();
 
     var toggle = $("#cartToggleBtn");
     if (toggle) {
@@ -658,6 +701,7 @@
     var fixtures = $("#storeFixtures");
     if (fixtures) fixtures.innerHTML = TT.art.storeFixturesSVG(place);
 
+    ensureSideBubbles();
     renderKeeper();
     renderTabs();
     renderShowcase();

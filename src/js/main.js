@@ -297,6 +297,8 @@
     });
   }
 
+  var booted = false;
+
   function bootstrap() {
     TT.state.load();
     syncTopToggles();
@@ -305,6 +307,7 @@
       TT.modals && TT.modals.bag,
       TT.modals && TT.modals.book,
       TT.modals && TT.modals.quests,
+      TT.modals && TT.modals.stickers,
       TT.scenes && TT.scenes.home,
       TT.scenes && TT.scenes.closet,
       TT.scenes && TT.scenes.shop,
@@ -333,15 +336,26 @@
     TT.state.on("coins", function () {
       TT.ui.renderCoins();
       TT.ui.updateQuestBadge();
+      if (TT.state.checkStickers) TT.state.checkStickers();
     });
     TT.state.on("quests", function () {
       TT.ui.updateQuestBadge();
+      if (TT.state.checkStickers) TT.state.checkStickers();
     });
     TT.state.on("word-discovered", function () {
       TT.ui.updateWordBadge();
+      if (TT.state.checkStickers) TT.state.checkStickers();
     });
     TT.state.on("furniture", function () {
       TT.ui.updateBagBadge();
+      if (TT.state.checkStickers) TT.state.checkStickers();
+    });
+    TT.state.on("sticker-unlocked", function (st) {
+      TT.ui.updateQuestBadge();
+      if (booted && st) {
+        if (TT.audio) TT.audio.playSFX("sparkle");
+        TT.ui.toast("🎀 New Sticker! " + st.ko + " · " + st.en, "coin");
+      }
     });
 
     TT.ui.renderCoins();
@@ -358,6 +372,10 @@
       "female",
       { priority: "tap" }
     );
+
+    setTimeout(function () {
+      booted = true;
+    }, 800);
 
     setInterval(TT.state.save, 4000);
     window.addEventListener("pagehide", TT.state.save);

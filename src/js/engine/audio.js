@@ -455,6 +455,27 @@
             : 523.25;
         tone(ctx, freq, 0, 0.36, "triangle", 0.14);
         tone(ctx, freq * 2, 0, 0.22, "sine", 0.05);
+      } else if (name === "musicbox") {
+        /* sweet twinkling lullaby: E5 G#5 B5 E6 B5, each with a soft
+           music-box overtone */
+        [659.25, 830.61, 987.77, 1318.51, 987.77].forEach(function (f, i) {
+          var at = i * 0.24;
+          tone(ctx, f, at, 0.55, "sine", 0.09);
+          tone(ctx, f * 2, at, 0.3, "sine", 0.025);
+          tone(ctx, f * 3, at + 0.005, 0.14, "triangle", 0.012);
+        });
+      } else if (name === "bite") {
+        /* exciting double chime: a fish is on the line! */
+        tone(ctx, 1174.66, 0, 0.12, "triangle", 0.13);
+        tone(ctx, 1567.98, 0.04, 0.12, "sine", 0.07);
+        tone(ctx, 1174.66, 0.16, 0.12, "triangle", 0.13);
+        tone(ctx, 1760, 0.2, 0.2, "sine", 0.08);
+      } else if (name === "reel") {
+        /* ascending sparkle arpeggio */
+        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach(function (f, i) {
+          tone(ctx, f, i * 0.06, 0.16, "triangle", 0.08);
+          tone(ctx, f * 2, i * 0.06 + 0.02, 0.1, "sine", 0.03);
+        });
       }
     } catch (e) {}
   }

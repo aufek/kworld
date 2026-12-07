@@ -133,6 +133,124 @@
     dock.appendChild(quick);
   }
 
+  /* ---------- road spline (matches svg-scenes closedSpline exactly) ---------- */
+  /* Closed Catmull-Rom → cubic Bézier: segment i runs loop[i] → loop[i+1] with
+     control points c1 = p1 + (p2 - p0)/6 and c2 = p2 - (p3 - p1)/6. */
+  function segmentBezier(loop, i) {
+    var n = loop.length;
+    var p0 = loop[(i - 1 + n) % n];
+    var p1 = loop[i];
+    var p2 = loop[(i + 1) % n];
+    var p3 = loop[(i + 2) % n];
+    return [
+      { x: p1.x, y: p1.y },
+      { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
+      { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 },
+      { x: p2.x, y: p2.y }
+    ];
+  }
+
+  function bezierAt(b, t) {
+    var u = 1 - t;
+    var a = u * u * u;
+    var c1 = 3 * u * u * t;
+    var c2 = 3 * u * t * t;
+    var d = t * t * t;
+    return {
+      x: a * b[0].x + c1 * b[1].x + c2 * b[2].x + d * b[3].x,
+      y: a * b[0].y + c1 * b[1].y + c2 * b[2].y + d * b[3].y
+    };
+  }
+
+  /* Dense polyline along the route (in map-view units) with cumulative
+     arc length, so we can move at a constant speed along the real road. */
+  function buildRoute(from, steps, dir) {
+    var loop = TT.WORLD.ROAD_LOOP;
+    var n = loop.length;
+    var SAMPLES = 28;
+    var pts = [];
+    for (var s = 0; s < steps; s++) {
+      var a = (from + dir * s + n) % n;
+      /* segment index i always goes loop[i] -> loop[i+1]; walking backwards
+         we traverse segment (a-1) in reverse. */
+      var segIdx = dir > 0 ? a : (a - 1 + n) % n;
+      var bz = segmentBezier(loop, segIdx);
+      for (var k = s === 0 ? 0 : 1; k <= SAMPLES; k++) {
+        var t = k / SAMPLES;
+        pts.push(bezierAt(bz, dir > 0 ? t : 1 - t));
+      }
+    }
+    var lens = [0];
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i].x - pts[i - 1].x;
+      var dy = pts[i].y - pts[i - 1].y;
+      lens.push(lens[i - 1] + Math.sqrt(dx * dx + dy * dy));
+    }
+    return { pts: pts, lens: lens, total: lens[lens.length - 1] };
+  }
+
+  function routeAt(route, dist) {
+    var lens = route.lens;
+    var pts = route.pts;
+    if (dist <= 0) return { x: pts[0].x, y: pts[0].y, dx: pts[1].x - pts[0].x };
+    if (dist >= route.total) {
+      var L = pts.length - 1;
+      return { x: pts[L].x, y: pts[L].y, dx: pts[L].x - pts[L - 1].x };
+    }
+    var lo = 0;
+    var hi = lens.length - 1;
+    while (hi - lo > 1) {
+      var mid = (lo + hi) >> 1;
+      if (lens[mid] <= dist) lo = mid;
+      else hi = mid;
+    }
+    var segLen = lens[hi] - lens[lo] || 1;
+    var f = (dist - lens[lo]) / segLen;
+    return {
+      x: pts[lo].x + (pts[hi].x - pts[lo].x) * f,
+      y: pts[lo].y + (pts[hi].y - pts[lo].y) * f,
+      dx: pts[hi].x - pts[lo].x
+    };
+  }
+
+  /* travel run state (so onLeave can cancel cleanly) */
+  var travelRaf = 0;
+  var travelToken = 0;
+  var travelPending = false;
+
+  function stopTravel() {
+    travelToken++;
+    if (travelRaf) {
+      cancelAnimationFrame(travelRaf);
+      travelRaf = 0;
+    }
+  }
+
+  var PUFF_SVG = {
+    walk: '<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6" fill="#f3e2c7" stroke="#d9bf98" stroke-width="2"/></svg>',
+    bike: '<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z" fill="#fff6b0" stroke="#ffc93c" stroke-width="1.5"/></svg>',
+    car: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="11" r="5" fill="#eef1f6" stroke="#c9d0dc" stroke-width="2"/><circle cx="13" cy="9" r="4" fill="#eef1f6" stroke="#c9d0dc" stroke-width="2"/></svg>'
+  };
+
+  function puff(mode, pt) {
+    var host = $("#sceneMap") || (($("#mapTraveler") || {}).parentNode);
+    var trav = $("#mapTraveler");
+    if (!host || !trav) return;
+    var el = document.createElement("div");
+    el.className = "floaty travel-puff";
+    el.innerHTML = PUFF_SVG[mode] || PUFF_SVG.walk;
+    var p = pct(pt);
+    el.style.left = p.x + "%";
+    el.style.top = p.y + "%";
+    el.style.zIndex = "14";
+    el.style.setProperty("--base-tf", "translate(-50%, -50%)");
+    el.style.animationDuration = "0.9s";
+    (trav.parentNode || host).appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 950);
+  }
+
   /* ---------- travel animation ---------- */
   function animateTravel(fromKey, toKey, onArrive) {
     var loop = TT.WORLD.ROAD_LOOP;
@@ -140,20 +258,26 @@
     var from = loopIndex(fromKey);
     var to = loopIndex(toKey);
     var trav = $("#mapTraveler");
+    stopTravel();
+    var token = travelToken;
+    var done = false;
     function arrive() {
+      if (done) return;
+      done = true;
+      travelPending = false;
       if (typeof onArrive === "function") onArrive();
     }
     if (!trav || from === to) {
       arrive();
       return;
     }
+    travelPending = true;
 
     var fwd = (to - from + n) % n;
     var back = n - fwd;
     var dir = fwd <= back ? 1 : -1;
     var steps = Math.min(fwd, back);
-    var pts = [];
-    for (var s = 0; s <= steps; s++) pts.push(loop[(from + dir * s + n) % n]);
+    var route = buildRoute(from, steps, dir);
 
     var mode = travelMode();
     var d = D();
@@ -173,45 +297,84 @@
       accessories: d.accessories,
       width: width
     });
-    trav.className = line.cls;
+    trav.className = "moving " + line.cls;
     trav.style.transition = "none";
-    var p0 = pct(pts[0]);
+    var start = routeAt(route, 0);
+    var p0 = pct(start);
     trav.style.left = p0.x + "%";
     trav.style.top = p0.y + "%";
-    trav.classList.toggle("flip", pts[1].x < pts[0].x);
-    void trav.offsetWidth;
+    var facingLeft = start.dx < 0;
+    trav.classList.toggle("flip", facingLeft);
 
     TT.ui.say(line.ko, line.en, line.rom);
     TT.audio.playSFX(line.sfx);
 
     var pxPerSec = mode === "walk" ? 150 : mode === "bike" ? (veh ? veh.speed : 440) * 0.6 : (veh ? veh.speed : 440) * 0.75;
-    var t = 80;
-    for (var i = 1; i < pts.length; i++) {
-      (function (a, b) {
-        var dist = Math.sqrt(Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2));
-        var ms = Math.max(260, Math.round((dist / pxPerSec) * 1000));
-        TT.state.later(function () {
-          var p = pct(b);
-          trav.classList.toggle("flip", b.x < a.x);
-          trav.style.transition = "left " + ms + "ms linear, top " + ms + "ms linear";
-          trav.style.left = p.x + "%";
-          trav.style.top = p.y + "%";
-        }, t);
-        t += ms + 30;
-      })(pts[i - 1], pts[i]);
+    pxPerSec = Math.max(60, pxPerSec || 150);
+    var duration = Math.max(520, (route.total / pxPerSec) * 1000);
+    var t0 = 0;
+    var lastPuff = 0;
+
+    /* ease in/out at both ends only (smoothstep over the first/last 12%) so
+       the traveler glides at constant speed along the road in between. */
+    function progress(r) {
+      var e = 0.12;
+      if (r <= 0) return 0;
+      if (r >= 1) return 1;
+      /* piecewise: quadratic ease over [0,e] and [1-e,1], linear in between,
+         continuous in value and velocity */
+      var v = 1 / (1 - e); /* cruise speed so total distance = 1 */
+      if (r < e) return (v / (2 * e)) * r * r;
+      if (r > 1 - e) {
+        var q = 1 - r;
+        return 1 - (v / (2 * e)) * q * q;
+      }
+      return (v * e) / 2 + v * (r - e);
     }
 
-    TT.state.later(function () {
+    function frame(now) {
+      if (token !== travelToken) return;
+      if (!t0) t0 = now;
+      var r = Math.min(1, (now - t0) / duration);
+      var pos = routeAt(route, progress(r) * route.total);
+      var p = pct(pos);
+      trav.style.left = p.x + "%";
+      trav.style.top = p.y + "%";
+      /* only flip on a clear horizontal heading to avoid flicker on vertical bends */
+      if (Math.abs(pos.dx) > 0.35) {
+        var left = pos.dx < 0;
+        if (left !== facingLeft) {
+          facingLeft = left;
+          trav.classList.toggle("flip", left);
+        }
+      }
+      if (now - lastPuff >= 220 && r > 0.03 && r < 0.97) {
+        lastPuff = now;
+        puff(mode, pos);
+      }
+      if (r < 1) {
+        travelRaf = requestAnimationFrame(frame);
+        return;
+      }
+      travelRaf = 0;
+      finish();
+    }
+
+    function finish() {
+      trav.classList.remove("moving", "walking", "riding", "driving");
+      void trav.offsetWidth;
       trav.classList.add("arrived");
       if (mode === "car") TT.audio.playSFX("horn");
-    }, t + 40);
+      TT.state.later(function () {
+        if (token !== travelToken) return;
+        trav.innerHTML = "";
+        trav.className = "";
+        trav.style.transition = "none";
+        arrive();
+      }, 260);
+    }
 
-    TT.state.later(function () {
-      trav.innerHTML = "";
-      trav.className = "";
-      trav.style.transition = "none";
-      arrive();
-    }, t + 420);
+    travelRaf = requestAnimationFrame(frame);
   }
 
   /* ---------- lifecycle ---------- */
@@ -237,10 +400,17 @@
   }
 
   function onLeave() {
+    var wasTraveling = travelPending;
+    travelPending = false;
+    stopTravel();
+    /* router sets data.riding while a trip is underway; a cancelled trip
+       must not leave travel locked */
+    if (wasTraveling && D().riding) D().riding = false;
     var trav = $("#mapTraveler");
     if (trav) {
       trav.innerHTML = "";
       trav.className = "";
+      trav.style.transition = "none";
     }
   }
 

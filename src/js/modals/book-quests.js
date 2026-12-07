@@ -21,7 +21,8 @@
 
   var TITLES = {
     book: "📖 단어장 · Word Book",
-    quests: "⭐ 퀘스트 · Quests"
+    quests: "⭐ 퀘스트 · Quests",
+    stickers: "🎀 스티커 북 · Sticker Book"
   };
 
   var tab = "book";
@@ -70,7 +71,8 @@
     host.innerHTML =
       '<button type="button" role="tab" data-tab="book" class="' + (tab === "book" ? "on active" : "") + '" aria-selected="' + (tab === "book") + '">📖 Words</button>' +
       '<button type="button" role="tab" data-tab="quests" class="' + (tab === "quests" ? "on active" : "") + '" aria-selected="' + (tab === "quests") + '">⭐ Quests' +
-      (n ? ' <span class="badge-dot">' + n + "</span>" : "") + "</button>";
+      (n ? ' <span class="badge-dot">' + n + "</span>" : "") + "</button>" +
+      '<button type="button" role="tab" data-tab="stickers" class="' + (tab === "stickers" ? "on active" : "") + '" aria-selected="' + (tab === "stickers") + '">🎀 Stickers</button>';
   }
 
   /* =====================================================
@@ -223,6 +225,42 @@
   }
 
   /* =====================================================
+     STICKER BOOK
+     ===================================================== */
+  function renderStickers() {
+    var body = $("#modalBody");
+    if (!body) return;
+    if (TT.state && TT.state.checkStickers) TT.state.checkStickers();
+    var stickers = (TT.QUESTS && TT.QUESTS.STICKERS) || [];
+    var unlockedMap = TT.state.data.unlockedStickers || {};
+    var unlockedCount = stickers.filter(function (s) {
+      return !!unlockedMap[s.id];
+    }).length;
+    var pct = stickers.length ? Math.round((unlockedCount / stickers.length) * 100) : 0;
+
+    var html =
+      '<div class="modal-summary" style="padding:0"><span>🎀 <b>' + unlockedCount + " / " + stickers.length + '</b> stickers collected</span>' +
+      '<div class="progress pink" data-label="' + pct + '%"><i style="--pct:' + pct + '%"></i></div></div>' +
+      '<div id="stickerTip" class="modal-summary" style="display:none;padding:6px 12px;border-radius:14px;background:var(--gold-soft);color:var(--ink)"></div>' +
+      '<div class="sticker-grid">';
+
+    stickers.forEach(function (s) {
+      var isUnlocked = !!unlockedMap[s.id];
+      var art = TT.art && TT.art.stickerSVG ? TT.art.stickerSVG(s.id, 64) : "";
+      html +=
+        '<button type="button" class="sticker-card ' + (isUnlocked ? "unlocked" : "locked") + '" data-sticker="' + esc(s.id) + '" title="' +
+        esc(isUnlocked ? s.en + " · " + s.ko : s.desc) + '">' +
+        art +
+        '<span class="sticker-ko">' + esc(isUnlocked ? s.ko : "???") + "</span>" +
+        '<span class="sticker-en">' + esc(isUnlocked ? s.en : s.desc) + "</span>" +
+        "</button>";
+    });
+
+    html += "</div>";
+    body.innerHTML = html;
+  }
+
+  /* =====================================================
      MODAL SHELL
      ===================================================== */
   function render() {
@@ -230,6 +268,7 @@
     if (title) title.textContent = TITLES[tab] || TITLES.book;
     renderTabs();
     if (tab === "quests") renderQuests();
+    else if (tab === "stickers") renderStickers();
     else renderBook();
     var body = $("#modalBody");
     if (body) body.scrollTop = 0;
@@ -243,7 +282,7 @@
     var bd = $("#modalBackdrop");
     if (!bd) return;
     init();
-    tab = which === "quests" ? "quests" : "book";
+    tab = which === "quests" ? "quests" : which === "stickers" ? "stickers" : "book";
     claimMsg = "";
     if (!isOpen) lastFocus = document.activeElement;
     render();
@@ -354,6 +393,37 @@
           if (TT.audio) TT.audio.speakKO(letterBtn.getAttribute("data-letter"), "female");
           return;
         }
+        var stickerBtn = t.closest("[data-sticker]");
+        if (stickerBtn && body.contains(stickerBtn)) {
+          var sid = stickerBtn.getAttribute("data-sticker");
+          var slist = (TT.QUESTS && TT.QUESTS.STICKERS) || [];
+          var st = slist.filter(function (x) {
+            return x.id === sid;
+          })[0];
+          if (st) {
+            var has = !!(TT.state.data.unlockedStickers && TT.state.data.unlockedStickers[st.id]);
+            var tip = $("#stickerTip");
+            if (has) {
+              sfx("sparkle");
+              TT.ui.sayName(st.ko, st.en, st.rom);
+              TT.ui.bounce(stickerBtn, "bounce");
+              if (tip) {
+                tip.style.display = "flex";
+                tip.textContent = "✨ " + st.ko + " · " + st.en + (st.desc ? " — " + st.desc : "");
+              }
+            } else {
+              sfx("click");
+              if (TT.audio) TT.audio.speakKO(st.ko, "female");
+              TT.ui.toast("How to unlock: " + st.desc, "good");
+              TT.ui.bounce(stickerBtn, "wiggle");
+              if (tip) {
+                tip.style.display = "flex";
+                tip.textContent = "🔒 How to unlock: " + st.desc;
+              }
+            }
+          }
+          return;
+        }
         var card = t.closest(".word-card");
         if (card && body.contains(card)) {
           var w = (TT.state.data.discoveredWords || {})[card.getAttribute("data-ko")];
@@ -384,6 +454,13 @@
     init: init,
     open: function () {
       openModal("quests");
+    },
+    close: close
+  };
+  TT.modals.stickers = {
+    init: init,
+    open: function () {
+      openModal("stickers");
     },
     close: close
   };

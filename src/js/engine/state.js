@@ -65,7 +65,11 @@
       playgroundPlayed: {},
       quizStreak: 0,
       fishCaught: 0,
-      ducksFed: 0
+      ducksFed: 0,
+      unlockedStickers: {},
+      caughtFish: {},
+      bakeryOrdersDone: 0,
+      matchGamesWon: 0
     };
   }
 
@@ -150,14 +154,134 @@
       playgroundPlayed: data.playgroundPlayed,
       quizStreak: data.quizStreak,
       fishCaught: data.fishCaught,
-      ducksFed: data.ducksFed
+      ducksFed: data.ducksFed,
+      unlockedStickers: data.unlockedStickers,
+      caughtFish: data.caughtFish,
+      bakeryOrdersDone: data.bakeryOrdersDone,
+      matchGamesWon: data.matchGamesWon
     };
   }
+
+  var stickerCheckTimer = null;
+  var checkingStickers = false;
 
   function save() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(persistFields()));
     } catch (e) {}
+    /* progress changed → look for newly earned stickers (debounced, so a
+       burst of saves results in a single check) */
+    if (!checkingStickers && !stickerCheckTimer) {
+      stickerCheckTimer = setTimeout(function () {
+        stickerCheckTimer = null;
+        checkStickers();
+      }, 0);
+    }
+  }
+
+  /* ---------- stickers ---------- */
+  function stickerList() {
+    return (TT.QUESTS && TT.QUESTS.STICKERS) || [];
+  }
+
+  function findSticker(id) {
+    var list = stickerList();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function stickerCount() {
+    return Object.keys(data.unlockedStickers || {}).filter(function (k) {
+      return !!data.unlockedStickers[k];
+    }).length;
+  }
+
+  function unlockSticker(id) {
+    var st = findSticker(id);
+    if (!st) return false;
+    if (!data.unlockedStickers || typeof data.unlockedStickers !== "object") data.unlockedStickers = {};
+    if (data.unlockedStickers[id]) return false;
+    data.unlockedStickers[id] = Date.now();
+    setQuestProgress("stickers_count", stickerCount());
+    save();
+    emit("sticker-unlocked", st);
+    return true;
+  }
+
+  function num(v) {
+    return typeof v === "number" && isFinite(v) ? v : 0;
+  }
+
+  function ownsVehicleType(type) {
+    var V = (TT.DATA && TT.DATA.VEHICLES) || {};
+    return Object.keys(data.ownedVehicles || {}).some(function (k) {
+      if (!data.ownedVehicles[k]) return false;
+      var v = V[k];
+      if (!v) return false;
+      return v.type === type || v.shop === type;
+    });
+  }
+
+  function learnedLetterCount() {
+    var qp = data.questProgress || {};
+    return Object.keys(qp).filter(function (k) {
+      return k.indexOf("letter_") === 0 && qp[k] > 0;
+    }).length;
+  }
+
+  var STICKER_RULES = {
+    sakura: function (d) { return Object.keys(d.visitedPlaces || {}).length >= 2; },
+    crown: function (d) { return !!d.ownedAccessories.crown; },
+    dragon: function (d) { return !!d.ownedPets.dragon; },
+    unicorn: function (d) { return !!(d.ownedPets.unicorn || d.ownedOutfits.unicorn || d.ownedFurniture.plushunicorn); },
+    cake: function (d) { return (d.bakedCakes || []).length >= 1 || num(d.questProgress.bake_cake) >= 1; },
+    goldfish: function (d) { return num(d.fishCaught) >= 1; },
+    rainbowfish: function (d) { return !!(d.caughtFish && d.caughtFish.rainbowfish) || num(d.fishCaught) >= 4; },
+    hanbok: function (d) { return !!d.ownedOutfits.hanbok; },
+    mermaid: function (d) { return !!d.ownedOutfits.mermaid; },
+    fairy: function (d) { return !!(d.ownedOutfits.fairy || d.ownedAccessories.fairywings); },
+    piano: function (d) { return !!d.ownedFurniture.piano; },
+    musicbox: function (d) { return !!d.ownedFurniture.musicbox; },
+    butterfly: function (d) { return !!d.ownedAccessories.butterflyclip || Object.keys(d.playgroundPlayed || {}).length >= 1; },
+    duck: function (d) { return num(d.ducksFed) >= 1; },
+    hangul: function () { return learnedLetterCount() >= 5; },
+    quizstar: function (d) { return num(d.quizStreak) >= 1 || num(d.questProgress.quiz_correct) >= 1; },
+    matchheart: function (d) { return num(d.matchGamesWon) >= 1; },
+    shopstar: function (d) { return num(d.sold) >= 1; },
+    bike: function () { return ownsVehicleType("bike"); },
+    car: function () { return ownsVehicleType("car"); },
+    bungeoppang: function (d) { return num(d.bakeryOrdersDone) >= 1 || !!(d.visitedPlaces && d.visitedPlaces.bakery); },
+    teaparty: function (d) { return !!d.ownedFurniture.teatable || (d.placedItems || []).length >= 3; },
+    words: function (d) { return Object.keys(d.discoveredWords || {}).length >= 12; },
+    superstar: function () { return stickerCount() >= 12; }
+  };
+
+  /* unlock every sticker whose condition is met; returns the newly unlocked ids */
+  function checkStickers() {
+    if (checkingStickers || !stickerList().length) return [];
+    checkingStickers = true;
+    var fresh = [];
+    try {
+      var order = Object.keys(STICKER_RULES).filter(function (id) {
+        return id !== "superstar";
+      });
+      order.push("superstar"); /* superstar last: depends on the others */
+      order.forEach(function (id) {
+        if (data.unlockedStickers && data.unlockedStickers[id]) return;
+        var ok = false;
+        try {
+          ok = !!STICKER_RULES[id](data);
+        } catch (e) {
+          ok = false;
+        }
+        if (ok && unlockSticker(id)) fresh.push(id);
+      });
+    } finally {
+      checkingStickers = false;
+    }
+    return fresh;
   }
 
   function migrateFromV1(v1) {
@@ -317,6 +441,28 @@
     }
     if (!Array.isArray(data.placedItems)) data.placedItems = [];
     if (!Array.isArray(data.bakedCakes)) data.bakedCakes = [];
+    ["ownedAccessories", "ownedFurniture", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
+      if (!data[k] || typeof data[k] !== "object" || Array.isArray(data[k])) data[k] = {};
+    });
+    /* newer persisted fields (backward-compatible with older saves) */
+    function plainObj(v) {
+      return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+    }
+    function count(v) {
+      return typeof v === "number" && isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+    }
+    data.unlockedStickers = plainObj(data.unlockedStickers);
+    data.caughtFish = plainObj(data.caughtFish);
+    Object.keys(data.caughtFish).forEach(function (k) {
+      data.caughtFish[k] = count(data.caughtFish[k]);
+      if (!data.caughtFish[k]) delete data.caughtFish[k];
+    });
+    data.bakeryOrdersDone = count(data.bakeryOrdersDone);
+    data.matchGamesWon = count(data.matchGamesWon);
+    data.fishCaught = count(data.fishCaught);
+    data.ducksFed = count(data.ducksFed);
+    data.quizStreak = count(data.quizStreak);
+    if (data.soundMode !== "sound" && data.soundMode !== "name") data.soundMode = "sound";
     data.cart = [];
     data.riding = false;
     data.selling = false;
@@ -525,6 +671,8 @@
     addToCart: addToCart,
     removeFromCart: removeFromCart,
     clearCart: clearCart,
+    unlockSticker: unlockSticker,
+    checkStickers: checkStickers,
     later: later,
     clearTimers: clearTimers,
     on: on,

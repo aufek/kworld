@@ -35,7 +35,13 @@
     berry: { key: "berry", name: "Berry Dress", ko: "딸기 드레스", rom: "ttalgi deureseu", price: 14, body: "#ff5d7a", accent: "#74d680", category: "dresses" },
     baker: { key: "baker", name: "Baker Apron", ko: "제빵사 앞치마", rom: "jeppangsa apchima", price: 14, body: "#ffe6a7", accent: "#ff85a1", category: "special" },
     raincoat: { key: "raincoat", name: "Sunny Raincoat", ko: "우비", rom: "ubi", price: 13, body: "#ffd23f", accent: "#4db8ff", category: "casual" },
-    princess: { key: "princess", name: "Princess Gown", ko: "공주 드레스", rom: "gongju deureseu", price: 28, body: "#d79eff", accent: "#ffd23f", category: "special" }
+    princess: { key: "princess", name: "Princess Gown", ko: "공주 드레스", rom: "gongju deureseu", price: 28, body: "#d79eff", accent: "#ffd23f", category: "special" },
+    mermaid: { key: "mermaid", name: "Mermaid Dress", ko: "인어 드레스", rom: "ineo deureseu", price: 24, body: "#5ce1e6", accent: "#ffb3df", category: "special" },
+    fairy: { key: "fairy", name: "Fairy Dress", ko: "요정 드레스", rom: "yojeong deureseu", price: 24, body: "#a8f0c6", accent: "#ffd6ec", category: "special" },
+    unicorn: { key: "unicorn", name: "Unicorn Hoodie", ko: "유니콘 후드티", rom: "yunikon hudeuti", price: 18, body: "#e8c4ff", accent: "#ffd23f", category: "casual" },
+    ballet: { key: "ballet", name: "Ballet Tutu", ko: "발레 드레스", rom: "balle deureseu", price: 20, body: "#ffb6d9", accent: "#fff", category: "dresses" },
+    picnic: { key: "picnic", name: "Picnic Dress", ko: "소풍 원피스", rom: "sopung wonpiseu", price: 15, body: "#ff9aa2", accent: "#fff3b0", category: "dresses" },
+    bunnypj: { key: "bunnypj", name: "Bunny Pajamas", ko: "토끼 잠옷", rom: "tokki jamot", price: 16, body: "#ffd9e8", accent: "#fff", category: "casual" }
   };
 
   var HAIR = {
@@ -74,7 +80,11 @@
     flowercrown: { key: "flowercrown", name: "Flower Crown", ko: "꽃 화관", rom: "kkot hwagwan", price: 11, slot: "head" },
     wizardhat: { key: "wizardhat", name: "Wizard Hat", ko: "마법사 모자", rom: "mabeopsa moja", price: 14, slot: "head" },
     beret: { key: "beret", name: "Cozy Beret", ko: "베레모", rom: "beremo", price: 9, slot: "head" },
-    backpack: { key: "backpack", name: "School Backpack", ko: "가방", rom: "gabang", price: 10, slot: "back" }
+    backpack: { key: "backpack", name: "School Backpack", ko: "가방", rom: "gabang", price: 10, slot: "back" },
+    fairywings: { key: "fairywings", name: "Fairy Wings", ko: "요정 날개", rom: "yojeong nalgae", price: 16, slot: "back" },
+    butterflyclip: { key: "butterflyclip", name: "Butterfly Clip", ko: "나비 핀", rom: "nabi pin", price: 8, slot: "head" },
+    starhalo: { key: "starhalo", name: "Star Headband", ko: "별 머리띠", rom: "byeol meoritti", price: 12, slot: "head" },
+    heartglasses: { key: "heartglasses", name: "Heart Shades", ko: "하트 선글라스", rom: "hateu seongeullaseu", price: 9, slot: "face" }
   };
 
   var FURNITURE = {
@@ -96,7 +106,11 @@
     clock: { key: "clock", name: "Wall Clock", ko: "시계", rom: "sigye", price: 8, category: "interactive", defaultRoom: "living", interactive: "clock", w: 54, h: 54 },
     painting: { key: "painting", name: "Sky Painting", ko: "그림", rom: "geurim", price: 9, category: "decor", defaultRoom: "living", interactive: null, w: 74, h: 60 },
     cushion: { key: "cushion", name: "Cat Cushion", ko: "고양이 쿠션", rom: "goyangi kusyeon", price: 7, category: "decor", defaultRoom: "bedroom", interactive: "sofa", w: 58, h: 48 },
-    teatable: { key: "teatable", name: "Tea Table", ko: "찻상", rom: "chatsang", price: 11, category: "furniture", defaultRoom: "garden", interactive: null, w: 86, h: 56 }
+    teatable: { key: "teatable", name: "Tea Table", ko: "찻상", rom: "chatsang", price: 11, category: "furniture", defaultRoom: "garden", interactive: "teatable", w: 86, h: 56 },
+    musicbox: { key: "musicbox", name: "Music Box", ko: "오르골", rom: "oreugol", price: 14, category: "interactive", defaultRoom: "bedroom", interactive: "musicbox", w: 68, h: 68 },
+    vanity: { key: "vanity", name: "Vanity Table", ko: "화장대", rom: "hwajangdae", price: 18, category: "interactive", defaultRoom: "bedroom", interactive: "vanity", w: 94, h: 98 },
+    fairylights: { key: "fairylights", name: "Fairy Lights", ko: "요정 조명", rom: "yojeong jomyeong", price: 10, category: "decor", defaultRoom: "bedroom", interactive: "lamp", w: 120, h: 58 },
+    plushunicorn: { key: "plushunicorn", name: "Unicorn Plush", ko: "유니콘 인형", rom: "yunikon inhyeong", price: 12, category: "decor", defaultRoom: "living", interactive: "toy", w: 74, h: 78 }
   };
 
   var WALLPAPERS = {
@@ -105,7 +119,9 @@
     starry: { key: "starry", name: "Starry Night", ko: "별밤 벽지", rom: "byeolbam byeokji", price: 10 },
     wood: { key: "wood", name: "Warm Cabin", ko: "나무 벽지", rom: "namu byeokji", price: 9 },
     sky: { key: "sky", name: "Cloudy Sky", ko: "하늘 벽지", rom: "haneul byeokji", price: 0 },
-    hanok: { key: "hanok", name: "Hanok Lattice", ko: "한옥 벽지", rom: "hanok byeokji", price: 14 }
+    hanok: { key: "hanok", name: "Hanok Lattice", ko: "한옥 벽지", rom: "hanok byeokji", price: 14 },
+    galaxy: { key: "galaxy", name: "Starlight Sky", ko: "별빛 하늘", rom: "byeolbit haneul", price: 12 },
+    rainbowpastel: { key: "rainbowpastel", name: "Pastel Rainbow", ko: "무지개 파스텔", rom: "mujigae paseutel", price: 12 }
   };
 
   var VEHICLES = {
@@ -158,7 +174,10 @@
     puppy: { key: "puppy", name: "Puppy", ko: "강아지", rom: "gangaji", price: 14, soundKo: "멍멍!", soundRom: "meongmeong!", soundEn: "Woof woof!", favoriteFood: "rice" },
     kitten: { key: "kitten", name: "Kitten", ko: "고양이", rom: "goyangi", price: 14, soundKo: "야옹!", soundRom: "yaong!", soundEn: "Meow!", favoriteFood: "milk" },
     bunny: { key: "bunny", name: "Bunny", ko: "토끼", rom: "tokki", price: 12, soundKo: "깡총!", soundRom: "kkangchong!", soundEn: "Hop hop!", favoriteFood: "watermelon" },
-    chick: { key: "chick", name: "Chick", ko: "병아리", rom: "byeongari", price: 10, soundKo: "삐약삐약!", soundRom: "ppiyak-ppiyak!", soundEn: "Peep peep!", favoriteFood: "cake" }
+    chick: { key: "chick", name: "Chick", ko: "병아리", rom: "byeongari", price: 10, soundKo: "삐약삐약!", soundRom: "ppiyak-ppiyak!", soundEn: "Peep peep!", favoriteFood: "cake" },
+    unicorn: { key: "unicorn", name: "Unicorn", ko: "유니콘", rom: "yunikon", price: 22, soundKo: "히잉!", soundRom: "hiing!", soundEn: "Sparkly unicorn neigh!", favoriteFood: "cake" },
+    hamster: { key: "hamster", name: "Hamster", ko: "햄스터", rom: "haemseuteo", price: 13, soundKo: "찍찍!", soundRom: "jjikjjik!", soundEn: "Tiny squeak squeak!", favoriteFood: "strawberry" },
+    fox: { key: "fox", name: "Baby Fox", ko: "아기 여우", rom: "agi yeou", price: 18, soundKo: "콩콩!", soundRom: "kongkong!", soundEn: "Playful fox yip!", favoriteFood: "gimbap" }
   };
 
   var ROOMS = [
@@ -216,7 +235,11 @@
     { key: "starfish", name: "Star Shell", ko: "별조개", rom: "byeoljogae", coins: 7, rarity: "Uncommon", color: "#ffd23f" },
     { key: "rainbowfish", name: "Rainbow Fish", ko: "무지개 물고기", rom: "mujigae mulgogi", coins: 10, rarity: "Rare", color: "#ff6b9d" },
     { key: "pearl", name: "Shiny Pearl", ko: "진주", rom: "jinju", coins: 12, rarity: "Rare", color: "#f8f9fa" },
-    { key: "paperboat", name: "Paper Boat", ko: "종이배", rom: "jongibae", coins: 3, rarity: "Cute", color: "#8fd2ff" }
+    { key: "paperboat", name: "Paper Boat", ko: "종이배", rom: "jongibae", coins: 3, rarity: "Cute", color: "#8fd2ff" },
+    { key: "seahorse", name: "Seahorse", ko: "해마", rom: "haema", coins: 8, rarity: "Uncommon", color: "#ffb3cf" },
+    { key: "crystalstar", name: "Starfish", ko: "불가사리", rom: "bulgasari", coins: 9, rarity: "Uncommon", color: "#b388ff" },
+    { key: "lotusduck", name: "Lotus Duck", ko: "연꽃 오리", rom: "yeonkkot ori", coins: 11, rarity: "Rare", color: "#ffe066" },
+    { key: "luckybottle", name: "Wish Bottle", ko: "행운 병", rom: "haengun byeong", coins: 14, rarity: "Rare", color: "#8fd9c4" }
   ];
 
   TT.DATA = {

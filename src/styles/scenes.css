@@ -316,7 +316,8 @@ body.labels-off .drag-label {
   z-index: 12;
   left: 50%;
   bottom: 5%;
-  transform: translateX(-50%);
+  --base-tf: translateX(-50%);
+  transform: var(--base-tf);
   transition: left 0.7s ease-in-out, bottom 0.7s ease-in-out;
 }
 #homePetsLayer {
@@ -613,6 +614,10 @@ body.labels-off .drag-label {
 }
 #sceneShop > :not(.bubble):not(.floaty):not(.confetti-piece) {
   z-index: 6;
+}
+/* counter display is centered with translateX(-50%); keep it during pop */
+#sceneShop #counterDisplay {
+  --base-tf: translateX(-50%);
 }
 #shopWindow,
 #sceneShop .shop-window {
@@ -911,33 +916,40 @@ body.labels-off .map-building > span {
   position: absolute;
   z-index: 15;
   pointer-events: none;
-  transform: translate(-50%, -82%);
+  --base-tf: translate(-50%, -82%);
+  transform: var(--base-tf);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   filter: drop-shadow(0 4px 0 rgba(61, 44, 41, 0.14));
+  will-change: left, top;
 }
 #mapTraveler > svg {
   display: block;
+  transition: transform 0.18s ease;
 }
+/* position is driven per-frame by rAF in map.js; the rider's own
+   .rider-bob does the soft bouncing, the container only tilts gently
+   (transform-only, keeps --base-tf => no jitter / jump-back). */
 #mapTraveler.walking,
 #mapTraveler.riding,
+#mapTraveler.driving,
 #mapTraveler.moving {
-  animation: travelHop 0.42s ease-in-out infinite;
+  animation: travelHop 0.84s ease-in-out infinite;
 }
 #mapTraveler.riding,
 #mapTraveler.driving {
-  animation-duration: 0.3s;
+  animation-duration: 0.6s;
 }
 #mapTraveler.flip > svg {
   transform: scaleX(-1);
 }
 #mapTraveler.arrived {
-  animation: pop 0.4s ease;
+  animation: pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 @keyframes travelHop {
-  0%, 100% { margin-top: 0; }
-  50% { margin-top: -5px; }
+  0%, 100% { transform: var(--base-tf, none) rotate(-1.5deg); }
+  50% { transform: var(--base-tf, none) rotate(1.5deg); }
 }
 
 /* ==========================================================
@@ -1043,7 +1055,7 @@ body.labels-off .map-building > span {
   left: 18.5%; /* leaves the left wall fixtures (mirrors, racks, boards) visible */
   right: 208px;
   top: 108px;
-  bottom: 124px;
+  bottom: 132px; /* keeps a generous open floor corridor for the speech bubbles */
   padding: 8px 6px 10px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
@@ -1154,13 +1166,38 @@ body.labels-off #storeShowcase .name {
   right: 3%;
   bottom: 5%;
 }
+/* Speech lives in the open floor corridor between the two speakers, below
+   the showcase and cart, so it never collides with #cartPanel (open or
+   collapsed) in any of the 6 stores. ui.anchorBubble skips side-* bubbles. */
+#sceneStore #bubbleKeeper,
+#sceneStore .bubble.side-left {
+  left: auto;
+  right: 126px;
+  top: auto;
+  bottom: 10px;
+  width: max-content;
+  max-width: min(320px, calc(50% - 145px));
+  padding: 6px 12px 7px;
+  z-index: 62;
+}
+#sceneStore #bubbleStore,
+#sceneStore .bubble.side-right {
+  left: 118px;
+  right: auto;
+  top: auto;
+  bottom: 10px;
+  width: max-content;
+  max-width: min(310px, calc(50% - 145px));
+  padding: 6px 12px 7px;
+  z-index: 62;
+}
 #cartPanel {
   position: absolute;
   z-index: 64;
   top: 60px;
   right: 10px;
   width: 190px;
-  max-height: 52%;
+  max-height: min(52%, calc(100% - 60px - 136px)); /* never reaches the speech corridor */
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -1540,7 +1577,7 @@ body.labels-off #storeShowcase .name {
   height: 30px;
   pointer-events: auto;
   cursor: pointer;
-  animation: butterflyFly 9s ease-in-out infinite;
+  animation: butterflyFly 9s linear infinite;
 }
 #butterfliesLayer > *:nth-child(2) { animation-duration: 11s; animation-delay: -3s; }
 #butterfliesLayer > *:nth-child(3) { animation-duration: 8s; animation-delay: -5s; }
@@ -1550,17 +1587,23 @@ body.labels-off #storeShowcase .name {
   height: 100%;
   display: block;
 }
+/* seamless closed figure-8 (lemniscate) — 0% and 100% are identical */
 @keyframes butterflyFly {
-  0%, 100% { transform: translate(0%, 0%) rotate(-6deg); }
-  25% { transform: translate(120%, -90%) rotate(10deg); }
-  50% { transform: translate(240%, 20%) rotate(-8deg); }
-  75% { transform: translate(110%, 110%) rotate(8deg); }
+  0%, 100% { transform: translate(0%, 0%) rotate(-4deg); }
+  12.5% { transform: translate(99%, -70%) rotate(6deg); }
+  25% { transform: translate(140%, 0%) rotate(10deg); }
+  37.5% { transform: translate(99%, 70%) rotate(4deg); }
+  50% { transform: translate(0%, 0%) rotate(-4deg); }
+  62.5% { transform: translate(-99%, -70%) rotate(-10deg); }
+  75% { transform: translate(-140%, 0%) rotate(-6deg); }
+  87.5% { transform: translate(-99%, 70%) rotate(-8deg); }
 }
 #playChar {
   z-index: 9;
   left: 46%;
   bottom: 8%;
-  transform: translateX(-50%);
+  --base-tf: translateX(-50%);
+  transform: var(--base-tf);
   transition: left 0.9s ease-in-out, bottom 0.9s ease-in-out;
 }
 /* equipment poses: positions are percentages so they scale with the stage */
@@ -1573,9 +1616,9 @@ body.labels-off #storeShowcase .name {
   transition: none;
 }
 @keyframes charSlide {
-  0% { left: 20%; bottom: 56%; transform: translateX(-50%) rotate(0deg); }
-  15% { left: 19%; bottom: 55%; transform: translateX(-50%) rotate(-24deg); }
-  100% { left: 7%; bottom: 34%; transform: translateX(-50%) rotate(-24deg); }
+  0% { left: 20%; bottom: 56%; transform: var(--base-tf, translateX(-50%)) rotate(0deg); }
+  15% { left: 19%; bottom: 55%; transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
+  100% { left: 7%; bottom: 34%; transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
 }
 #playChar.at-swing {
   left: 48.5%;
@@ -1585,8 +1628,8 @@ body.labels-off #storeShowcase .name {
   animation: charSwing 1.7s ease-in-out infinite;
 }
 @keyframes charSwing {
-  0%, 100% { transform: translateX(-50%) rotate(-22deg); }
-  50% { transform: translateX(-50%) rotate(22deg); }
+  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-22deg); }
+  50% { transform: var(--base-tf, translateX(-50%)) rotate(22deg); }
 }
 #playChar.at-seesaw {
   left: 20%;
@@ -1664,7 +1707,8 @@ body.labels-off #storeShowcase .name {
   flex: 0 0 auto;
   width: 124px;
   margin: 0 auto 0 36%;
-  transform: translateY(-34%);
+  --base-tf: translateY(-34%);
+  transform: var(--base-tf);
   filter: drop-shadow(0 6px 0 rgba(61, 44, 41, 0.14));
   transition: transform 0.2s;
 }
@@ -1781,7 +1825,7 @@ body.labels-off #storeShowcase .name {
   position: absolute;
   pointer-events: auto;
   cursor: pointer;
-  animation: duckSwim 14s ease-in-out infinite alternate;
+  animation: duckSwim 14s linear infinite;
 }
 #parkDucks > *:nth-child(1) { left: 10%; top: 24%; }
 #parkDucks > *:nth-child(2) { left: 42%; top: 52%; animation-duration: 18s; animation-delay: -4s; }
@@ -1794,12 +1838,20 @@ body.labels-off #storeShowcase .name {
 #parkDucks > * {
   width: 34px;
 }
+/* continuous elliptical loop: swim right along the far edge, turn,
+   glide left along the near edge, turn back — no position jumps. */
 @keyframes duckSwim {
-  0% { transform: translate(0%, 0%) scaleX(1); }
-  45% { transform: translate(120%, -14%) scaleX(1); }
-  50% { transform: translate(120%, -14%) scaleX(-1); }
-  95% { transform: translate(-30%, 12%) scaleX(-1); }
-  100% { transform: translate(-30%, 12%) scaleX(1); }
+  0% { transform: translate(-30%, 0%) scaleX(1); }
+  12% { transform: translate(0%, -10%) scaleX(1); }
+  24% { transform: translate(45%, -14%) scaleX(1); }
+  36% { transform: translate(90%, -10%) scaleX(1); }
+  48% { transform: translate(120%, 0%) scaleX(1); }
+  50% { transform: translate(121%, 1%) scaleX(-1); }
+  62% { transform: translate(90%, 10%) scaleX(-1); }
+  74% { transform: translate(45%, 14%) scaleX(-1); }
+  86% { transform: translate(0%, 10%) scaleX(-1); }
+  98% { transform: translate(-30%, 0%) scaleX(-1); }
+  100% { transform: translate(-30%, 0%) scaleX(1); }
 }
 #parkFlowers {
   position: absolute;
@@ -1893,6 +1945,122 @@ body.labels-off #storeShowcase .name {
 }
 #parkFishBtn.ready {
   animation: bounce 1s ease-in-out infinite;
+}
+
+/* ---------- park fishing mini-game layer ---------- */
+#parkFishingLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+#parkFishShadow {
+  position: absolute;
+  z-index: 4;
+  width: 46px;
+  height: 18px;
+  margin: -9px 0 0 -23px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(30, 70, 110, 0.5), rgba(30, 70, 110, 0) 72%);
+  opacity: 0;
+  transition: left 0.45s ease-out, top 0.45s ease-out, opacity 0.25s;
+}
+#parkFishShadow.show,
+#parkFishShadow.near {
+  opacity: 1;
+}
+#parkBiteBang {
+  position: absolute;
+  z-index: 9;
+  width: 46px;
+  height: 46px;
+  margin: -64px 0 0 -23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font: 900 30px/1 var(--font-head);
+  color: var(--ink);
+  background: #ffd84d;
+  border: 3px solid var(--ink);
+  clip-path: polygon(50% 0%, 61% 30%, 95% 22%, 72% 48%, 100% 70%, 64% 70%, 58% 100%, 44% 74%, 10% 92%, 28% 62%, 0% 40%, 34% 34%, 22% 6%);
+  filter: drop-shadow(0 3px 0 #ff7b6b);
+  opacity: 0;
+  transform: scale(0.4) rotate(-12deg);
+  transition: opacity 0.12s, transform 0.22s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+#parkBiteBang.show {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  animation: bangPulse 0.4s ease-in-out infinite;
+}
+@keyframes bangPulse {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.14) rotate(4deg); }
+}
+#parkCatchPop {
+  position: absolute;
+  z-index: 66;
+  left: 50%;
+  top: 22%;
+  --base-tf: translateX(-50%);
+  transform: var(--base-tf);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 16px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 6px 0 rgba(61, 44, 41, 0.16);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+#parkCatchPop.show {
+  opacity: 1;
+  visibility: visible;
+  animation: catchLeap 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+#parkCatchPop svg {
+  display: block;
+  width: 72px;
+  height: auto;
+  overflow: visible;
+}
+#parkCatchPop .catch-ko,
+#parkCatchPop .ko {
+  font: 700 18px/1.2 var(--font-head);
+  color: var(--ink);
+}
+#parkCatchPop .catch-en,
+#parkCatchPop .en {
+  font: 700 12px var(--font-body);
+  color: var(--ink-soft);
+}
+@keyframes catchLeap {
+  0% { opacity: 0; transform: var(--base-tf, none) translateY(60px) scale(0.5) rotate(-14deg); }
+  55% { opacity: 1; transform: var(--base-tf, none) translateY(-16px) scale(1.08) rotate(6deg); }
+  100% { opacity: 1; transform: var(--base-tf, none) translateY(0) scale(1) rotate(0deg); }
+}
+#parkPond.splash::before {
+  content: "";
+  position: absolute;
+  left: var(--splash-x, 50%);
+  top: var(--splash-y, 50%);
+  width: 10%;
+  height: 16%;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: splashRing 0.7s ease-out forwards;
+}
+@keyframes splashRing {
+  from { width: 4%; height: 7%; opacity: 1; border-width: 4px; }
+  to { width: 30%; height: 44%; opacity: 0; border-width: 1px; }
 }
 
 /* ==========================================================
@@ -2039,7 +2207,7 @@ body.labels-off #storeShowcase .name {
     left: 8px;
     right: 8px;
     top: 96px;
-    bottom: 104px;
+    bottom: 120px;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   }
   #storeShowcase .store-item > svg,
@@ -2055,11 +2223,42 @@ body.labels-off #storeShowcase .name {
     right: 1%;
     bottom: 4%;
   }
+  #storeKeeper .tag {
+    left: auto !important;
+    right: 0 !important;
+    transform: none !important;
+    font-size: 10px !important;
+    padding: 1px 7px 2px !important;
+  }
+  #sceneStore #bubbleKeeper,
+  #sceneStore .bubble.side-left {
+    right: 84px;
+    bottom: 22px;
+    max-width: calc(100% - 96px);
+    padding: 4px 10px 5px;
+  }
+  #sceneStore #bubbleStore,
+  #sceneStore .bubble.side-right {
+    left: 84px;
+    bottom: 22px;
+    max-width: calc(100% - 96px);
+    padding: 4px 10px 5px;
+  }
+  #sceneStore .bubble .b-ko {
+    font-size: 14px;
+    line-height: 1.15;
+  }
+  #sceneStore .bubble .b-rom,
+  #sceneStore .bubble .b-en {
+    font-size: 11px;
+    line-height: 1.15;
+  }
   #cartPanel {
     top: 48px;
     right: 8px;
     width: min(244px, calc(100% - 16px));
-    max-height: 68%;
+    /* stay clear of the floor speech corridor (bubbles sit at bottom:8px) */
+    max-height: min(68%, calc(100% - 48px - 124px));
   }
   #cartPanel .cart-chev::before {
     content: "✕";
@@ -2095,8 +2294,11 @@ body.labels-off #storeShowcase .name {
     flex: 1 1 0;
     min-width: 0;
     min-height: 36px;
-    padding: 4px 4px;
-    font-size: 11.5px;
+    padding: 3px 3px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   #playgroundGate {
     top: auto;
@@ -2118,7 +2320,8 @@ body.labels-off #storeShowcase .name {
   #schoolTeacher {
     left: 8px;
     bottom: 14px;
-    transform: scale(0.66);
+    --base-tf: scale(0.66);
+    transform: var(--base-tf);
     transform-origin: bottom left;
   }
   #schoolTeacher .drag-label {
@@ -2128,7 +2331,8 @@ body.labels-off #storeShowcase .name {
   #schoolChar {
     left: 72px;
     bottom: 8px;
-    transform: scale(0.66);
+    --base-tf: scale(0.66);
+    transform: var(--base-tf);
     transform-origin: bottom left;
   }
   #classroomBtn {
@@ -2150,7 +2354,8 @@ body.labels-off #storeShowcase .name {
     left: 2%;
     bottom: 26%;
     z-index: 4;
-    transform: scale(0.84);
+    --base-tf: scale(0.84);
+    transform: var(--base-tf);
     transform-origin: bottom left;
   }
   #bakeryCounter {
@@ -2166,7 +2371,8 @@ body.labels-off #storeShowcase .name {
   #bakeryCounter #cakePreview {
     width: 74px;
     margin: 0 auto 0 72px;
-    transform: translateY(-18%);
+    --base-tf: translateY(-18%);
+    transform: var(--base-tf);
   }
   #bakeryCounter .snacks,
   #bakeryCounter .snack-row {

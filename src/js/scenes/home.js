@@ -28,6 +28,11 @@
   var wanderToken = 0;
   var inited = false;
   var resizeTimer = null;
+  var walkToken = 0;
+  var lastDragAt = 0;
+  var eatToken = 0;
+  var eatSavedExpr = null;
+  var WALK_MS = 700;
 
   /* ---------- geometry helpers ---------- */
   function stageBox() {
@@ -106,6 +111,7 @@
         el.releasePointerCapture(e.pointerId);
       } catch (err) {}
       if (s.moved) {
+        lastDragAt = Date.now();
         el.classList.remove("dragging");
         el.style.transition = "";
         if (cb.drop) cb.drop(s, e, cancelled);
@@ -239,6 +245,69 @@
     if (D().pose !== "stand") setPose("stand");
   }
 
+  /* cancel any in-progress walk and snap the walk visuals off */
+  function stopWalk() {
+    walkToken++;
+    var el = charEl();
+    if (!el) return;
+    var had = el.getAttribute("data-pose-mode") === "walk" || el.classList.contains("char-facing-left");
+    if (el.getAttribute("data-pose-mode") === "walk") el.removeAttribute("data-pose-mode");
+    el.classList.remove("char-facing-left");
+    el.style.transition = "";
+    if (had) TT.ui.refreshCharacters();
+  }
+
+  /* smooth CSS walk to (xPct, bottomPct); the "walk" pose shows only while moving */
+  function walkChar(xPct, bottomPct, done) {
+    var el = charEl();
+    if (!el) return;
+    var tok = ++walkToken;
+    var curX = parseFloat(el.style.left);
+    var curB = parseFloat(el.style.bottom);
+    if (isNaN(curX)) curX = 50;
+    if (isNaN(curB)) curB = 5;
+    if (Math.abs(curX - xPct) < 0.6 && Math.abs(curB - bottomPct) < 0.6) {
+      placeChar(xPct, bottomPct);
+      if (done) done();
+      return;
+    }
+    el.classList.toggle("char-facing-left", xPct < curX);
+    el.setAttribute("data-pose-mode", "walk");
+    TT.ui.refreshCharacters();
+    el.style.transition = "left 0.7s ease-in-out, bottom 0.7s ease-in-out";
+    placeChar(xPct, bottomPct);
+    TT.state.later(function () {
+      if (tok !== walkToken) return;
+      if (el.getAttribute("data-pose-mode") === "walk") el.removeAttribute("data-pose-mode");
+      el.classList.remove("char-facing-left");
+      el.style.transition = "";
+      TT.ui.refreshCharacters();
+      if (done) done();
+    }, WALK_MS + 20);
+  }
+
+  /* tap empty floor -> stroll there */
+  function onFloorTap(e) {
+    var scene = $("#sceneHome");
+    if (!scene || !scene.classList.contains("on")) return;
+    if (Date.now() - lastDragAt < 300) return;
+    var t = e.target;
+    if (
+      t && t.closest &&
+      t.closest(
+        "button, a, input, .home-item, .home-pet, #homeChar, #homePlate, #panelInventory, #pianoModal, .bubble, .modal, [role='tab'], [role='button'], .stage-btn, .pill-row"
+      )
+    ) return;
+    var r = scene.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var x = clamp(((e.clientX - r.left) / r.width) * 100, 6, 94);
+    var bottom = clamp((1 - (e.clientY - r.top) / r.height) * 100, 2, 34);
+    poseToken++;
+    var p = D().pose;
+    if (p !== "stand") setPose("stand");
+    walkChar(Math.round(x * 10) / 10, Math.round(bottom * 10) / 10);
+  }
+
   function wireChar() {
     var el = charEl();
     if (!el) return;
@@ -250,6 +319,8 @@
         el.style.bottom = bottom + "%";
       },
       dragStart: function () {
+        stopWalk();
+        el.style.transition = "none";
         poseToken++;
         var p = D().pose;
         if (p === "sit" || p === "sleep") standUp();
@@ -362,12 +433,16 @@
     });
   }
 
-  function seatCharAt(el, size, fraction) {
+  /* walk over to a sofa/bed; the target pose is set right away (D().pose) and
+     shows once the walk ends, since the temporary "walk" pose-mode overrides it */
+  function seatCharAt(el, size, fraction, done) {
     var box = stageBox();
     var r = el.getBoundingClientRect();
     var cx = ((r.left + r.width / 2 - box.left) / box.w) * 100;
     var bottom = ((box.h - (r.top - box.top + size * fraction)) / box.h) * 100;
-    placeChar(clamp(cx, 6, 94), clamp(bottom, 0, 70));
+    var x = clamp(cx, 6, 94);
+    walkChar(x, clamp(bottom, 0, 70), done);
+    return x;
   }
 
   function onItemTap(it, f, el, size) {
@@ -378,19 +453,48 @@
       case "bed":
         poseToken++;
         var myTok = poseToken;
-        seatCharAt(el, size, 0.78);
-        setPose("sleep");
+        D().pose = "sleep";
+        seatCharAt(el, size, 0.78, function () {
+          if (poseToken !== myTok) return;
+          TT.ui.floaty("sceneHome", '<span style="font-size:26px">💤</span>', (parseFloat(charEl().style.left) || 50) + 6, 38);
+        });
+        TT.ui.refreshCharacters();
         TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
-        TT.ui.floaty("sceneHome", '<span style="font-size:26px">💤</span>', parseFloat(charEl().style.left) + 6, 38);
         TT.state.later(function () {
           if (poseToken === myTok && D().pose === "sleep") standUp();
         }, 7000);
         break;
       case "sofa":
         poseToken++;
+        D().pose = "sit";
         seatCharAt(el, size, it.key === "cushion" ? 0.85 : 0.78);
-        setPose("sit");
+        TT.ui.refreshCharacters();
         TT.audio.playSFX("pop");
+        break;
+      case "musicbox":
+        c = itemCenter(el);
+        TT.audio.playSFX("musicbox");
+        TT.ui.hearts("sceneHome", c.x);
+        ["🎵", "🎶", "🎵"].forEach(function (note, i) {
+          TT.state.later(function () {
+            TT.ui.floaty("sceneHome", '<span style="font-size:24px">' + note + "</span>", c.x + (i - 1) * 5, c.bottom + 16 + i * 4);
+          }, i * 220);
+        });
+        break;
+      case "vanity":
+        c = itemCenter(el);
+        TT.audio.playSFX("sparkle");
+        TT.ui.floaty("sceneHome", '<span style="font-size:26px">✨</span>', c.x, c.bottom + 22);
+        TT.ui.hearts("sceneHome", c.x);
+        TT.ui.toast("Looking fabulous! Open Closet to change your look!", "good");
+        break;
+      case "teatable":
+        c = itemCenter(el);
+        TT.audio.playSFX("pop");
+        TT.ui.floaty("sceneHome", '<span style="font-size:26px">🍵</span>', c.x, c.bottom + 18);
+        TT.ui.hearts("sceneHome", c.x);
+        TT.ui.say("차 마셔요!", "Let's drink tea!", "cha masyeoyo!");
+        TT.ui.bubbleSay($("#bubbleHome"), "차 마셔요!", "Let's drink tea!", "cha masyeoyo!");
         break;
       case "tv":
         tvChannel = (tvChannel + 1) % 4;
@@ -537,7 +641,10 @@
       if (els.length) {
         var el = els[Math.floor(Math.random() * els.length)];
         if (!el.classList.contains("dragging")) {
-          setPetPos(el, el.dataset.pet, 6 + Math.random() * 78, 3 + Math.random() * 18, false);
+          var targetX = 6 + Math.random() * 78;
+          var curX = parseFloat(el.style.left);
+          if (!isNaN(curX)) el.classList.toggle("char-facing-left", targetX < curX);
+          setPetPos(el, el.dataset.pet, targetX, 3 + Math.random() * 18, false);
         }
       }
       TT.state.later(step, 5000 + Math.random() * 3500);
@@ -637,6 +744,7 @@
   }
 
   function doPose(p) {
+    stopWalk();
     poseToken++;
     var tok = poseToken;
     TT.ui.sayName(p.voiceKo, p.name, p.rom);
@@ -663,6 +771,14 @@
     TT.ui.sayName(f.ko, f.name, f.rom);
     TT.ui.bounce(ch);
     ch.classList.add("eating-chomp");
+    /* happy chewing face for a moment, then back to the saved expression */
+    if (eatSavedExpr === null) eatSavedExpr = d.expression;
+    var eTok = ++eatToken;
+    d.expression = "eating";
+    TT.ui.refreshCharacters();
+    TT.state.later(function () {
+      if (eTok === eatToken) restoreExpression();
+    }, 1500);
     var layer = $("#homePetsLayer");
     if (layer) {
       Array.prototype.forEach.call(layer.children, function (el) {
@@ -684,6 +800,15 @@
       }
       ch.classList.remove("eating-chomp");
     }, 1500);
+  }
+
+  function restoreExpression() {
+    eatToken++;
+    if (eatSavedExpr === null) return;
+    var d = D();
+    if (d.expression === "eating") d.expression = eatSavedExpr;
+    eatSavedExpr = null;
+    TT.ui.refreshCharacters();
   }
 
   /* ---------- scene refresh (also used by the Bag) ---------- */
@@ -745,6 +870,9 @@
     renderPiano();
     wireChar();
 
+    var homeScene = $("#sceneHome");
+    if (homeScene) homeScene.addEventListener("click", onFloorTap);
+
     TT.state.on("furniture", function () {
       if ($("#sceneHome").classList.contains("on")) renderItems();
     });
@@ -761,6 +889,8 @@
   }
 
   function onEnter() {
+    stopWalk();
+    restoreExpression();
     D().pose = "stand";
     poseToken++;
     closePiano();
@@ -790,6 +920,8 @@
     }
     var ch = charEl();
     if (ch) ch.classList.remove("eating-chomp");
+    stopWalk();
+    restoreExpression();
     TT.ui.hideBubbles();
   }
 

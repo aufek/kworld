@@ -88,8 +88,25 @@
     "누나": { ko: "누나", en: "Older Sister", rom: "nuna" },
     "야구": { ko: "야구", en: "Baseball", rom: "yagu" },
     "고기": { ko: "고기", en: "Meat", rom: "gogi" },
-    "머리": { ko: "머리", en: "Head / Hair", rom: "meori" }
+    "머리": { ko: "머리", en: "Head / Hair", rom: "meori" },
+    "구": { ko: "구", en: "Nine", rom: "gu" },
+    "무": { ko: "무", en: "Radish", rom: "mu" }
   };
+
+  var BUILDER_CHALLENGES = [
+    { c: "ㄱ", v: "ㅏ", char: "가", ko: "가", en: "Go!", rom: "ga" },
+    { c: "ㄴ", v: "ㅏ", char: "나", ko: "나", en: "Me / I", rom: "na" },
+    { c: "ㄴ", v: "ㅓ", char: "너", ko: "너", en: "You", rom: "neo" },
+    { c: "ㄷ", v: "ㅏ", char: "다", ko: "다", en: "Everything", rom: "da" },
+    { c: "ㅊ", v: "ㅏ", char: "차", ko: "차", en: "Tea / Car", rom: "cha" },
+    { c: "ㅋ", v: "ㅗ", char: "코", ko: "코", en: "Nose", rom: "ko" },
+    { c: "ㅅ", v: "ㅗ", char: "소", ko: "소", en: "Cow", rom: "so" },
+    { c: "ㅂ", v: "ㅣ", char: "비", ko: "비", en: "Rain", rom: "bi" },
+    { c: "ㅇ", v: "ㅣ", char: "이", ko: "이", en: "Tooth / Two", rom: "i" },
+    { c: "ㅇ", v: "ㅗ", char: "오", ko: "오", en: "Five", rom: "o" },
+    { c: "ㄱ", v: "ㅜ", char: "구", ko: "구", en: "Nine", rom: "gu" },
+    { c: "ㅁ", v: "ㅜ", char: "무", ko: "무", en: "Radish", rom: "mu" }
+  ];
 
   function composeSyllable(consonant, vowel) {
     var c = CONSONANT_INDEX[consonant];
@@ -212,7 +229,64 @@
         { ko: "공원", en: "Park", rom: "gongwon", color: "#d6f5e6", icon: "🦆" },
         { ko: "지도", en: "World Map", rom: "jido", color: "#dff1ff", icon: "🗺️" }
       ]
+    },
+    {
+      id: "feelings",
+      title: "Feelings & Body",
+      ko: "기분·몸",
+      cards: [
+        { ko: "행복해요", en: "I'm happy", rom: "haengbokhaeyo", color: "#fff0b8", icon: "😊" },
+        { ko: "신나요", en: "I'm excited", rom: "sinnayo", color: "#ffe2c8", icon: "🤩" },
+        { ko: "사랑해요", en: "I love you", rom: "saranghaeyo", color: "#ffe3ee", icon: "🥰" },
+        { ko: "졸려요", en: "I'm sleepy", rom: "jollyeoyo", color: "#efe3ff", icon: "😴" },
+        { ko: "눈", en: "Eye", rom: "nun", color: "#dff1ff", icon: "👀" },
+        { ko: "코", en: "Nose", rom: "ko", color: "#d6f5e6", icon: "👃" },
+        { ko: "입", en: "Mouth", rom: "ip", color: "#ffd6d6", icon: "👄" },
+        { ko: "손", en: "Hand", rom: "son", color: "#fff3c4", icon: "✋" }
+      ]
+    },
+    {
+      id: "magic",
+      title: "Magic & Dress Up",
+      ko: "옷·마법",
+      cards: [
+        { ko: "드레스", en: "Dress", rom: "deureseu", color: "#ffe3ee", icon: "👗" },
+        { ko: "왕관", en: "Crown", rom: "wanggwan", color: "#fff0b8", icon: "👑" },
+        { ko: "날개", en: "Wings", rom: "nalgae", color: "#dff1ff", icon: "🪽" },
+        { ko: "리본", en: "Ribbon", rom: "ribon", color: "#ffe0ec", icon: "🎀" },
+        { ko: "유니콘", en: "Unicorn", rom: "yunikon", color: "#efe3ff", icon: "🦄" },
+        { ko: "요정", en: "Fairy", rom: "yojeong", color: "#d6f5e6", icon: "🧚" },
+        { ko: "인어", en: "Mermaid", rom: "ineo", color: "#d6ecff", icon: "🧜" },
+        { ko: "반짝반짝", en: "Sparkle sparkle", rom: "banjjak-banjjak", color: "#fff3b8", icon: "✨" }
+      ]
     }
+  ];
+
+  var MATCH_PAIRS = [
+    { ko: "강아지", en: "Puppy", rom: "gangaji", icon: "🐶", color: "#ffe3ee" },
+    { ko: "고양이", en: "Kitten", rom: "goyangi", icon: "🐱", color: "#fff0b8" },
+    { ko: "토끼", en: "Bunny", rom: "tokki", icon: "🐰", color: "#e9f7ff" },
+    { ko: "오리", en: "Duck", rom: "ori", icon: "🦆", color: "#fff3c4" },
+    { ko: "나비", en: "Butterfly", rom: "nabi", icon: "🦋", color: "#efe3ff" },
+    { ko: "용", en: "Dragon", rom: "yong", icon: "🐲", color: "#d6f5e6" },
+    { ko: "케이크", en: "Cake", rom: "keikeu", icon: "🍰", color: "#ffe3ee" },
+    { ko: "딸기", en: "Strawberry", rom: "ttalgi", icon: "🍓", color: "#ffd3e2" },
+    { ko: "우유", en: "Milk", rom: "uyu", icon: "🥛", color: "#eef7ff" },
+    { ko: "수박", en: "Watermelon", rom: "subak", icon: "🍉", color: "#d6f5e6" },
+    { ko: "꽃", en: "Flower", rom: "kkot", icon: "🌸", color: "#ffe0ec" },
+    { ko: "나무", en: "Tree", rom: "namu", icon: "🌳", color: "#d6f5e6" },
+    { ko: "별", en: "Star", rom: "byeol", icon: "⭐", color: "#fff3b8" },
+    { ko: "달", en: "Moon", rom: "dal", icon: "🌙", color: "#efe3ff" },
+    { ko: "무지개", en: "Rainbow", rom: "mujigae", icon: "🌈", color: "#ffe9f2" },
+    { ko: "모자", en: "Hat", rom: "moja", icon: "🧢", color: "#dff1ff" },
+    { ko: "드레스", en: "Dress", rom: "deureseu", icon: "👗", color: "#ffe3ee" },
+    { ko: "리본", en: "Ribbon", rom: "ribon", icon: "🎀", color: "#ffe0ec" },
+    { ko: "가방", en: "Bag", rom: "gabang", icon: "🎒", color: "#ffe2c8" },
+    { ko: "왕관", en: "Crown", rom: "wanggwan", icon: "👑", color: "#fff0b8" },
+    { ko: "유니콘", en: "Unicorn", rom: "yunikon", icon: "🦄", color: "#efe3ff" },
+    { ko: "요정", en: "Fairy", rom: "yojeong", icon: "🧚", color: "#d6f5e6" },
+    { ko: "인어", en: "Mermaid", rom: "ineo", icon: "🧜", color: "#d6ecff" },
+    { ko: "날개", en: "Wings", rom: "nalgae", icon: "🪽", color: "#dff1ff" }
   ];
 
   var QUIZ_BANK = [
@@ -247,6 +321,8 @@
     SYLLABLE_WORDS: SYLLABLE_WORDS,
     composeSyllable: composeSyllable,
     FLASHCARD_CATEGORIES: FLASHCARD_CATEGORIES,
-    QUIZ_BANK: QUIZ_BANK
+    QUIZ_BANK: QUIZ_BANK,
+    BUILDER_CHALLENGES: BUILDER_CHALLENGES,
+    MATCH_PAIRS: MATCH_PAIRS
   };
 })();

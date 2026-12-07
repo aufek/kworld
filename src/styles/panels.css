@@ -857,6 +857,90 @@ body.labels-off .closet-card .item-name {
   font-weight: 700;
 }
 
+/* ---------- sticker album ---------- */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  padding: 4px 2px 8px;
+}
+.sticker-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  min-height: 124px;
+  padding: 10px 6px 8px;
+  border: 3px solid var(--line-strong);
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(61, 44, 41, 0.1);
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.sticker-card > svg,
+.sticker-card .sticker-art svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  pointer-events: none;
+}
+.sticker-card .sticker-ko,
+.sticker-card .ko {
+  font: 700 14px/1.2 var(--font-head);
+  color: var(--ink);
+  word-break: keep-all;
+}
+.sticker-card .sticker-en,
+.sticker-card .en,
+.sticker-card .sticker-hint {
+  font: 700 11px/1.25 var(--font-body);
+  color: var(--ink-soft);
+}
+.sticker-card.unlocked {
+  border-color: var(--ink);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 216, 77, 0.35), transparent 62%),
+    #fffdf6;
+}
+.sticker-card.unlocked > svg,
+.sticker-card.unlocked .sticker-art svg {
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 3px 0 rgba(61, 44, 41, 0.18));
+}
+.sticker-card.unlocked:hover {
+  transform: translateY(-3px) rotate(-2deg);
+  box-shadow: 0 7px 0 rgba(61, 44, 41, 0.12);
+}
+.sticker-card.unlocked.new::after {
+  content: "NEW";
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  padding: 1px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font: 700 10px var(--font-head);
+}
+.sticker-card.locked {
+  border-style: dashed;
+  background: var(--page-2, #f6efe8);
+  box-shadow: none;
+}
+.sticker-card.locked > svg,
+.sticker-card.locked .sticker-art svg {
+  filter: grayscale(1) brightness(0.35);
+  opacity: 0.28;
+}
+.sticker-card.locked .sticker-ko,
+.sticker-card.locked .ko {
+  color: var(--ink-soft);
+}
+
 /* ---------- footer + reset (two-tap safety) ---------- */
 .foot {
   display: flex;
@@ -932,6 +1016,19 @@ body.labels-off .closet-card .item-name {
   }
   .closet-card {
     min-height: 88px;
+  }
+  .sticker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+  }
+  .sticker-card {
+    min-height: 108px;
+    padding: 8px 4px 6px;
+  }
+  .sticker-card > svg,
+  .sticker-card .sticker-art svg {
+    width: 52px;
+    height: 52px;
   }
   .closet-card > svg {
     width: 52px;

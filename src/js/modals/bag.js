@@ -82,6 +82,7 @@
   function placeFromTap(key) {
     var d = D();
     var f = TT.DATA.FURNITURE[key];
+    if (!f) return;
     var it = placedItem(key);
     var room = roomOf(d.homeRoom);
     if (it && it.room === d.homeRoom) {
@@ -106,6 +107,7 @@
 
   function putAway(key) {
     var f = TT.DATA.FURNITURE[key];
+    if (!f) return;
     TT.state.removePlacedFurniture(key);
     TT.audio.playSFX("pop");
     TT.ui.toast(f.name + " is back in your Bag.", "good");
@@ -116,6 +118,7 @@
 
   function dropIntoRoom(key, x, y) {
     var f = TT.DATA.FURNITURE[key];
+    if (!f) return;
     var done = false;
     if (TT.scenes && TT.scenes.home && TT.scenes.home.dropFromBag) {
       done = TT.scenes.home.dropFromBag(key, x, y);
@@ -205,13 +208,16 @@
 
   function renderFurniture(grid, categories) {
     var d = D();
+    var isDecor = categories.indexOf("decor") >= 0;
     var keys = Object.keys(TT.DATA.FURNITURE).filter(function (k) {
-      return d.ownedFurniture[k] && categories.indexOf(TT.DATA.FURNITURE[k].category) >= 0;
+      if (!d.ownedFurniture[k]) return false;
+      var cat = TT.DATA.FURNITURE[k].category || "furniture";
+      return isDecor ? cat === "decor" : cat !== "decor";
     });
     if (!keys.length) {
       empty(
         grid,
-        categories.indexOf("decor") >= 0
+        isDecor
           ? "No decor yet! Visit the Furniture Shop on the Map."
           : "Your bag is empty! Visit the Furniture Shop on the Map."
       );
@@ -255,6 +261,10 @@
     var keys = Object.keys(TT.DATA.WALLPAPERS).filter(function (k) {
       return d.ownedWallpapers[k];
     });
+    if (!keys.length) {
+      empty(grid, "No wallpapers yet! Visit the Furniture Shop on the Map.");
+      return;
+    }
     var hint = document.createElement("div");
     hint.className = "inv-empty";
     hint.style.padding = "2px 4px 6px";

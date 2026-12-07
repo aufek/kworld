@@ -45,14 +45,17 @@
     { id: "letters", label: '<span class="lbl-full">🔤 Hangul Board</span><span class="lbl-short">🔤 Hangul</span>' },
     { id: "builder", label: '<span class="lbl-full">🧩 Syllable Builder</span><span class="lbl-short">🧩 Build</span>' },
     { id: "quiz", label: '<span class="lbl-full">🎧 Listen Quiz</span><span class="lbl-short">🎧 Quiz</span>' },
-    { id: "cards", label: '<span class="lbl-full">🃏 Flashcards</span><span class="lbl-short">🃏 Cards</span>' }
+    { id: "cards", label: '<span class="lbl-full">🃏 Flashcards</span><span class="lbl-short">🃏 Cards</span>' },
+    { id: "match", label: '<span class="lbl-full">🎨 Match</span><span class="lbl-short">🎨 Match</span>' }
   ];
 
   var mode = "letters";
   var selLetter = -1;
   var catIdx = 0;
   var build = { c: null, v: null, last: "" };
+  var challengeIdx = 0;
   var quiz = { target: null, choices: [], locked: false, lastKo: "", solved: "" };
+  var match = { cards: [], selected: -1, locked: false, streak: 0, won: false };
   var inited = false;
 
   /* ---------- progress helpers ---------- */
@@ -144,6 +147,14 @@
         '<h3 class="panel-title">🎧 듣고 찾기 · Listen &amp; Find <small>🔥 Streak: ' + (d.quizStreak || 0) + "</small></h3>" +
         "<p>Listen carefully, then tap the matching card. Correct answers earn 3 coins!</p>" +
         '<div class="btn-row"><button type="button" class="btn sky" data-hear="1">🔊 Hear Question</button></div>';
+    } else if (mode === "match") {
+      var matchedPairs = match.cards.filter(function (c) {
+        return c.matched;
+      }).length / 2;
+      html +=
+        '<h3 class="panel-title">🎨 짝 맞추기 · Word Match <small>Matched: ' + matchedPairs + " / 4 · Won: " + (d.matchGamesWon || 0) + " · 🔥 Streak: " + (match.streak || 0) + "</small></h3>" +
+        "<p>Match each Korean word with its picture! Clear all 4 pairs to earn 4 coins.</p>" +
+        '<div class="btn-row"><button type="button" class="btn sky" data-match-new="1">🎲 New Board</button></div>';
     } else {
       var cat = TT.SCHOOL.FLASHCARD_CATEGORIES[catIdx];
       html +=
@@ -169,6 +180,12 @@
     });
     $$("[data-hear]", dock).forEach(function (b) {
       b.addEventListener("click", hearQuestion);
+    });
+    $$("[data-match-new]", dock).forEach(function (b) {
+      b.addEventListener("click", function () {
+        sfx("click");
+        newMatchBoard();
+      });
     });
   }
 
@@ -250,23 +267,49 @@
   /* =====================================================
      MODE 2: SYLLABLE BUILDER
      ===================================================== */
+  function currentChallenge() {
+    var list = TT.SCHOOL && TT.SCHOOL.BUILDER_CHALLENGES;
+    if (!list || !list.length) return null;
+    return list[challengeIdx % list.length];
+  }
+
+  function updateBuilderChallenge() {
+    var ch = currentChallenge();
+    var textEl = $("#bbChallengeText");
+    if (!textEl || !ch) return;
+    textEl.innerHTML =
+      '🎯 Build: <b style="color:#ffd23f;font-size:15px">' + esc(ch.char) + "</b> (" + esc(ch.en) + ")";
+  }
+
   function renderBuilder() {
     var host = $("#schoolContent");
-    var html = "<h3>🧩 글자 만들기 · Syllable Builder</h3>";
+    var ch = currentChallenge();
+    var html = '<h3 style="margin-bottom:4px;font-size:17px">🧩 글자 만들기 · Syllable Builder</h3>';
     html +=
-      '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:2px 0 8px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12)">' +
-      '<div class="big-char" id="bbChar" style="font-size:40px;min-height:50px;min-width:96px;display:flex;align-items:center;justify-content:center;line-height:1"></div>' +
-      '<div style="text-align:left;min-width:0">' +
-      '<div id="bbRom" style="font:700 15px var(--font-body);color:#ffe9a8;min-height:20px"></div>' +
-      '<div id="bbNote" style="font:700 13px var(--font-body);min-height:18px"></div></div></div>';
+      '<div style="display:flex;flex-direction:column;gap:4px;margin:0 0 6px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.12)">' +
+      '<div style="display:flex;align-items:center;justify-content:center;gap:12px">' +
+      '<div class="big-char" id="bbChar" style="font-size:36px;min-height:42px;min-width:86px;display:flex;align-items:center;justify-content:center;line-height:1"></div>' +
+      '<div style="text-align:left;min-width:0;flex:1">' +
+      '<div id="bbRom" style="font:700 14px var(--font-body);color:#ffe9a8;min-height:18px;line-height:1.2"></div>' +
+      '<div id="bbNote" style="font:700 12.5px var(--font-body);min-height:16px;line-height:1.2"></div></div></div>';
+    if (ch) {
+      html +=
+        '<div id="bbChallenge" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:3px 8px;border-radius:10px;background:rgba(255,210,63,.16);border:1.5px solid rgba(255,210,63,.55);font:700 12px var(--font-head);color:#fff8d8">' +
+        '<span id="bbChallengeText">🎯 Build: <b style="color:#ffd23f;font-size:15px">' + esc(ch.char) + "</b> (" + esc(ch.en) + ")</span>" +
+        '<span style="display:inline-flex;gap:5px">' +
+        '<button type="button" data-act="ch-hear" style="min-height:24px;padding:1px 8px;border:1.5px solid rgba(255,255,255,.8);border-radius:8px;background:var(--sky,#4db8ff);color:#fff;font:700 11.5px var(--font-head);cursor:pointer">🔊 Hear</button>' +
+        '<button type="button" data-act="ch-skip" style="min-height:24px;padding:1px 8px;border:1.5px solid rgba(255,255,255,.8);border-radius:8px;background:rgba(255,255,255,.16);color:#fff;font:700 11.5px var(--font-head);cursor:pointer">🎲 Skip</button>' +
+        "</span></div>";
+    }
+    html += "</div>";
     var rowStyle =
-      'style="display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;margin-bottom:6px"';
-    var btnStyle = "min-height:38px;font-size:20px;padding:2px";
-    html += '<div style="font:700 12px var(--font-body);color:#ffe9a8;margin-bottom:4px">Consonants 자음</div><div ' + rowStyle + ">";
+      'style="display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;margin-bottom:5px"';
+    var btnStyle = "min-height:36px;font-size:19px;padding:1px";
+    html += '<div style="font:700 11.5px var(--font-body);color:#ffe9a8;margin-bottom:3px">Consonants 자음</div><div ' + rowStyle + ">";
     TT.SCHOOL.CONSONANTS.forEach(function (L) {
       html += '<button type="button" class="letter" data-act="cons" data-ch="' + esc(L[0]) + '" style="' + btnStyle + '">' + esc(L[0]) + "</button>";
     });
-    html += '</div><div style="font:700 12px var(--font-body);color:#ffe9a8;margin-bottom:4px">Vowels 모음</div><div ' + rowStyle + ">";
+    html += '</div><div style="font:700 11.5px var(--font-body);color:#ffe9a8;margin-bottom:3px">Vowels 모음</div><div ' + rowStyle + ">";
     TT.SCHOOL.VOWELS.forEach(function (L) {
       html +=
         '<button type="button" class="letter vow" data-act="vow" data-ch="' + esc(L[0]) + '" style="' + btnStyle +
@@ -292,7 +335,7 @@
       var res = TT.SCHOOL.composeSyllable(build.c, build.v);
       if (res) {
         big.textContent = res.char;
-        big.style.fontSize = "54px";
+        big.style.fontSize = "44px";
         rom.textContent = TT.state.data.romOn ? res.rom : "";
         note.textContent = res.wordMatch
           ? "⭐ Real Korean Word! " + res.wordMatch.ko + " — " + res.wordMatch.en
@@ -302,7 +345,7 @@
       }
     }
     big.textContent = (build.c || "?") + " + " + (build.v || "?");
-    big.style.fontSize = "40px";
+    big.style.fontSize = "36px";
     rom.textContent = "";
     note.textContent = "Pick a consonant and a vowel!";
     note.style.color = "#fff";
@@ -326,13 +369,18 @@
     if (!res) return;
     var bubble = $("#bubbleSchool");
     var wm = res.wordMatch;
+    var ch = currentChallenge();
+    var hitChallenge = !!(ch && res.char === ch.char);
+
     if (wm) {
       TT.ui.displayBubble(bubble, wm.ko, wm.en, wm.rom);
       TT.ui.say(wm.ko, wm.en, wm.rom, "female");
       TT.ui.confetti("sceneSchool");
       TT.ui.hearts("sceneSchool", 20);
       sfx("sparkle");
-      TT.ui.toast("Real Korean Word! " + wm.ko + " — " + wm.en, "coin");
+      if (!hitChallenge) {
+        TT.ui.toast("Real Korean Word! " + wm.ko + " — " + wm.en, "coin");
+      }
       TT.state.recordWord(wm.ko, wm.en, wm.rom);
       if (res.char !== build.last) {
         TT.state.bumpQuest("build_syllables", 1);
@@ -345,6 +393,21 @@
       setDialogue(res.char, en, res.rom);
       if (TT.audio) TT.audio.speakKO(res.char, "female");
     }
+
+    if (hitChallenge) {
+      if (!wm) TT.ui.confetti("sceneSchool");
+      TT.ui.coinsBurst("sceneSchool");
+      TT.state.addCoins(3);
+      TT.ui.renderCoins();
+      TT.ui.toast("Challenge complete! +3 coins", "coin");
+      var list = TT.SCHOOL.BUILDER_CHALLENGES || [];
+      if (list.length) {
+        challengeIdx = (challengeIdx + 1) % list.length;
+        updateBuilderChallenge();
+      }
+      refreshQuestBadge();
+    }
+
     build.last = res.char;
   }
 
@@ -500,6 +563,157 @@
   }
 
   /* =====================================================
+     MODE 5: WORD MATCH
+     ===================================================== */
+  function newMatchBoard() {
+    var bank = (TT.SCHOOL && TT.SCHOOL.MATCH_PAIRS) || [];
+    var picked = shuffle(bank).slice(0, 4);
+    var deck = [];
+    picked.forEach(function (p, idx) {
+      deck.push({ pairIdx: idx, kind: "pic", pair: p, matched: false });
+      deck.push({ pairIdx: idx, kind: "ko", pair: p, matched: false });
+    });
+    match.cards = shuffle(deck);
+    match.selected = -1;
+    match.locked = false;
+    match.won = false;
+    if (mode === "match") {
+      renderMatch();
+      renderDock();
+    }
+  }
+
+  function renderMatch() {
+    var host = $("#schoolContent");
+    if (!host) return;
+    if (!match.cards.length) {
+      newMatchBoard();
+      return;
+    }
+    var romOn = !!TT.state.data.romOn;
+    var matchedPairs = match.cards.filter(function (c) {
+      return c.matched;
+    }).length / 2;
+    var html =
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
+      '<h3 style="margin:0">🎨 짝 맞추기 · Word Match</h3>' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<span style="font:700 13px var(--font-head);color:#ffe9a8">Pairs: ' + matchedPairs + ' / 4 · 🔥 ' + (match.streak || 0) + "</span>" +
+      '<button type="button" data-act="match-new" style="min-height:32px;padding:3px 11px;border:2px solid rgba(255,255,255,.85);border-radius:10px;background:' +
+      (match.won ? "var(--gold,#ffd23f);color:var(--ink,#3d2c29)" : "var(--sky,#4db8ff);color:#fff") +
+      ';font:700 13px var(--font-head);cursor:pointer">' +
+      (match.won ? "🎉 Play Again" : "🎲 New Board") +
+      "</button></div></div>";
+
+    if (match.won) {
+      html +=
+        '<div style="margin-bottom:8px;padding:6px 10px;border-radius:12px;background:rgba(255,210,63,.22);border:2px solid #ffd23f;font:700 14px var(--font-head);color:#fff8d8;text-align:center">' +
+        '🎉 You matched all 4 pairs! +4 coins! Tap <b>Play Again</b> for a new board!</div>';
+    }
+
+    html += '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px">';
+    match.cards.forEach(function (card, i) {
+      var p = card.pair;
+      var cls = "choice match-card" + (card.matched ? " correct" : "") + (i === match.selected ? " on" : "");
+      html +=
+        '<button type="button" class="' + cls + '" data-act="match-card" data-i="' + i + '"' +
+        (card.matched ? " disabled" : "") +
+        ' style="min-height:92px;padding:8px 6px;gap:4px">';
+      if (card.kind === "pic") {
+        html +=
+          '<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:' +
+          esc(p.color) + ';font-size:28px;line-height:1">' + p.icon + "</span>" +
+          '<span style="font:700 14px/1.15 var(--font-body)">' + esc(p.en) + "</span>";
+      } else {
+        html +=
+          '<span style="font:700 22px/1.15 var(--font-head);word-break:keep-all">' + esc(p.ko) + "</span>" +
+          (romOn ? '<small style="font:700 12px var(--font-body);opacity:.9">' + esc(p.rom) + "</small>" : "");
+      }
+      html += "</button>";
+    });
+    html += "</div>";
+    host.innerHTML = html;
+  }
+
+  function tapMatchCard(i) {
+    if (match.locked || match.won) return;
+    var card = match.cards[i];
+    if (!card || card.matched) return;
+    var p = card.pair;
+    var bubble = $("#bubbleSchool");
+    TT.ui.displayBubble(bubble, p.ko, p.en, p.rom);
+    TT.ui.sayName(p.ko, p.en, p.rom);
+
+    if (match.selected === i) {
+      match.selected = -1;
+      sfx("click");
+      renderMatch();
+      return;
+    }
+
+    if (match.selected < 0) {
+      match.selected = i;
+      sfx("pop");
+      renderMatch();
+      return;
+    }
+
+    var prevIdx = match.selected;
+    var prev = match.cards[prevIdx];
+    if (prev && prev.pairIdx === card.pairIdx && prev.kind !== card.kind) {
+      prev.matched = true;
+      card.matched = true;
+      match.selected = -1;
+      match.streak = (match.streak || 0) + 1;
+      sfx("sparkle");
+
+      var allDone = match.cards.every(function (c) {
+        return c.matched;
+      });
+      if (allDone) {
+        match.won = true;
+        TT.state.addCoins(4);
+        TT.ui.renderCoins();
+        TT.ui.confetti("sceneSchool");
+        TT.ui.coinsBurst("sceneSchool");
+        TT.state.data.matchGamesWon = (TT.state.data.matchGamesWon || 0) + 1;
+        TT.state.bumpQuest("match_won", 1);
+        TT.state.save();
+        if (TT.state.checkStickers) TT.state.checkStickers();
+        refreshQuestBadge();
+        TT.ui.toast("All pairs matched! +4 coins 🎉", "coin");
+      } else {
+        TT.ui.hearts("sceneSchool", 20);
+      }
+      renderMatch();
+      renderDock();
+      return;
+    }
+
+    /* mismatch: briefly shake both cards, then reset selection */
+    match.locked = true;
+    match.streak = 0;
+    sfx("error");
+    var b1 = $('#schoolContent [data-act="match-card"][data-i="' + prevIdx + '"]');
+    var b2 = $('#schoolContent [data-act="match-card"][data-i="' + i + '"]');
+    if (b1) {
+      b1.classList.remove("on");
+      b1.classList.add("wrong");
+    }
+    if (b2) b2.classList.add("wrong");
+    TT.ui.displayBubble(bubble, "다시 해 봐요!", "Try again!", "dasi hae bwayo!");
+    renderDock();
+    TT.state.later(function () {
+      match.selected = -1;
+      match.locked = false;
+      if (mode === "match" && sceneActive()) {
+        renderMatch();
+        renderDock();
+      }
+    }, 520);
+  }
+
+  /* =====================================================
      ROUTING BETWEEN MODES
      ===================================================== */
   function renderContent() {
@@ -509,6 +723,7 @@
     if (mode === "letters") renderLetters();
     else if (mode === "builder") renderBuilder();
     else if (mode === "quiz") renderQuiz();
+    else if (mode === "match") renderMatch();
     else renderCards();
     host.scrollTop = keep;
   }
@@ -545,6 +760,20 @@
       pickPart("c", el.getAttribute("data-ch"));
     } else if (act === "vow") {
       pickPart("v", el.getAttribute("data-ch"));
+    } else if (act === "ch-hear") {
+      var ch = currentChallenge();
+      if (ch) {
+        sfx("click");
+        TT.ui.displayBubble($("#bubbleSchool"), ch.ko, "Build: " + ch.char + " (" + ch.en + ")", ch.rom);
+        if (TT.audio) TT.audio.speakKO(ch.ko, "female");
+      }
+    } else if (act === "ch-skip") {
+      var list = (TT.SCHOOL && TT.SCHOOL.BUILDER_CHALLENGES) || [];
+      if (list.length) {
+        challengeIdx = (challengeIdx + 1) % list.length;
+        sfx("click");
+        updateBuilderChallenge();
+      }
     } else if (act === "hear") {
       sfx("click");
       hearQuestion();
@@ -554,6 +783,11 @@
       setCategory(parseInt(el.getAttribute("data-cat"), 10) || 0);
     } else if (act === "card") {
       tapCard(parseInt(el.getAttribute("data-i"), 10));
+    } else if (act === "match-card") {
+      tapMatchCard(parseInt(el.getAttribute("data-i"), 10));
+    } else if (act === "match-new") {
+      sfx("click");
+      newMatchBoard();
     }
   }
 
@@ -608,6 +842,10 @@
 
     /* an auto-advance timer may have been cleared on exit: start a fresh question */
     if (quiz.locked) quiz.target = null;
+    if (match.locked) {
+      match.locked = false;
+      match.selected = -1;
+    }
 
     renderTabs();
     renderContent();

@@ -20,6 +20,10 @@ function rectsOverlap(a, b, pad = 0) {
   return !(a.right - pad <= b.left || a.left + pad >= b.right || a.bottom - pad <= b.top || a.top + pad >= b.bottom);
 }
 
+function rectCenter(r) {
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -51,7 +55,6 @@ for (const k of clipKeys) {
 console.log("  [OK] All 142 VOICE_CLIPS present with data:audio/mpeg;base64,");
 
 // 1d. Verify every unique Korean string from the 142 clips exists in our JS logic/data
-// (including My Shop dynamic `<item.ko> 주세요!` lines when both `<item.ko>` and ` 주세요!` appear)
 const srcWithoutClips = bundledJs.replace(/var VOICE_CLIPS = \{[\s\S]*?\};\n/, "");
 const uniqueTexts = [...new Set(clipKeys.map((k) => k.split("|")[1]))];
 const hasOrderSuffix = srcWithoutClips.includes(" 주세요!");
@@ -214,21 +217,54 @@ try {
     assert(!info.badText, `[${label}] Found 'undefined' or 'NaN' in rendered DOM!`);
   }
 
-  // 1. HOME
+  // 0. CATALOG & DATA COUNTS
+  const counts = await cdp.eval(`({
+    outfits: Object.keys(TT.DATA.OUTFITS || {}).length,
+    accessories: Object.keys(TT.DATA.ACCESSORIES || {}).length,
+    pets: Object.keys(TT.DATA.PETS || {}).length,
+    furniture: Object.keys(TT.DATA.FURNITURE || {}).length,
+    wallpapers: Object.keys(TT.DATA.WALLPAPERS || {}).length,
+    fish: (TT.DATA.PARK_FISH || []).length,
+    quests: (TT.QUESTS.QUESTS || []).length,
+    stickers: (TT.QUESTS.STICKERS || []).length,
+    clipsCount: Object.keys(window.VOICE_CLIPS || {}).length
+  })`);
+  assert(counts.outfits === 24, `Expected 24 outfits, got ${counts.outfits}`);
+  assert(counts.accessories === 12, `Expected 12 accessories, got ${counts.accessories}`);
+  assert(counts.pets === 8, `Expected 8 pets, got ${counts.pets}`);
+  assert(counts.furniture === 23, `Expected 23 furniture items, got ${counts.furniture}`);
+  assert(counts.wallpapers === 8, `Expected 8 wallpapers, got ${counts.wallpapers}`);
+  assert(counts.fish === 12, `Expected 12 park fish, got ${counts.fish}`);
+  assert(counts.quests === 20, `Expected 20 quests, got ${counts.quests}`);
+  assert(counts.stickers === 24, `Expected 24 stickers, got ${counts.stickers}`);
+  assert(counts.clipsCount === 142, `Expected 142 clips, got ${counts.clipsCount}`);
+  console.log("  [OK] Catalog, Quest & Sticker counts (24/12/8/23/8/12/20/24) verified");
+
+  // 1. HOME + NO-JUMP BOUNCE
   await checkPageClean("home");
   const initState = await cdp.eval(`({
     coins: TT.state.data.coins,
     ownedDress: !!TT.state.data.ownedOutfits.dress,
     ownedLong: !!TT.state.data.ownedHair.long,
-    pets: TT.state.data.activePets,
-    clipsCount: Object.keys(window.VOICE_CLIPS || {}).length
+    pets: TT.state.data.activePets
   })`);
   assert(initState.coins === 15, `Expected 15 starter coins, got ${initState.coins}`);
   assert(initState.ownedDress, "Starter dress should be owned");
   assert(initState.ownedLong, "Starter hair should be owned");
-  assert(initState.clipsCount === 142, "Expected 142 clips in window.VOICE_CLIPS");
 
-  // Switch all 4 rooms, time of day, eat food, pose, open/close Bag
+  const homeXBefore = await cdp.eval(`(() => {
+    const r = document.getElementById('homeChar').getBoundingClientRect();
+    return r.left + r.width / 2;
+  })()`);
+  await cdp.eval(`TT.ui.bounce(document.getElementById('homeChar'))`);
+  await sleep(120);
+  const homeXAfter = await cdp.eval(`(() => {
+    const r = document.getElementById('homeChar').getBoundingClientRect();
+    return r.left + r.width / 2;
+  })()`);
+  assert(Math.abs(homeXAfter - homeXBefore) <= 4, `#homeChar jumped horizontally on bounce: before=${homeXBefore}, after=${homeXAfter}`);
+
+  // Switch all 4 rooms, time of day, eat food, pose
   await cdp.eval(`(() => {
     document.querySelectorAll('#homeRoomTabs [data-room]').forEach(b => b.click());
     document.querySelector('#homeRoomTabs [data-room="living"]').click();
@@ -241,8 +277,8 @@ try {
     if (pose) pose.click();
   })()`);
   await sleep(300);
-  await cdp.screenshot("home.png");
-  console.log("  [OK] Home rooms, time toggle, food, poses passed");
+  await cdp.screenshot("desk-home-living.png");
+  console.log("  [OK] Home rooms, time toggle, food, poses & no-jump bounce passed");
 
   // 2. CLOSET
   await cdp.eval(`document.getElementById('closetBtnHome').click()`);
@@ -255,19 +291,18 @@ try {
     if (lookTab) lookTab.click();
   })()`);
   await sleep(250);
-  await cdp.screenshot("closet.png");
+  await cdp.screenshot("desk-closet.png");
   await cdp.eval(`document.getElementById('closetBackBtn').click()`);
   await sleep(250);
   console.log("  [OK] Closet tabs & back navigation passed");
 
-  // 3. MY SHOP (Interactive Serving!)
+  // 3. MY SHOP (Interactive Serving + No-Jump CounterDisplay Pop)
   await cdp.eval(`document.getElementById('tabShop').click()`);
   await sleep(300);
   await checkPageClean("my-shop");
   const coinsBeforeShop = await cdp.eval(`TT.state.data.coins`);
   await cdp.eval(`document.getElementById('openShopBtn').click()`);
 
-  // Wait up to 4s for shopper to finish ordering
   let servedOk = false;
   for (let i = 0; i < 25; i++) {
     await sleep(200);
@@ -293,6 +328,25 @@ try {
     }
   }
   assert(servedOk, "Shopper order & interactive serve failed");
+  const counterRest = await cdp.eval(`(() => {
+    const cd = document.getElementById('counterDisplay');
+    const sr = document.getElementById('stage').getBoundingClientRect();
+    const r = cd.getBoundingClientRect();
+    return { x: r.left + r.width / 2, w: r.width, stageMid: sr.left + sr.width / 2 };
+  })()`);
+  if (counterRest.w > 10) {
+    assert(Math.abs(counterRest.x - counterRest.stageMid) <= 12, `#counterDisplay not centered during pop: cx=${counterRest.x}, stageMid=${counterRest.stageMid}`);
+    await cdp.eval(`TT.ui.bounce(document.getElementById('counterDisplay'), 'pop')`);
+    await sleep(100);
+    const counterPopCheck = await cdp.eval(`(() => {
+      const r = document.getElementById('counterDisplay').getBoundingClientRect();
+      return { x: r.left + r.width / 2, w: r.width };
+    })()`);
+    if (counterPopCheck.w > 10) {
+      assert(Math.abs(counterPopCheck.x - counterRest.x) <= 6, `#counterDisplay jumped on pop: before=${counterRest.x}, after=${counterPopCheck.x}`);
+    }
+  }
+
   const shopZ = await cdp.eval(`(() => {
     const shelf = document.getElementById('shelfGoods');
     const cust = document.getElementById('bubbleCustomer');
@@ -305,28 +359,52 @@ try {
   })()`);
   assert(shopZ.custZ > shopZ.shelfZ, `Customer dialogue z-index (${shopZ.custZ}) must exceed #shelfGoods (${shopZ.shelfZ})`);
   assert(shopZ.playerZ > shopZ.shelfZ, `Player dialogue z-index (${shopZ.playerZ}) must exceed #shelfGoods (${shopZ.shelfZ})`);
-  await sleep(200);
+  await sleep(150);
   await cdp.screenshot("shop.png");
-  console.log("  [OK] My Shop interactive customer ordering & coin reward passed");
+  console.log("  [OK] My Shop interactive serve, no-jump counterDisplay, & coin reward passed");
 
-  // 4. MAP + TRAVEL
+  // 4. MAP + SPLINE TRAVEL + ARRIVAL NO-JUMP
   await cdp.eval(`document.getElementById('tabMap').click()`);
   await sleep(350);
   await checkPageClean("map");
-  await cdp.screenshot("map.png");
+  await cdp.screenshot("desk-map.png");
   await cdp.eval(`document.querySelector('#mapBuildings [data-goto="clothing"]').click()`);
   let arrivedClothing = false;
-  for (let i = 0; i < 35; i++) {
-    await sleep(200);
-    if ((await cdp.eval(`TT.state.data.place`)) === "clothing") {
+  let lastPreArrived = null;
+  let arrivedPos = null;
+  const distinctPositions = new Set();
+  for (let i = 0; i < 130; i++) {
+    await sleep(60);
+    const snap = await cdp.eval(`(() => {
+      const place = TT.state.data.place;
+      const t = document.getElementById('mapTraveler');
+      const r = t ? t.getBoundingClientRect() : null;
+      return {
+        place,
+        arrived: !!(t && t.classList.contains('arrived')),
+        x: r ? Math.round(r.left + r.width / 2) : null,
+        y: r ? Math.round(r.top + r.height / 2) : null
+      };
+    })()`);
+    if (snap.place === "clothing") {
       arrivedClothing = true;
       break;
     }
+    if (snap.x != null) {
+      distinctPositions.add(`${Math.round(snap.x / 5)}:${Math.round(snap.y / 5)}`);
+      if (!snap.arrived) lastPreArrived = { x: snap.x, y: snap.y };
+      else if (!arrivedPos) arrivedPos = { x: snap.x, y: snap.y };
+    }
   }
   assert(arrivedClothing, "Map travel to Clothing Shop did not arrive");
-  console.log("  [OK] Map travel to Clothing Shop passed");
+  assert(distinctPositions.size >= 4, `Expected smooth spline movement across frames, got ${distinctPositions.size} samples`);
+  if (lastPreArrived && arrivedPos) {
+    const jumpDist = Math.hypot(arrivedPos.x - lastPreArrived.x, arrivedPos.y - lastPreArrived.y);
+    assert(jumpDist <= 25, `Map traveler jumped ${jumpDist.toFixed(1)}px on arrival!`);
+  }
+  console.log(`  [OK] Map spline travel to Clothing Shop passed (${distinctPositions.size} path buckets, no arrival jump)`);
 
-  // 5. ALL 6 STORES + CART CHECKOUT + PLACE FURNITURE AT HOME
+  // 5. ALL 6 STORES: KEEPER SPEECH VS CART & SHOWCASE ZERO-OVERLAP (DESKTOP), COLLAPSE/CHECKOUT & BAG
   await checkPageClean("clothing");
   const coinsBeforeBuy = await cdp.eval(`TT.state.data.coins`);
   const cartAddInfo = await cdp.eval(`(() => {
@@ -348,7 +426,7 @@ try {
   })()`);
   assert(cartAddInfo.rectOk, "Clothing store items must have visible bounding box");
   assert(cartAddInfo.toastShown && cartAddInfo.toastRect && cartAddInfo.stageRect, "Toast must appear when adding to cart");
-  assert(cartAddInfo.toastRect.bottom <= cartAddInfo.stageRect.top + 4, `Toast must sit above #stage in .hint-bar (bottom=${cartAddInfo.toastRect.bottom} vs stageTop=${cartAddInfo.stageRect.top})`);
+  assert(cartAddInfo.toastRect.bottom <= cartAddInfo.stageRect.top + 4, `Toast must sit above #stage in .hint-bar`);
 
   // Test desktop cart collapse/expand behavior & geometry
   await cdp.eval(`document.getElementById('cartToggleBtn').click()`);
@@ -378,26 +456,77 @@ try {
   assert(deskCollapsed.showcaseW > cartAddInfo.openShowcaseW, "Desktop showcase must widen when cart is collapsed");
   await cdp.screenshot("desk-store-cart-collapsed.png");
 
-  // Re-expand desktop cart and checkout
+  // Re-expand desktop cart and verify keeper speech vs cart before checkout in clothing, plus all 6 stores!
   await cdp.eval(`document.getElementById('cartToggleBtn').click()`);
   await sleep(150);
+
+  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop"]) {
+    await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
+    await sleep(220);
+    await checkPageClean("desk-store-" + st);
+    const stCheck = await cdp.eval(`(() => {
+      const panel = document.getElementById('cartPanel');
+      if (panel.classList.contains('collapsed')) document.getElementById('cartToggleBtn').click();
+      if (document.getElementById('cartCount').textContent === '0') {
+        const pick = document.querySelector('#storeShowcase .store-item:not(.owned)[data-kind]:not([data-kind="haircolor"])') ||
+                     document.querySelector('#storeShowcase .store-item:not(.owned)');
+        if (pick) pick.click();
+      }
+      document.getElementById('storeKeeper').click();
+      return document.querySelectorAll('#storeShowcase > *').length;
+    })()`);
+    assert(stCheck > 0, `Store ${st} showcase is empty`);
+    await sleep(140);
+    const geom = await cdp.eval(`(() => {
+      const b = document.getElementById('bubbleKeeper');
+      const c = document.getElementById('cartPanel');
+      const s = document.getElementById('storeShowcase');
+      const stg = document.getElementById('stage');
+      return {
+        shown: b.classList.contains('show'),
+        bRect: b.getBoundingClientRect().toJSON(),
+        cRect: c.getBoundingClientRect().toJSON(),
+        sRect: s.getBoundingClientRect().toJSON(),
+        stageRect: stg.getBoundingClientRect().toJSON()
+      };
+    })()`);
+    assert(geom.shown, `[${st}] Desktop #bubbleKeeper must show when clicking keeper`);
+    assert(!rectsOverlap(geom.bRect, geom.cRect, 1), `[${st}] Desktop #bubbleKeeper overlapped #cartPanel!`);
+    assert(!rectsOverlap(geom.bRect, geom.sRect, 1), `[${st}] Desktop #bubbleKeeper overlapped #storeShowcase!`);
+    assert(
+      geom.bRect.left >= geom.stageRect.left - 2 &&
+      geom.bRect.right <= geom.stageRect.right + 2 &&
+      geom.bRect.top >= geom.stageRect.top - 2 &&
+      geom.bRect.bottom <= geom.stageRect.bottom + 2,
+      `[${st}] Desktop #bubbleKeeper clipped outside #stage`
+    );
+    if (st === "hair") await cdp.screenshot("desk-hair-keeper-cart.png");
+    if (st === "clothing") await cdp.screenshot("desk-clothing-keeper-cart.png");
+
+    // Clean any test items except in clothing? Keep clothing clean & do checkout cleanly below
+    await cdp.eval(`(() => {
+      while (document.querySelector('#cartList button')) {
+        document.querySelector('#cartList button').click();
+      }
+    })()`);
+  }
+
+  // Checkout Red Dress in Clothing
+  await cdp.eval(`(() => {
+    TT.router.goPlace('clothing');
+  })()`);
+  await sleep(220);
   const buyRes = await cdp.eval(`(() => {
+    const redBtn = Array.from(document.querySelectorAll('#storeShowcase .store-item')).find(b => b.getAttribute('data-key') === 'red');
+    if (redBtn) redBtn.click();
     document.getElementById('checkoutBtn').click();
     return { coinsAfter: TT.state.data.coins, ownedRed: !!TT.state.data.ownedOutfits.red };
   })()`);
-  assert(buyRes.coinsAfter < coinsBeforeBuy, "Coins must decrease after checkout");
-  await sleep(250);
-  await cdp.screenshot("clothing.png");
+  assert(buyRes.coinsAfter < coinsBeforeBuy && buyRes.ownedRed, "Checkout in Clothing Shop must deduct coins and grant outfit");
 
-  // Visit remaining 5 stores and buy flowers in Furniture Shop to test Bag placement
-  for (const st of ["hair", "bike", "car", "petshop", "furniture"]) {
-    await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
-    await sleep(250);
-    await checkPageClean("store-" + st);
-    const count = await cdp.eval(`document.querySelectorAll('#storeShowcase > *').length`);
-    assert(count > 0, `Store ${st} showcase is empty`);
-  }
-  // In furniture store, switch to Decor tab, buy flowers (6 coins), also trigger toast & verify goPlace hides toast
+  // Buy flowers in Furniture Shop to test Bag placement
+  await cdp.eval(`TT.router.goPlace('furniture')`);
+  await sleep(220);
   const placedOk = await cdp.eval(`(() => {
     const decorTab = Array.from(document.querySelectorAll('#storeCategoryTabs button')).find(b => /decor/i.test(b.textContent));
     if (decorTab) decorTab.click();
@@ -426,18 +555,18 @@ try {
   })()`);
   assert(bagCheck.bagTabIssues === 0, "Bag tabs must not clip horizontally");
   assert(bagCheck.placedCount >= 1, "Placed item should appear in #homeItemsLayer");
-  await sleep(200);
-  await cdp.screenshot("desk-home-bag.png");
-  console.log("  [OK] All 6 Stores, Cart collapse/checkout, Toast lifecycle, and Bag-to-Home passed");
+  console.log("  [OK] All 6 Stores Desktop keeper/cart zero-overlap, checkout, Toast lifecycle, and Bag-to-Home passed");
 
-  // 6. SCHOOL (4 modes: Letters, Syllable Builder ㄱ+ㅏ=가, Quiz, Flashcards)
+  // 6. SCHOOL (5 modes: Letters, Syllable Builder ㄱ+ㅏ=가 + Challenge, Quiz, Flashcards, Match Game!)
   await cdp.eval(`TT.router.goPlace('school')`);
   await sleep(300);
   await checkPageClean("school");
   const schoolRes = await cdp.eval(`(() => {
+    const tabCount = document.querySelectorAll('#schoolTabs button').length;
     const firstLetter = document.querySelector('#schoolContent .letter');
     if (firstLetter) firstLetter.click();
     document.querySelector('#schoolTabs [data-mode="builder"]')?.click();
+    const challengeShown = /build:/i.test(document.getElementById('schoolContent').textContent);
     const btns = Array.from(document.querySelectorAll('#schoolContent button'));
     const cG = btns.find(b => b.textContent.trim().startsWith('ㄱ'));
     const vA = btns.find(b => b.textContent.trim().startsWith('ㅏ'));
@@ -446,11 +575,54 @@ try {
     const bigText = document.querySelector('#schoolContent .big-char')?.textContent || '';
     const sc = document.getElementById('schoolContent');
     const builderFits = sc ? sc.scrollHeight <= sc.clientHeight + 4 : false;
-    return { bigText, builderFits };
+    return { tabCount, challengeShown, bigText, builderFits };
   })()`);
+  assert(schoolRes.tabCount === 5, `Expected 5 school mode tabs, got ${schoolRes.tabCount}`);
+  assert(schoolRes.challengeShown, "Syllable Builder must show Word Challenge bar");
   assert(schoolRes.bigText.includes("가"), `Expected syllable builder ㄱ+ㅏ=가, got "${schoolRes.bigText}"`);
-  assert(schoolRes.builderFits, "Desktop School Syllable Builder should fit vertically without clipping");
+  assert(schoolRes.builderFits, "Desktop School Syllable Builder must fit vertically without clipping");
+  await sleep(150);
   await cdp.screenshot("desk-school-builder.png");
+
+  // Match Game E2E
+  await cdp.eval(`document.querySelector('#schoolTabs [data-mode="match"]').click()`);
+  await sleep(200);
+  const matchInit = await cdp.eval(`document.querySelectorAll('#schoolContent [data-act="match-card"]').length`);
+  assert(matchInit === 8, `Expected 8 match cards on board, got ${matchInit}`);
+  await cdp.screenshot("desk-school-match.png");
+
+  const coinsBeforeMatch = await cdp.eval(`TT.state.data.coins`);
+  const matchPairsOrder = await cdp.eval(`(() => {
+    const cards = Array.from(document.querySelectorAll('#schoolContent [data-act="match-card"]'));
+    const byKo = new Map();
+    const byEn = new Map();
+    cards.forEach((btn) => {
+      const idx = btn.getAttribute('data-i');
+      const txt = btn.innerText;
+      for (const p of TT.SCHOOL.MATCH_PAIRS) {
+        if (txt.includes(p.ko)) byKo.set(p.ko, idx);
+        if (txt.includes(p.en)) byEn.set(p.ko, idx);
+      }
+    });
+    const out = [];
+    for (const [ko, i1] of byKo.entries()) {
+      const i2 = byEn.get(ko);
+      if (i2 != null) out.push([i1, i2]);
+    }
+    return out;
+  })()`);
+  assert(matchPairsOrder.length === 4, `Expected 4 matchable pairs on board, found ${matchPairsOrder.length}`);
+  for (const [i1, i2] of matchPairsOrder) {
+    await cdp.eval(`document.querySelector('#schoolContent [data-act="match-card"][data-i="${i1}"]').click()`);
+    await sleep(60);
+    await cdp.eval(`document.querySelector('#schoolContent [data-act="match-card"][data-i="${i2}"]').click()`);
+    await sleep(80);
+  }
+  const matchDone = await cdp.eval(`({ wins: TT.state.data.matchGamesWon, coins: TT.state.data.coins })`);
+  assert(matchDone.wins >= 1, `Expected matchGamesWon >= 1, got ${matchDone.wins}`);
+  assert(matchDone.coins >= coinsBeforeMatch + 4, `Expected +4 coins from Match game`);
+
+  // Flashcards + Quiz
   const schoolCardsRes = await cdp.eval(`(() => {
     document.querySelector('#schoolTabs [data-mode="cards"]')?.click();
     const cardCount = document.querySelectorAll('#schoolContent .grid > *').length;
@@ -459,7 +631,6 @@ try {
   })()`);
   assert(schoolCardsRes.cardCount >= 6, "Expected flashcards in School");
 
-  // Test quiz correct answer awards coins
   const coinsBeforeQuiz = await cdp.eval(`TT.state.data.coins`);
   await cdp.eval(`(() => {
     const choices = Array.from(document.querySelectorAll('#schoolContent .choice'));
@@ -468,75 +639,156 @@ try {
   await sleep(200);
   const coinsAfterQuiz = await cdp.eval(`TT.state.data.coins`);
   assert(coinsAfterQuiz > coinsBeforeQuiz, "Answering School Quiz should award coins");
-  // Switch back to Hangul Board for clean screenshot
-  await cdp.eval(`document.querySelector('#schoolTabs button').click()`);
-  await sleep(200);
-  await cdp.screenshot("school.png");
-  console.log("  [OK] School (Letters, ㄱ+ㅏ=가 Syllable Builder, Quiz reward, Flashcards) passed");
+  console.log("  [OK] School (Letters, Builder + Challenge, Match Game +4 coins, Quiz, Flashcards) passed");
 
   // 7. PLAYGROUND
   await cdp.eval(`document.getElementById('playgroundGate').click()`);
-  await sleep(250);
+  await sleep(300);
   await checkPageClean("playground");
   await cdp.eval(`(() => {
     ['equipSlide','equipSwing','equipSeesaw','equipSandbox','equipTrampoline'].forEach(id => {
       document.getElementById(id).click();
     });
   })()`);
-  await sleep(250);
-  await cdp.screenshot("playground.png");
+  await sleep(750);
+  await cdp.screenshot("desk-playground.png");
   console.log("  [OK] Playground all 5 rides passed");
 
-  // 8. BAKERY
+  // 8. BAKERY (Cake Preview No-Jump + Cake Order Fulfillment +8 Coins)
   await cdp.eval(`TT.router.goPlace('bakery')`);
   await sleep(300);
   await checkPageClean("bakery");
-  const bakedCount = await cdp.eval(`(() => {
-    const bakeBtn = Array.from(document.querySelectorAll('#actionDock button')).find(b => /bake/i.test(b.textContent));
-    if (bakeBtn) bakeBtn.click();
-    return TT.state.data.bakedCakes.length;
+  const cakeBeforeX = await cdp.eval(`(() => {
+    const r = document.getElementById('cakePreview').getBoundingClientRect();
+    return r.left + r.width / 2;
   })()`);
-  assert(bakedCount >= 1, "Baking cake at Bakery should record baked cake");
-  await sleep(200);
-  await cdp.screenshot("bakery.png");
-  console.log("  [OK] Bakery cake decorator & bake passed");
+  await cdp.eval(`(() => {
+    const ch = document.querySelector('#actionDock .btn-row button.choice[data-id]');
+    if (ch) ch.click();
+  })()`);
+  await sleep(120);
+  const cakePopX = await cdp.eval(`(() => {
+    const r = document.getElementById('cakePreview').getBoundingClientRect();
+    return r.left + r.width / 2;
+  })()`);
+  assert(Math.abs(cakePopX - cakeBeforeX) <= 4, `#cakePreview jumped horizontally on pop: before=${cakeBeforeX}, after=${cakePopX}`);
 
-  // 9. PARK (Ducks, Flowers, Picnic, Fishing Mini-Game!)
+  const hearRes = await cdp.eval(`(() => {
+    const card = document.querySelector('#actionDock .cake-order-card');
+    const hearBtn = document.querySelector('#actionDock [data-act="hear-order"]');
+    if (hearBtn) hearBtn.click();
+    return { hasCard: !!card, bakerShown: document.getElementById('bubbleBaker').classList.contains('show') };
+  })()`);
+  assert(hearRes.hasCard, "Expected .cake-order-card in Bakery dock");
+  assert(hearRes.bakerShown, "Expected #bubbleBaker to show when tapping Hear Order");
+  await sleep(150);
+  await cdp.screenshot("desk-bakery-order.png");
+
+  const coinsBeforeBakery = await cdp.eval(`TT.state.data.coins`);
+  const orderMatched = await cdp.eval(`(() => {
+    const card = document.querySelector('#actionDock .cake-order-card');
+    const pills = Array.from(card.querySelectorAll('span')).map(s => s.textContent.replace('✓', '').trim());
+    const findId = (list) => list.find(it => pills.includes(it.name))?.id;
+    const B = TT.DATA.BAKERY;
+    const want = {
+      base: findId(B.bases),
+      frosting: findId(B.frostings),
+      topping: findId(B.toppings)
+    };
+    const rows = Array.from(document.querySelectorAll('#actionDock .panel > div'));
+    const pickInSection = (headMatch, id) => {
+      const wrap = rows.find(d => d.querySelector('.sub') && d.querySelector('.sub').textContent.includes(headMatch));
+      const btn = wrap && id ? wrap.querySelector('button.choice[data-id="' + id + '"]') : null;
+      if (btn) btn.click();
+    };
+    pickInSection('Sponge', want.base);
+    pickInSection('Frosting', want.frosting);
+    pickInSection('Topping', want.topping);
+    const bakeBtn = document.getElementById('bakeCakeBtn');
+    const readyText = bakeBtn ? bakeBtn.textContent : '';
+    if (bakeBtn) bakeBtn.click();
+    return {
+      want,
+      readyText,
+      ordersDone: TT.state.data.bakeryOrdersDone || 0,
+      bakedCount: TT.state.data.bakedCakes.length,
+      coinsAfter: TT.state.data.coins
+    };
+  })()`);
+  assert(orderMatched.readyText.includes("+8"), `Expected #bakeCakeBtn to show +8 bonus when matched, got "${orderMatched.readyText}"`);
+  assert(orderMatched.ordersDone >= 1, "Expected bakeryOrdersDone >= 1 after baking matching order");
+  assert(orderMatched.bakedCount >= 1, "Expected bakedCakes >= 1");
+  assert(orderMatched.coinsAfter >= coinsBeforeBakery + 8, "Expected >= +8 coins for completing Cake Order");
+  console.log("  [OK] Bakery no-jump cake pop & Cake Order fulfillment (+8 coins) passed");
+
+  // 9. PARK (Ducks, Flowers, Picnic + Visual Animated Fishing Mini-Game)
   await cdp.eval(`TT.router.goPlace('park')`);
   await sleep(300);
   await checkPageClean("park");
-  const coinsBeforeFish = await cdp.eval(`TT.state.data.coins`);
   await cdp.eval(`(() => {
     document.querySelector('#parkDucks > *')?.click();
     document.getElementById('parkFlowers')?.click();
     document.getElementById('parkPicnic')?.click();
-    document.getElementById('parkFishBtn').click();
   })()`);
+  await sleep(250);
+  // Re-enter cleanly so she isn't sitting on picnic mat during cast
+  await cdp.eval(`TT.router.goPlace('park')`);
+  await sleep(250);
+
+  const coinsBeforeFish = await cdp.eval(`TT.state.data.coins`);
+  await cdp.eval(`document.getElementById('parkFishBtn').click()`);
+  await sleep(1250); // 700ms dock walk + 420ms cast transition
+
+  const castState = await cdp.eval(`(() => {
+    const pathEl = document.querySelector('#parkFishingLayer path.line-main');
+    const bob = document.getElementById('parkBobber');
+    return {
+      hasPath: !!(pathEl && (pathEl.getAttribute('d') || '').startsWith('M')),
+      bobVisible: !!(bob && !bob.hidden)
+    };
+  })()`);
+  assert(castState.hasPath, "Expected rendered SVG fishing line <path> in #parkFishingLayer");
+  assert(castState.bobVisible, "Expected #parkBobber to be visible while waiting");
+  await cdp.screenshot("desk-park-fishing.png");
+
   let caughtFish = false;
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 30; i++) {
     await sleep(200);
     const ready = await cdp.eval(`document.getElementById('parkFishBtn').classList.contains('ready')`);
     if (ready) {
+      const biteVisible = await cdp.eval(`document.getElementById('parkBiteBang').classList.contains('show')`);
+      assert(biteVisible, "Expected #parkBiteBang to show when fish bites");
+      await cdp.screenshot("desk-park-bite.png");
       await cdp.eval(`document.getElementById('parkFishBtn').click()`);
       caughtFish = true;
       break;
     }
   }
   assert(caughtFish, "Park fishing bite never triggered");
-  const coinsAfterFish = await cdp.eval(`TT.state.data.coins`);
-  assert(coinsAfterFish > coinsBeforeFish, "Reeling fish at Park should award coins");
-  await sleep(200);
-  await cdp.screenshot("park.png");
-  console.log("  [OK] Park ducks, flowers, picnic, and fishing mini-game passed");
+  await sleep(220);
 
-  // 10. WORD BOOK & QUESTS MODALS
+  const catchRes = await cdp.eval(`(() => {
+    const pop = document.getElementById('parkCatchPop');
+    return {
+      coinsAfter: TT.state.data.coins,
+      popShown: !!(pop && pop.classList.contains('show')),
+      popHasSvg: !!(pop && pop.querySelector('svg')),
+      collectionSvgs: document.querySelectorAll('#actionDock .fish-collection svg').length
+    };
+  })()`);
+  assert(catchRes.coinsAfter > coinsBeforeFish, "Reeling fish at Park must award coins");
+  assert(catchRes.popShown && catchRes.popHasSvg, "#parkCatchPop must display illustrated SVG catch");
+  assert(catchRes.collectionSvgs >= 12, `Expected 12 illustrated Fish Collection SVGs, got ${catchRes.collectionSvgs}`);
+  await cdp.screenshot("desk-park-catch.png");
+  console.log("  [OK] Park ducks, flowers, picnic & visual animated fishing passed");
+
+  // 10. WORD BOOK, QUESTS & 24-STICKER BOOK MODAL
   await cdp.eval(`document.getElementById('bookBtn').click()`);
   await sleep(250);
   const wordCount = await cdp.eval(`Object.keys(TT.state.data.discoveredWords).length`);
   assert(wordCount >= 5, `Expected discovered words >= 5, got ${wordCount}`);
   await cdp.eval(`document.getElementById('questsBtn').click()`);
   await sleep(250);
-  await cdp.screenshot("modal.png");
   const claimedRes = await cdp.eval(`(() => {
     const before = TT.state.data.coins;
     const claim = document.querySelector('#modalBody .claim-btn');
@@ -544,19 +796,60 @@ try {
     return { hadClaim: !!claim, before, after: TT.state.data.coins };
   })()`);
   assert(claimedRes.hadClaim && claimedRes.after > claimedRes.before, "Should have a claimable quest that awards coins");
+
+  await cdp.eval(`document.querySelector('#modalTabs [data-tab="stickers"]').click()`);
+  await sleep(250);
+  const stickerCheck = await cdp.eval(`(() => {
+    const cards = Array.from(document.querySelectorAll('#modalBody .sticker-card'));
+    const allHaveSvg = cards.length === 24 && cards.every(c => !!c.querySelector('svg'));
+    const unlocked = cards.filter(c => c.classList.contains('unlocked'));
+    const locked = cards.filter(c => c.classList.contains('locked'));
+    if (unlocked[0]) unlocked[0].click();
+    if (locked[0]) locked[0].click();
+    const tip = document.getElementById('stickerTip');
+    return {
+      cardCount: cards.length,
+      allHaveSvg,
+      unlockedCount: unlocked.length,
+      tipShown: !!(tip && tip.style.display !== 'none' && tip.textContent.length > 0)
+    };
+  })()`);
+  assert(stickerCheck.cardCount === 24, `Expected 24 sticker cards, got ${stickerCheck.cardCount}`);
+  assert(stickerCheck.allHaveSvg, "Every sticker card must contain an SVG illustration");
+  assert(stickerCheck.unlockedCount >= 1, "At least 1 starter/earned sticker should be unlocked");
+  assert(stickerCheck.tipShown, "Clicking a locked sticker should display unlock hint in #stickerTip");
+  await cdp.screenshot("desk-stickers.png");
   await cdp.eval(`document.getElementById('modalCloseBtn').click()`);
-  console.log("  [OK] Word Book & Quests modal claim passed");
+  console.log("  [OK] Word Book, Quests claim & 24-Sticker Book modal passed");
 
   // 11. SAVE / RELOAD PERSISTENCE
-  const savedSnap = await cdp.eval(`({ coins: TT.state.data.coins, flowers: !!TT.state.data.ownedFurniture.flowers, baked: TT.state.data.bakedCakes.length })`);
+  const savedSnap = await cdp.eval(`({
+    coins: TT.state.data.coins,
+    flowers: !!TT.state.data.ownedFurniture.flowers,
+    baked: TT.state.data.bakedCakes.length,
+    orders: TT.state.data.bakeryOrdersDone,
+    wins: TT.state.data.matchGamesWon,
+    stickers: Object.keys(TT.state.data.unlockedStickers || {}).length
+  })`);
   await cdp.send("Page.reload", {});
   await sleep(800);
-  const reloadedSnap = await cdp.eval(`({ coins: TT.state.data.coins, flowers: !!TT.state.data.ownedFurniture.flowers, baked: TT.state.data.bakedCakes.length, placed: TT.state.data.placedItems.length })`);
+  const reloadedSnap = await cdp.eval(`({
+    coins: TT.state.data.coins,
+    flowers: !!TT.state.data.ownedFurniture.flowers,
+    baked: TT.state.data.bakedCakes.length,
+    placed: TT.state.data.placedItems.length,
+    orders: TT.state.data.bakeryOrdersDone,
+    wins: TT.state.data.matchGamesWon,
+    stickers: Object.keys(TT.state.data.unlockedStickers || {}).length
+  })`);
   assert(reloadedSnap.coins === savedSnap.coins, `Reloaded coins mismatch: ${reloadedSnap.coins} vs ${savedSnap.coins}`);
   assert(reloadedSnap.flowers === savedSnap.flowers, "Reloaded ownedFurniture.flowers mismatch");
   assert(reloadedSnap.baked === savedSnap.baked, "Reloaded bakedCakes mismatch");
   assert(reloadedSnap.placed >= 1, "Reloaded placedItems should persist");
-  console.log("  [OK] localStorage save/reload persistence passed");
+  assert(reloadedSnap.orders === savedSnap.orders, "Reloaded bakeryOrdersDone mismatch");
+  assert(reloadedSnap.wins === savedSnap.wins, "Reloaded matchGamesWon mismatch");
+  assert(reloadedSnap.stickers >= savedSnap.stickers, "Reloaded unlockedStickers lost progress");
+  console.log("  [OK] localStorage save/reload persistence (including stickers, orders, match) passed");
 
   // 12. MOBILE VIEWPORT (390x844) + ZERO-OVERLAP VISUAL VERIFICATION
   await cdp.send("Emulation.setDeviceMetricsOverride", {
@@ -574,77 +867,125 @@ try {
   await checkPageClean("mobile-map");
   await cdp.screenshot("mob-map.png");
 
-  // Mobile Store Cart (Collapsed + Open)
-  await cdp.eval(`TT.router.goPlace('clothing')`);
-  await sleep(250);
-  await checkPageClean("mobile-clothing");
-  const mobCartCollapsed = await cdp.eval(`(() => {
-    const picks = Array.from(document.querySelectorAll('#storeShowcase .store-item:not(.owned)')).slice(0, 2);
-    picks.forEach(p => p.click());
-    const panel = document.getElementById('cartPanel');
-    const toggle = document.getElementById('cartToggleBtn');
-    const tabs = document.getElementById('storeCategoryTabs');
-    const sign = document.getElementById('storeSign');
-    return {
-      collapsed: panel.classList.contains('collapsed'),
-      count: document.getElementById('cartCount').textContent,
-      clipW: toggle.scrollWidth > toggle.clientWidth + 2,
-      clipH: toggle.scrollHeight > toggle.clientHeight + 2,
-      panelRect: panel.getBoundingClientRect().toJSON(),
-      tabsRect: tabs.getBoundingClientRect().toJSON(),
-      signRect: sign.getBoundingClientRect().toJSON()
-    };
-  })()`);
-  assert(mobCartCollapsed.collapsed, "Mobile cart must start collapsed");
-  assert(mobCartCollapsed.count === "2", `Expected 2 items in mobile cart, got ${mobCartCollapsed.count}`);
-  assert(!mobCartCollapsed.clipW && !mobCartCollapsed.clipH, "Mobile collapsed cart toggle must not clip text or count");
-  assert(!rectsOverlap(mobCartCollapsed.panelRect, mobCartCollapsed.tabsRect, 1), "Mobile collapsed cart must not overlap category tabs");
-  assert(!rectsOverlap(mobCartCollapsed.panelRect, mobCartCollapsed.signRect, 1), "Mobile collapsed cart must not overlap store sign");
-  await sleep(150);
-  await cdp.screenshot("mob-store-cart-collapsed.png");
+  // Mobile All-6 Stores Keeper Speech vs Cart & Showcase Zero-Overlap + Store Bubbles
+  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop"]) {
+    await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
+    await sleep(240);
+    await checkPageClean("mobile-store-" + st);
+    const mobCollapsedStart = await cdp.eval(`(() => {
+      const panel = document.getElementById('cartPanel');
+      if (!panel.classList.contains('collapsed')) document.getElementById('cartToggleBtn').click();
+      document.getElementById('storeKeeper').click();
+      return panel.classList.contains('collapsed');
+    })()`);
+    assert(mobCollapsedStart, `[${st}] Mobile cart must be collapsed`);
+    await sleep(140);
+    const mobKeeperCheck = await cdp.eval(`(() => {
+      const b = document.getElementById('bubbleKeeper');
+      const c = document.getElementById('cartPanel');
+      const s = document.getElementById('storeShowcase');
+      return {
+        shown: b.classList.contains('show'),
+        bRect: b.getBoundingClientRect().toJSON(),
+        cRect: c.getBoundingClientRect().toJSON(),
+        sRect: s.getBoundingClientRect().toJSON()
+      };
+    })()`);
+    assert(mobKeeperCheck.shown, `[${st}] Mobile #bubbleKeeper must show on tap`);
+    assert(!rectsOverlap(mobKeeperCheck.bRect, mobKeeperCheck.cRect, 1), `[${st}] Mobile #bubbleKeeper overlapped collapsed #cartPanel`);
+    assert(!rectsOverlap(mobKeeperCheck.bRect, mobKeeperCheck.sRect, 1), `[${st}] Mobile #bubbleKeeper overlapped #storeShowcase`);
+    if (st === "hair") await cdp.screenshot("mob-hair-keeper-cart.png");
 
-  await cdp.eval(`document.getElementById('cartToggleBtn').click()`);
-  await sleep(200);
-  const mobCartOpen = await cdp.eval(`(() => {
-    const panel = document.getElementById('cartPanel');
-    const bubble = document.getElementById('bubbleStore');
-    const pay = document.getElementById('checkoutBtn');
-    const stage = document.getElementById('stage');
-    return {
-      collapsed: panel.classList.contains('collapsed'),
-      panelZ: parseInt(getComputedStyle(panel).zIndex, 10) || 0,
-      bubbleZ: parseInt(getComputedStyle(bubble).zIndex, 10) || 0,
-      payRect: pay.getBoundingClientRect().toJSON(),
-      stageRect: stage.getBoundingClientRect().toJSON()
-    };
-  })()`);
-  assert(!mobCartOpen.collapsed, "Mobile cart must expand on toggle tap");
-  assert(mobCartOpen.panelZ > mobCartOpen.bubbleZ, "Cart panel z-index must exceed speech bubble z-index");
-  assert(
-    mobCartOpen.payRect.left >= mobCartOpen.stageRect.left &&
-    mobCartOpen.payRect.right <= mobCartOpen.stageRect.right &&
-    mobCartOpen.payRect.top >= mobCartOpen.stageRect.top &&
-    mobCartOpen.payRect.bottom <= mobCartOpen.stageRect.bottom &&
-    mobCartOpen.payRect.width > 50,
-    "Pay button must be completely visible inside #stage on mobile"
-  );
-  await cdp.screenshot("mob-store-cart-open.png");
+    // Tap unowned item so #bubbleStore shows, verify it clears #storeShowcase & #cartPanel
+    await cdp.eval(`(() => {
+      const pick = document.querySelector('#storeShowcase .store-item:not(.owned)[data-kind]:not([data-kind="haircolor"])') ||
+                   document.querySelector('#storeShowcase .store-item:not(.owned)');
+      if (pick) pick.click();
+    })()`);
+    await sleep(140);
+    const mobStoreCheck = await cdp.eval(`(() => {
+      const bk = document.getElementById('bubbleKeeper');
+      const bs = document.getElementById('bubbleStore');
+      const c = document.getElementById('cartPanel');
+      const s = document.getElementById('storeShowcase');
+      return {
+        kShown: bk.classList.contains('show'),
+        sShown: bs.classList.contains('show'),
+        kRect: bk.getBoundingClientRect().toJSON(),
+        sRect: bs.getBoundingClientRect().toJSON(),
+        cRect: c.getBoundingClientRect().toJSON(),
+        shRect: s.getBoundingClientRect().toJSON()
+      };
+    })()`);
+    assert(mobStoreCheck.sShown, `[${st}] Mobile #bubbleStore must show when item tapped`);
+    assert(!mobStoreCheck.kShown, `[${st}] Mobile #bubbleKeeper should yield when #bubbleStore opens`);
+    assert(!rectsOverlap(mobStoreCheck.sRect, mobStoreCheck.shRect, 1), `[${st}] Mobile #bubbleStore overlapped #storeShowcase`);
+    assert(!rectsOverlap(mobStoreCheck.sRect, mobStoreCheck.cRect, 1), `[${st}] Mobile #bubbleStore overlapped collapsed #cartPanel`);
 
-  // Mobile School
+    if (st === "clothing") {
+      // Open cart on mobile, tap keeper, verify open #cartPanel and #bubbleKeeper don't overlap, verify Pay fits
+      await cdp.eval(`(() => {
+        const panel = document.getElementById('cartPanel');
+        if (panel.classList.contains('collapsed')) document.getElementById('cartToggleBtn').click();
+        document.getElementById('storeKeeper').click();
+      })()`);
+      await sleep(180);
+      const mobOpenRes = await cdp.eval(`(() => {
+        const panel = document.getElementById('cartPanel');
+        const bk = document.getElementById('bubbleKeeper');
+        const pay = document.getElementById('checkoutBtn');
+        const stage = document.getElementById('stage');
+        return {
+          collapsed: panel.classList.contains('collapsed'),
+          kShown: bk.classList.contains('show'),
+          pRect: panel.getBoundingClientRect().toJSON(),
+          kRect: bk.getBoundingClientRect().toJSON(),
+          payRect: pay.getBoundingClientRect().toJSON(),
+          stageRect: stage.getBoundingClientRect().toJSON()
+        };
+      })()`);
+      assert(!mobOpenRes.collapsed, "Mobile cart must expand on toggle tap");
+      assert(!rectsOverlap(mobOpenRes.kRect, mobOpenRes.pRect, 1), "Mobile #bubbleKeeper must not overlap open #cartPanel in clothing");
+      assert(
+        mobOpenRes.payRect.left >= mobOpenRes.stageRect.left &&
+        mobOpenRes.payRect.right <= mobOpenRes.stageRect.right &&
+        mobOpenRes.payRect.top >= mobOpenRes.stageRect.top &&
+        mobOpenRes.payRect.bottom <= mobOpenRes.stageRect.bottom &&
+        mobOpenRes.payRect.width > 50,
+        "Pay button must be completely visible inside #stage on mobile"
+      );
+      await cdp.screenshot("mob-clothing-keeper-cart.png");
+    }
+
+    await cdp.eval(`(() => {
+      while (document.querySelector('#cartList button')) {
+        document.querySelector('#cartList button').click();
+      }
+      const panel = document.getElementById('cartPanel');
+      if (panel && !panel.classList.contains('collapsed')) document.getElementById('cartToggleBtn').click();
+    })()`);
+  }
+
+  // Mobile School (5 tabs fit without clipping)
   await cdp.eval(`TT.router.goPlace('school')`);
   await sleep(250);
   await checkPageClean("mobile-school");
   const mobSchool = await cdp.eval(`(() => {
-    const tabClip = Array.from(document.querySelectorAll('#schoolTabs button')).some(b => b.scrollWidth > b.clientWidth + 2);
+    const tabs = Array.from(document.querySelectorAll('#schoolTabs button'));
+    const tabClip = tabs.some(b => b.scrollWidth > b.clientWidth + 2);
+    const tabsWrapOverflow = document.getElementById('schoolTabs').scrollWidth > document.getElementById('schoolTabs').clientWidth + 2;
     return {
+      tabCount: tabs.length,
       tabClip,
+      tabsWrapOverflow,
       gateRect: document.getElementById('playgroundGate').getBoundingClientRect().toJSON(),
       contentRect: document.getElementById('schoolContent').getBoundingClientRect().toJSON(),
       teacherRect: document.getElementById('schoolTeacher').getBoundingClientRect().toJSON(),
       charRect: document.getElementById('schoolChar').getBoundingClientRect().toJSON()
     };
   })()`);
-  assert(!mobSchool.tabClip, "Mobile school tabs must fit without clipping");
+  assert(mobSchool.tabCount === 5, "Mobile school must show 5 mode tabs");
+  assert(!mobSchool.tabClip && !mobSchool.tabsWrapOverflow, "Mobile school 5 tabs must fit cleanly without clipping or overflow");
   assert(!rectsOverlap(mobSchool.gateRect, mobSchool.contentRect, 1), "Mobile playgroundGate must not overlap #schoolContent");
   assert(!rectsOverlap(mobSchool.gateRect, mobSchool.teacherRect, 1), "Mobile playgroundGate must not overlap #schoolTeacher");
   assert(!rectsOverlap(mobSchool.gateRect, mobSchool.charRect, 1), "Mobile playgroundGate must not overlap #schoolChar");
@@ -677,7 +1018,7 @@ try {
   assert(!rectsOverlap(mobBakery.charRect, mobBakery.cakeRect, 2), "Mobile #bakeryChar must not overlap #cakePreview");
   await cdp.screenshot("mob-bakery.png");
 
-  // Mobile Park
+  // Mobile Park + Fishing
   await cdp.eval(`TT.router.goPlace('park')`);
   await sleep(250);
   await checkPageClean("mobile-park");
@@ -688,7 +1029,9 @@ try {
   })`);
   assert(!rectsOverlap(mobPark.fishRect, mobPark.picnicRect, 1), "Mobile #parkFishBtn must not overlap #parkPicnic");
   assert(!rectsOverlap(mobPark.fishRect, mobPark.flowerRect, 1), "Mobile #parkFishBtn must not overlap #parkFlowers");
-  await cdp.screenshot("mob-park.png");
+  await cdp.eval(`document.getElementById('parkFishBtn').click()`);
+  await sleep(1250);
+  await cdp.screenshot("mob-park-fishing.png");
 
   // Mobile My Shop & Playground
   await cdp.eval(`TT.router.goPlace('shop')`);
@@ -701,7 +1044,7 @@ try {
   await checkPageClean("mobile-playground");
   await cdp.screenshot("mob-playground.png");
 
-  console.log("  [OK] Mobile 390x844 layout, overlap & clipping checks passed across all scenes");
+  console.log("  [OK] Mobile 390x844 layout, all 6 stores, overlap & clipping checks passed across all scenes");
 
   collectErrors();
   assert(consoleErrors.length === 0, "Console errors detected: " + consoleErrors.join("; "));

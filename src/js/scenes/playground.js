@@ -50,22 +50,132 @@
     return id;
   }
 
-  function resetPlay() {
+  var RIDE_CLASSES = ["at-slide", "slide-down", "at-swing", "at-seesaw", "at-sandbox", "at-tramp", "jumping"];
+  /* ground spots the character walks to before hopping on (percent of stage) */
+  var RIDE_SPOTS = {
+    slide: { left: 21, bottom: 8 },
+    swing: { left: 48.5, bottom: 12 },
+    seesaw: { left: 20, bottom: 10 },
+    sandbox: { left: 63, bottom: 11 },
+    tramp: { left: 83, bottom: 12 }
+  };
+  var HOME_SPOT = { left: 46, bottom: 8 };
+  var WALK_MS = 550;
+
+  function clearTimers() {
     rideTimers.forEach(function (id) {
       clearTimeout(id);
     });
     rideTimers = [];
-    var ch = $("#playChar");
-    if (ch) {
-      ["at-slide", "slide-down", "at-swing", "at-seesaw", "at-sandbox", "at-tramp", "jumping"].forEach(function (c) {
-        ch.classList.remove(c);
-      });
-    }
+  }
+
+  function stopEquip() {
     $$("#equipSwing .swing-move").forEach(function (g) {
       g.classList.remove("swinging");
     });
     $$("#equipSeesaw .seesaw-plank").forEach(function (g) {
       g.classList.remove("tilting");
+    });
+  }
+
+  function clearPoseMode(ch) {
+    var had = ch.hasAttribute("data-pose-mode") || ch.classList.contains("char-facing-left");
+    ch.removeAttribute("data-pose-mode");
+    ch.classList.remove("char-facing-left");
+    if (had && TT.ui.refreshCharacters) TT.ui.refreshCharacters();
+  }
+
+  /* instant clean reset (scene enter / leave) */
+  function resetPlay() {
+    clearTimers();
+    var ch = $("#playChar");
+    if (ch) {
+      RIDE_CLASSES.forEach(function (c) {
+        ch.classList.remove(c);
+      });
+      ch.style.transition = "none";
+      ch.style.left = "";
+      ch.style.bottom = "";
+      void ch.offsetWidth;
+      ch.style.transition = "";
+      clearPoseMode(ch);
+    }
+    stopEquip();
+  }
+
+  /* where the character is right now (percent), even mid-ride/animation */
+  function currentSpot(ch) {
+    var parent = ch.offsetParent || ch.parentNode;
+    var pw = (parent && parent.clientWidth) || 0;
+    var ph = (parent && parent.clientHeight) || 0;
+    var cs = window.getComputedStyle ? getComputedStyle(ch) : null;
+    var l = cs ? parseFloat(cs.left) : NaN;
+    var b = cs ? parseFloat(cs.bottom) : NaN;
+    if (cs && /%$/.test(cs.left)) l = l * pw / 100;
+    if (cs && /%$/.test(cs.bottom)) b = b * ph / 100;
+    if (!pw || !ph || isNaN(l) || isNaN(b)) {
+      var il = parseFloat(ch.style.left);
+      var ib = parseFloat(ch.style.bottom);
+      return { left: isNaN(il) ? HOME_SPOT.left : il, bottom: isNaN(ib) ? HOME_SPOT.bottom : ib };
+    }
+    return { left: (l / pw) * 100, bottom: (b / ph) * 100 };
+  }
+
+  /* freeze the character at its visual spot (inline), then drop the ride classes */
+  function freezeAtCurrent(ch) {
+    var p = currentSpot(ch);
+    ch.style.transition = "none";
+    ch.style.left = p.left + "%";
+    ch.style.bottom = p.bottom + "%";
+    RIDE_CLASSES.forEach(function (c) {
+      ch.classList.remove(c);
+    });
+    void ch.offsetWidth;
+    return p;
+  }
+
+  /* smooth walk to a ground spot; calls done() after arriving */
+  function walkTo(ch, spot, done) {
+    var from = freezeAtCurrent(ch);
+    var near = Math.abs(from.left - spot.left) < 0.5 && Math.abs(from.bottom - spot.bottom) < 0.5;
+    if (near) {
+      ch.style.transition = "";
+      clearPoseMode(ch);
+      if (done) done();
+      return;
+    }
+    ch.classList.toggle("char-facing-left", spot.left < from.left);
+    ch.setAttribute("data-pose-mode", "walk");
+    if (TT.ui.refreshCharacters) TT.ui.refreshCharacters();
+    ch.style.transition = "left 0.55s ease-in-out, bottom 0.55s ease-in-out";
+    ch.style.left = spot.left + "%";
+    ch.style.bottom = spot.bottom + "%";
+    sched(function () {
+      clearPoseMode(ch);
+      if (done) done();
+    }, WALK_MS);
+  }
+
+  /* hand the position over from inline styles to a ride class without a jump */
+  function enterRideClass(ch, cls, transition) {
+    ch.style.transition = transition == null ? "" : transition;
+    ch.style.left = "";
+    ch.style.bottom = "";
+    ch.classList.add(cls);
+  }
+
+  /* ride over: stroll back to the default spot, then hand back to CSS */
+  function finishRide() {
+    var ch = $("#playChar");
+    clearTimers();
+    stopEquip();
+    if (!ch) return;
+    walkTo(ch, HOME_SPOT, function () {
+      ch.style.transition = "none";
+      ch.style.left = "";
+      ch.style.bottom = "";
+      void ch.offsetWidth;
+      ch.style.transition = "";
     });
   }
 
@@ -101,37 +211,50 @@
     var r = RIDES[kind];
     var ch = $("#playChar");
     if (!r || !ch) return;
-    resetPlay();
+    clearTimers();
+    stopEquip();
 
+    /* record the ride right away so quick taps always count */
+    markPlayed(kind);
+
+    walkTo(ch, RIDE_SPOTS[kind], function () {
+      startRide(kind, r, ch);
+    });
+  }
+
+  function startRide(kind, r, ch) {
+    if (!sceneActive()) return;
     if (kind === "slide") {
       say(r);
-      ch.classList.add("at-slide");
+      /* short climb up the ladder, then whoosh down */
+      enterRideClass(ch, "at-slide", "left 0.2s ease-out, bottom 0.2s ease-out");
       sched(function () {
+        ch.style.transition = "";
         ch.classList.add("slide-down");
         sfx("whoosh");
-      }, 350);
+      }, 200);
       sched(function () {
-        resetPlay();
         TT.ui.bounce(ch, "bounce");
-      }, 1500);
+        finishRide();
+      }, 1350);
     } else if (kind === "swing") {
       say(r);
-      ch.classList.add("at-swing");
+      enterRideClass(ch, "at-swing");
       var sw = $("#equipSwing .swing-move");
       if (sw) sw.classList.add("swinging");
       sfx("whoosh");
-      sched(resetPlay, 3400);
+      sched(finishRide, 3400);
     } else if (kind === "seesaw") {
       say(r);
-      ch.classList.add("at-seesaw");
+      enterRideClass(ch, "at-seesaw");
       var plank = $("#equipSeesaw .seesaw-plank");
       if (plank) plank.classList.add("tilting");
       sfx("pop");
-      sched(resetPlay, 3200);
+      sched(finishRide, 3200);
     } else if (kind === "sandbox") {
       sandboxLevel = (sandboxLevel + 1) % 4;
       renderSandbox();
-      ch.classList.add("at-sandbox");
+      enterRideClass(ch, "at-sandbox");
       sfx("pop");
       if (sandboxLevel === 0) {
         r = RIDES.sandbox;
@@ -149,16 +272,14 @@
         if (TT.ui.renderCoins) TT.ui.renderCoins();
         TT.ui.toast("Sandcastle finished! +2 bonus coins", "coin");
       }
-      sched(resetPlay, 2600);
+      sched(finishRide, 2600);
     } else if (kind === "tramp") {
       say(r);
-      ch.classList.add("at-tramp");
+      enterRideClass(ch, "at-tramp");
       sfx("pop");
       TT.ui.hearts("scenePlayground", 85);
-      sched(resetPlay, 2800);
+      sched(finishRide, 2800);
     }
-
-    markPlayed(kind);
   }
 
   function renderDock() {

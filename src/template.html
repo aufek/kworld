@@ -142,8 +142,8 @@
           <button class="buy-btn primary" id="checkoutBtn" disabled>Pay · 사기</button>
         </div>
       </aside>
-      <div class="bubble" id="bubbleStore" data-anchor="#storeChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
-      <div class="bubble" id="bubbleKeeper" data-anchor="#storeKeeper" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble side-right" id="bubbleStore" data-anchor="#storeChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble side-left" id="bubbleKeeper" data-anchor="#storeKeeper" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
     </section>
 
     <!-- SCHOOL -->
@@ -194,7 +194,11 @@
       <div id="parkDucks"></div>
       <button class="equip" id="parkFlowers" aria-label="Water flowers"></button>
       <button class="equip" id="parkPicnic" aria-label="Picnic mat"></button>
+      <div id="parkFishShadow" hidden></div>
       <div id="parkBobber" hidden></div>
+      <svg id="parkFishingLayer" viewBox="0 0 840 480" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="parkBiteBang" hidden>!</div>
+      <div id="parkCatchPop" hidden></div>
       <button class="stage-btn" id="parkFishBtn">🎣 Cast Line · 낚시하기</button>
       <div class="actor" id="parkChar" data-char-slot data-bw="80" data-bh="104" aria-label="Your character at the park"></div>
       <div class="bubble" id="bubblePark" data-anchor="#parkChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>

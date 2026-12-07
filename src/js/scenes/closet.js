@@ -141,6 +141,10 @@
 
   function gridAccessories(grid) {
     var d = D();
+    if (!d.accessories || typeof d.accessories !== "object") {
+      d.accessories = { head: null, face: null, back: null };
+    }
+    var acc = d.accessories;
     var keys = ownedKeys(d.ownedAccessories, TT.DATA.ACCESSORIES);
     var row = fullRow("btn-row");
     row.style.cssText += ";display:flex;flex-wrap:wrap;gap:6px";
@@ -148,10 +152,11 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "choice";
+      b.dataset.takeoff = s.id;
       b.textContent = "❌ Take off " + s.label;
-      b.disabled = !d.accessories[s.id];
+      b.disabled = !acc[s.id];
       b.addEventListener("click", function () {
-        d.accessories[s.id] = null;
+        acc[s.id] = null;
         save();
         TT.ui.refreshCharacters();
         TT.audio.playSFX("pop");
@@ -163,11 +168,14 @@
     grid.appendChild(row);
     keys.forEach(function (key) {
       var a = TT.DATA.ACCESSORIES[key];
-      var worn = d.accessories[a.slot] === key;
+      if (!a) return;
+      var slot = a.slot || "head";
+      var worn = acc[slot] === key;
       var c = card(TT.art.accessoryIconSVG(key, 62), a.ko, a.name, worn);
       c.dataset.key = key;
+      c.dataset.slot = slot;
       c.addEventListener("click", function () {
-        d.accessories[a.slot] = worn ? null : key;
+        acc[slot] = worn ? null : key;
         save();
         TT.ui.refreshCharacters();
         TT.audio.playSFX("sparkle");
@@ -179,7 +187,7 @@
       grid.appendChild(c);
     });
     if (!keys.length) {
-      grid.appendChild(note("No accessories yet! 👑 Crowns, bows and glasses are waiting at the Clothing Shop.", "Visit Clothing Shop", "clothing"));
+      grid.appendChild(note("No accessories yet! 👑 Crowns, bows, glasses and fairy wings are waiting at the Clothing Shop.", "Visit Clothing Shop", "clothing"));
     }
   }
 
@@ -293,6 +301,7 @@
           d.activePets = d.activePets.filter(function (k) {
             return k !== key;
           });
+          TT.audio.playSFX("pop");
           TT.ui.toast(p.name + " is resting in the closet.", "good");
         } else {
           if (d.activePets.length >= 3) {
@@ -311,7 +320,7 @@
       grid.appendChild(c);
     });
     if (keys.length < 2) {
-      grid.appendChild(note("Want more friends? 🐾 The Pet Shop has puppies, kittens, bunnies and chicks.", "Visit Pet Shop", "petshop"));
+      grid.appendChild(note("Want more friends? 🐾 The Pet Shop has puppies, kittens, bunnies, unicorns, hamsters and foxes.", "Visit Pet Shop", "petshop"));
     }
   }
 
@@ -320,13 +329,14 @@
     var dock = $("#actionDock");
     if (!dock) return;
     var d = D();
+    var acc = d.accessories || {};
     var outfit = TT.DATA.OUTFITS[d.outfit];
     var hair = TT.DATA.HAIR[d.hair];
     dock.innerHTML = "";
     var panel = document.createElement("div");
     panel.className = "panel";
     var worn = SLOTS.map(function (s) {
-      var k = d.accessories[s.id];
+      var k = acc[s.id];
       return k && TT.DATA.ACCESSORIES[k] ? TT.DATA.ACCESSORIES[k].ko : null;
     }).filter(Boolean);
     panel.innerHTML =

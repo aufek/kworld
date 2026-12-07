@@ -151,10 +151,88 @@
       target: 50,
       rewardCoins: 18,
       icon: "💰"
+    },
+    {
+      id: "bakery_orders",
+      title: "Sweet Order Helper",
+      ko: "빵집 주문 도우미",
+      desc: "Complete 2 customer orders at the Bakery.",
+      progressKey: "bakery_orders",
+      target: 2,
+      rewardCoins: 14,
+      icon: "🧁"
+    },
+    {
+      id: "match_game",
+      title: "Matching Whiz",
+      ko: "짝 맞추기 박사",
+      desc: "Win the word matching game 2 times.",
+      progressKey: "match_won",
+      target: 2,
+      rewardCoins: 10,
+      icon: "🎨"
+    },
+    {
+      id: "collect_stickers",
+      title: "Sticker Collector",
+      ko: "스티커 수집가",
+      desc: "Collect 8 stickers.",
+      progressKey: "stickers_count",
+      target: 8,
+      rewardCoins: 16,
+      icon: "🎀"
+    },
+    {
+      id: "angler_5",
+      title: "Master Angler",
+      ko: "낚시 달인",
+      desc: "Catch 5 fish or treasures in the Park pond.",
+      progressKey: "catch_fish",
+      target: 5,
+      rewardCoins: 14,
+      icon: "🐠"
+    },
+    {
+      id: "collect_3_pets",
+      title: "Pet Family",
+      ko: "동물 가족",
+      desc: "Adopt 2 new pets so you have 3 companions.",
+      progressKey: "adopt_pet",
+      target: 2,
+      rewardCoins: 14,
+      icon: "🦄"
     }
   ];
 
+  var STICKERS = [
+    { id: "sakura", ko: "벚꽃", en: "Cherry Blossom", rom: "beotkkot", desc: "A pretty pink spring blossom." },
+    { id: "crown", ko: "왕관", en: "Crown", rom: "wanggwan", desc: "A shiny crown fit for royalty." },
+    { id: "dragon", ko: "용", en: "Dragon", rom: "yong", desc: "Your friendly little dragon." },
+    { id: "unicorn", ko: "유니콘", en: "Unicorn", rom: "yunikon", desc: "A sparkly unicorn friend." },
+    { id: "cake", ko: "케이크", en: "Cake", rom: "keikeu", desc: "A sweet cake from the Bakery." },
+    { id: "goldfish", ko: "금붕어", en: "Goldfish", rom: "geumbungeo", desc: "A little orange swimmer from the pond." },
+    { id: "rainbowfish", ko: "무지개 물고기", en: "Rainbow Fish", rom: "mujigae mulgogi", desc: "A rare and colorful catch." },
+    { id: "hanbok", ko: "한복", en: "Hanbok", rom: "hanbok", desc: "Beautiful traditional Korean clothes." },
+    { id: "mermaid", ko: "인어", en: "Mermaid", rom: "ineo", desc: "A dreamy friend from under the sea." },
+    { id: "fairy", ko: "요정", en: "Fairy", rom: "yojeong", desc: "A tiny fairy full of magic." },
+    { id: "piano", ko: "피아노", en: "Piano", rom: "piano", desc: "Play a happy little song." },
+    { id: "musicbox", ko: "오르골", en: "Music Box", rom: "oreugol", desc: "A gentle tune that twirls around." },
+    { id: "butterfly", ko: "나비", en: "Butterfly", rom: "nabi", desc: "A fluttering garden friend." },
+    { id: "duck", ko: "오리", en: "Duck", rom: "ori", desc: "A cheerful duck from the Park." },
+    { id: "hangul", ko: "한글", en: "Hangul", rom: "hangeul", desc: "You are learning Korean letters!" },
+    { id: "quizstar", ko: "퀴즈 별", en: "Quiz Star", rom: "kwijeu byeol", desc: "A star for super listening." },
+    { id: "matchheart", ko: "짝꿍 하트", en: "Match Heart", rom: "jjakkkung hateu", desc: "A heart for finding matching pairs." },
+    { id: "shopstar", ko: "가게 별", en: "Shop Star", rom: "gage byeol", desc: "A star for a kind shopkeeper." },
+    { id: "bike", ko: "자전거", en: "Bicycle", rom: "jajeongeo", desc: "Ring ring! Ride around town." },
+    { id: "car", ko: "자동차", en: "Car", rom: "jadongcha", desc: "Vroom! A cute car of your own." },
+    { id: "bungeoppang", ko: "붕어빵", en: "Fish Pastry", rom: "bungeoppang", desc: "A warm and tasty winter snack." },
+    { id: "teaparty", ko: "다과회", en: "Tea Party", rom: "dagwahoe", desc: "Tea and treats with friends." },
+    { id: "words", ko: "단어", en: "Words", rom: "daneo", desc: "Your Word Book is growing." },
+    { id: "superstar", ko: "슈퍼스타", en: "Superstar", rom: "syupeoseuta", desc: "You shine the brightest!" }
+  ];
+
   TT.QUESTS = {
-    QUESTS: QUESTS
+    QUESTS: QUESTS,
+    STICKERS: STICKERS
   };
 })();
