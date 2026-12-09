@@ -165,7 +165,7 @@
     var ch = TT.art._char;
     if (!ch) return "";
     defsAcc = [];
-    var ci = ch.charInner({ outfit: key, hair: "bald", skinTone: "peach", pose: "stand", part: "body", expression: "happy" });
+    var ci = ch.charInner({ outfit: key, hair: "bald", skinTone: "peach", pose: "stand", part: "body", clothesOnly: true, expression: "happy" });
     var hanger =
       L("M100 124 C100 114 108 112 108 105 C108 98 92 98 92 105", "#b0a8a0", 3.4) +
       P("M100 125 L52 144 Q46 148 54 148 L146 148 Q154 148 148 144 Z", "none", 0) +

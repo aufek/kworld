@@ -703,3 +703,19 @@
   #actionDock .btn-row.scroll > .food-btn { font-size: 12px; }
 }
 @media (min-width: 601px) and (max-width: 900px) { #actionDock .btn-row .en { display: none; } }
+
+/* big screens: header, dialogue and dock line up with the stage instead of spanning the whole window */
+@media (min-width: 601px) {
+  .app > .topbar,
+  .app > .dialogue,
+  .app > #dialogueBox,
+  .app > #actionDock {
+    width: min(100%, max(calc(var(--vw) * var(--k) * 1px + 8px), 940px));
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+.picker-sec { grid-column: 1 / -1; font: 800 15px var(--font-head); color: var(--ink); margin: 6px 0 -2px; }
+.picker-sec:first-child { margin-top: 0; }
+.picker-sec i { font-style: normal; color: #ff6b9d; margin-left: 4px; }
+@media (min-width: 601px) and (max-width: 800px) { .top-tools { gap: 5px; } .topbar { gap: 6px; } }

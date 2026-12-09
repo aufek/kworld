@@ -43,39 +43,54 @@
     return !!(backdrop && backdrop.classList.contains("show"));
   }
 
+  /* sections: [{ title, items }]; with `build` (a function returning sections) the window
+     redraws itself after each pick so highlights stay current (use with keepOpen) */
+  function render(opts) {
+    var grid = backdrop.querySelector("#pickerGrid");
+    grid.style.setProperty("--pk-min", (opts.min || 124) + "px");
+    grid.innerHTML = "";
+    var sections = opts.build ? opts.build() : opts.sections || [{ items: opts.items || [] }];
+    sections.forEach(function (sec) {
+      if (sec.title) {
+        var h = document.createElement("div");
+        h.className = "picker-sec";
+        h.innerHTML = sec.title;
+        grid.appendChild(h);
+      }
+      (sec.items || []).forEach(function (it) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "picker-item" + (it.on ? " on" : "") + (it.disabled ? " disabled" : "");
+        if (it.en) b.title = it.en;
+        b.innerHTML =
+          '<span class="pk-art">' + (it.html || "") + "</span>" +
+          '<b class="pk-ko">' + esc(it.ko) + "</b>" +
+          (it.en ? '<small class="pk-en">' + esc(it.en) + "</small>" : "") +
+          (it.note ? '<span class="pk-note">' + esc(it.note) + "</span>" : "");
+        b.addEventListener("click", function () {
+          if (!opts.keepOpen) close();
+          if (it.onPick) it.onPick(it);
+          if (opts.keepOpen && opts.build && isOpen()) render(opts);
+        });
+        grid.appendChild(b);
+      });
+    });
+  }
+
   function open(opts) {
     opts = opts || {};
     build();
     if (!isOpen()) lastFocus = document.activeElement;
     backdrop.querySelector("#pickerTitle").innerHTML = opts.title || "";
-    var grid = backdrop.querySelector("#pickerGrid");
-    grid.style.setProperty("--pk-min", (opts.min || 124) + "px");
-    grid.innerHTML = "";
-    (opts.items || []).forEach(function (it) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "picker-item" + (it.on ? " on" : "") + (it.disabled ? " disabled" : "");
-      if (it.en) b.title = it.en;
-      b.innerHTML =
-        '<span class="pk-art">' + (it.html || "") + "</span>" +
-        '<b class="pk-ko">' + esc(it.ko) + "</b>" +
-        (it.en ? '<small class="pk-en">' + esc(it.en) + "</small>" : "") +
-        (it.note ? '<span class="pk-note">' + esc(it.note) + "</span>" : "");
-      b.addEventListener("click", function () {
-        if (!opts.keepOpen) close();
-        if (it.onPick) it.onPick(it);
-      });
-      grid.appendChild(b);
-    });
+    render(opts);
     backdrop.classList.add("show");
     backdrop.setAttribute("aria-hidden", "false");
-    var first = grid.querySelector(".picker-item");
+    var first = backdrop.querySelector(".picker-item");
     try {
       (first || backdrop.querySelector("#pickerCloseBtn")).focus({ preventScroll: true });
     } catch (e) {}
     if (TT.audio) TT.audio.playSFX("pop");
   }
-
   function close() {
     if (!isOpen()) return;
     backdrop.classList.remove("show");

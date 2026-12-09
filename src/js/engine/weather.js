@@ -103,6 +103,7 @@
     refresh();
     /* windows are painted into the room art, so repaint the room */
     if (TT.scenes && TT.scenes.home && TT.scenes.home.renderBackdrop) TT.scenes.home.renderBackdrop();
+    if (TT.scenes && TT.scenes.home && TT.scenes.home.renderTimeBtn) TT.scenes.home.renderTimeBtn();
     ["stores", "shop", "bakery"].forEach(function (k) {
       var sc = TT.scenes && TT.scenes[k];
       if (sc && sc.refreshWeather) sc.refreshWeather();

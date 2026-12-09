@@ -553,8 +553,8 @@ body.phone .brand small {
   display: none;
 }
 
-/* narrow tablets: tighter header */
-@media (max-width: 1180px) {
+/* header now lines up with the stage, so the brand is always the compact mark */
+@media (min-width: 601px) {
   .topbar .brand small {
     display: none;
   }

@@ -851,8 +851,10 @@
     }
     var skin = spec.skin;
     var s = '<g class="leg ' + (side < 0 ? "leg-l" : "leg-r") + '" style="transform-origin:' + hx + 'px 192px">';
-    s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
-    s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + skin + '" stroke-width="12" stroke-linecap="round"/>';
+    if (!spec.clothesOnly) {
+      s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + skin + '" stroke-width="12" stroke-linecap="round"/>';
+    }
     var o = spec.out;
     var sx = mode === "sit" ? ex + side * 5 : ex + side * 2;
     var sy = mode === "sit" ? ey + 4 : ey + 8;
@@ -898,9 +900,12 @@
     var sl = o.sleeve || { len: 0 };
     var s = '<g class="arm ' + (side < 0 ? "arm-l" : "arm-r") + '" style="transform-origin:' + sx + 'px ' + sy + 'px">';
     s += '<g transform="translate(' + sx + " " + sy + ") rotate(" + rot + ')">';
-    s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
-    s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + sk + '" stroke-width="12" stroke-linecap="round"/>';
-    s += C(0, 33, 8.5, hc, 3);
+    var bareOff = spec.clothesOnly && !h.c;
+    if (!bareOff) {
+      s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
+      s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + sk + '" stroke-width="12" stroke-linecap="round"/>';
+      s += C(0, 33, 8.5, hc, 3);
+    }
     if (h.deco === "paw") s += C(0, 34.5, 3.4, "#f6c3b0", 0) + dots([[-3.6, 30.6], [0, 29], [3.6, 30.6]], 1.5, "#f6c3b0");
     if (h.deco === "glove") s += R(-8, 22, 16, 5, 2, darken(hc, 0.15), 1.8);
     if (sl.wide) {
@@ -1168,7 +1173,7 @@
     addDef(
       '<radialGradient id="' + gid + '" cx="40%" cy="32%" r="78%"><stop offset="0" stop-color="' + lighten(S.s, 0.4) + '"/><stop offset=".55" stop-color="' + S.s + '"/><stop offset="1" stop-color="' + S.d + '"/></radialGradient>'
     );
-    var spec = { skin: S.s, out: out };
+    var spec = { skin: S.s, out: out, clothesOnly: !!o.clothesOnly };
     var hp = part === "body" ? { back: "", mid: "", front: "" } : hairParts(o.hair || "long", hairC, !!o.npcFlag);
     var ab = accBack(acc.back);
     var body = "";
@@ -1181,7 +1186,7 @@
     if (part !== "head") {
       upper += legSVG(-1, spec, legMode) + legSVG(1, spec, legMode);
       /* neck: joins the head to the shoulders so the head never floats */
-      upper += R(90, 124, 20, 30, 7, S.s, 3) + E(100, 146, 15, 5, S.d, 0, 'opacity=".5"');
+      if (!o.clothesOnly) upper += R(90, 124, 20, 30, 7, S.s, 3) + E(100, 146, 15, 5, S.d, 0, 'opacity=".5"');
       upper += out.bottom || "";
       upper += out.top || "";
       upper += out.front || "";
@@ -1202,7 +1207,7 @@
       headG += "</g></g>";
       upper += headG;
     } else {
-      upper += R(91, 128, 18, 18, 6, S.s, 0);
+      if (!o.clothesOnly) upper += R(91, 128, 18, 18, 6, S.s, 0);
     }
     if (part !== "head" && poseKey.indexOf("fish-") === 0 && pc.rod) upper += rodSVG(pc, spec);
     return { defs: defsAcc.join(""), content: upper, pc: pc, poseKey: poseKey };

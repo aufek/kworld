@@ -13,9 +13,9 @@
   }
 
   var TIMES = [
-    { id: "day", label: "☀️ Day" },
-    { id: "sunset", label: "🌇 Sunset" },
-    { id: "night", label: "🌙 Night" }
+    { id: "day", label: "☀️ Day", icon: "☀️", ko: "낮", en: "Day", rom: "nat" },
+    { id: "sunset", label: "🌇 Sunset", icon: "🌇", ko: "저녁", en: "Sunset", rom: "jeonyeok" },
+    { id: "night", label: "🌙 Night", icon: "🌙", ko: "밤", en: "Night", rom: "bam" }
   ];
   var SOLFEGE = ["도", "레", "미", "파", "솔", "라", "시", "도"];
   var NOTE_NAMES = ["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6"];
@@ -169,7 +169,11 @@
     var t = TIMES.filter(function (x) {
       return x.id === d.timeOfDay;
     })[0] || TIMES[0];
-    btn.textContent = t.label;
+    var wx = TT.weather && TT.weather.TYPES.filter(function (w) {
+      return w.id === TT.weather.current();
+    })[0];
+    btn.textContent = t.label + (wx && wx.id !== "sunny" ? " + " + wx.icon : "") + " ▾";
+    btn.setAttribute("aria-label", "Change the sky: time of day and weather");
     btn.dataset.time = t.id;
     btn.classList.add("on");
   }
@@ -210,19 +214,52 @@
     if (speak) TT.ui.sayName(r.ko, r.name, r.rom);
   }
 
-  function cycleTime() {
-    var d = D();
-    var i = 0;
-    TIMES.forEach(function (t, idx) {
-      if (t.id === d.timeOfDay) i = idx;
+  /* the Sky window: time of day and weather live together */
+  function openSky() {
+    TT.modals.picker.open({
+      title: "🌈 Sky · 하늘",
+      min: 112,
+      keepOpen: true,
+      build: function () {
+        var d = D();
+        return [
+          {
+            title: 'Time of day <i>시간</i>',
+            items: TIMES.map(function (t) {
+              return {
+                html: '<span style="font-size:34px;line-height:48px">' + t.icon + "</span>",
+                ko: t.ko,
+                en: t.en,
+                on: d.timeOfDay === t.id,
+                onPick: function () {
+                  d.timeOfDay = t.id;
+                  TT.state.save();
+                  renderTimeBtn();
+                  renderBackdrop();
+                  TT.audio.playSFX("click");
+                  TT.ui.sayName(t.ko, t.en, t.rom);
+                }
+              };
+            })
+          },
+          {
+            title: 'Weather <i>날씨</i>',
+            items: TT.weather.TYPES.map(function (w) {
+              return {
+                html: '<span style="font-size:34px;line-height:48px">' + w.icon + "</span>",
+                ko: w.ko,
+                en: w.en,
+                on: TT.weather.current() === w.id,
+                onPick: function () {
+                  TT.weather.set(w.id, true);
+                }
+              };
+            })
+          }
+        ];
+      }
     });
-    d.timeOfDay = TIMES[(i + 1) % TIMES.length].id;
-    TT.state.save();
-    renderTimeBtn();
-    renderBackdrop();
-    TT.audio.playSFX("click");
   }
-
   /* ---------- character ---------- */
   function charEl() {
     return $("#homeChar");
@@ -944,7 +981,7 @@
     inited = true;
 
     var timeBtn = $("#homeTimeBtn");
-    if (timeBtn) timeBtn.addEventListener("click", cycleTime);
+    if (timeBtn) timeBtn.addEventListener("click", openSky);
 
     var closet = $("#closetBtnHome");
     if (closet) {
@@ -1028,6 +1065,7 @@
   }
 
   TT.scenes.home = {
+    renderTimeBtn: renderTimeBtn,
     init: init,
     onEnter: onEnter,
     onLeave: onLeave,
