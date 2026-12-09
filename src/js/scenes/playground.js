@@ -30,6 +30,8 @@
   ];
 
   var sandboxLevel = 0;
+  /* which ride she is on right now; she stays there until the player takes her off */
+  var currentRide = null;
   var rideTimers = [];
   var inited = false;
 
@@ -88,6 +90,7 @@
   /* instant clean reset (scene enter / leave) */
   function resetPlay() {
     clearTimers();
+    currentRide = null;
     var ch = $("#playChar");
     if (ch) {
       RIDE_CLASSES.forEach(function (c) {
@@ -169,6 +172,8 @@
     var ch = $("#playChar");
     clearTimers();
     stopEquip();
+    currentRide = null;
+    renderDock();
     if (!ch) return;
     walkTo(ch, HOME_SPOT, function () {
       ch.style.transition = "none";
@@ -211,8 +216,15 @@
     var r = RIDES[kind];
     var ch = $("#playChar");
     if (!r || !ch) return;
+    /* already swinging / seesawing / bouncing: just stay put, no hop down and up */
+    if (currentRide === kind && (kind === "swing" || kind === "seesaw" || kind === "tramp")) {
+      say(r);
+      sfx("pop");
+      return;
+    }
     clearTimers();
     stopEquip();
+    currentRide = kind;
 
     /* record the ride right away so quick taps always count */
     markPlayed(kind);
@@ -220,6 +232,15 @@
     walkTo(ch, RIDE_SPOTS[kind], function () {
       startRide(kind, r, ch);
     });
+  }
+
+  /* player lifts her off the equipment */
+  function getOff() {
+    if (!currentRide) return;
+    sfx("pop");
+    TT.ui.sayName("내려요", "Getting off!", "naeryeoyo");
+    TT.ui.displayBubble($("#bubblePlay"), "내려요", "Getting off!", "naeryeoyo");
+    finishRide();
   }
 
   function startRide(kind, r, ch) {
@@ -235,7 +256,6 @@
       }, 200);
       sched(function () {
         TT.ui.bounce(ch, "bounce");
-        finishRide();
       }, 1350);
     } else if (kind === "swing") {
       say(r);
@@ -243,14 +263,12 @@
       var sw = $("#equipSwing .swing-move");
       if (sw) sw.classList.add("swinging");
       sfx("whoosh");
-      sched(finishRide, 3400);
     } else if (kind === "seesaw") {
       say(r);
       enterRideClass(ch, "at-seesaw");
       var plank = $("#equipSeesaw .seesaw-plank");
       if (plank) plank.classList.add("tilting");
       sfx("pop");
-      sched(finishRide, 3200);
     } else if (kind === "sandbox") {
       sandboxLevel = (sandboxLevel + 1) % 4;
       renderSandbox();
@@ -272,13 +290,11 @@
         if (TT.ui.renderCoins) TT.ui.renderCoins();
         TT.ui.toast("Sandcastle finished! +2 bonus coins", "coin");
       }
-      sched(finishRide, 2600);
     } else if (kind === "tramp") {
       say(r);
       enterRideClass(ch, "at-tramp");
       sfx("pop");
       TT.ui.hearts("scenePlayground", 85);
-      sched(finishRide, 2800);
     }
   }
 
@@ -287,17 +303,24 @@
     if (!dock) return;
     var html =
       '<div class="panel"><h3 class="panel-title">🎠 놀이터 · Playground <small>Rides tried: ' + triedCount() + " / 5</small></h3>" +
-      "<p>Tap a ride on the stage or use these buttons. Try 3 different rides for a quest reward!</p>" +
+      "<p>" + (currentRide
+        ? "She stays on the " + RIDES[currentRide].en.toLowerCase() + " until you take her off. Tap her, or press Get off."
+        : "Tap a ride on the stage or use these buttons. Try 3 different rides for a quest reward!") + "</p>" +
       '<div class="btn-row">';
+    if (currentRide) {
+      html += '<button type="button" class="btn warn" data-getoff aria-label="Get off">🙋 내려요 · Get off</button>';
+    }
     RIDE_ORDER.forEach(function (k) {
       var r = RIDES[k];
       var done = TT.state.data.playgroundPlayed && TT.state.data.playgroundPlayed[k];
       html +=
-        '<button type="button" class="btn' + (done ? " good" : "") + '" data-ride="' + k + '" aria-label="' + r.en + '">' +
-        r.icon + " " + r.ko + " · " + r.en + (done ? " ✓" : "") + "</button>";
+        '<button type="button" class="btn' + (done ? " good" : "") + '" data-ride="' + k + '" title="' + r.en + '" aria-label="' + r.en + '">' +
+        r.icon + " " + r.ko + (done ? " ✓" : "") + "</button>";
     });
     html += "</div></div>";
     dock.innerHTML = html;
+    var off = $("[data-getoff]", dock);
+    if (off) off.addEventListener("click", getOff);
     $$("[data-ride]", dock).forEach(function (b) {
       b.addEventListener("click", function () {
         ride(b.getAttribute("data-ride"));
@@ -327,6 +350,19 @@
           ride(k);
         });
       }
+    });
+
+    /* tap her, or tap empty ground/sky, to take her off the equipment */
+    var pc = $("#playChar");
+    if (pc) pc.addEventListener("click", function (e) {
+      e.stopPropagation();
+      getOff();
+    });
+    var scene = $("#scenePlayground");
+    if (scene) scene.addEventListener("click", function (e) {
+      if (!currentRide) return;
+      if (e.target.closest && e.target.closest("[id^=equip], .bf, #playChar, button, .bubble, .panel")) return;
+      getOff();
     });
 
     var layer = $("#butterfliesLayer");

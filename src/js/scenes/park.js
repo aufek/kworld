@@ -602,6 +602,26 @@
     );
   }
 
+  function openFishBook() {
+    var fish = TT.DATA.PARK_FISH;
+    TT.modals.picker.open({
+      title: "🎣 Fish collection · "  + fish.filter(isCaught).length + " / " + fish.length,
+      keepOpen: true,
+      items: fish.map(function (f) {
+        var has = isCaught(f);
+        var n = fishCaughtCount(f);
+        var art = TT.art.parkCatchSVG ? TT.art.parkCatchSVG(f.key, 52) : "";
+        return {
+          html: has ? art : '<span style="display:inline-flex;filter:brightness(0);opacity:0.25">' + art + "</span>",
+          ko: has ? f.ko : "???",
+          en: has ? f.name : "Not caught yet",
+          note: has ? f.rarity + (n > 1 ? " · ×" + n : "") : "",
+          on: has
+        };
+      })
+    });
+  }
+
   function renderDock() {
     var dock = $("#actionDock");
     if (!dock) return;
@@ -613,17 +633,15 @@
       "<p>Feed the ducks, water the flowers, relax on the picnic mat, or go fishing!</p>" +
       '<div class="btn-row">' +
       '<button type="button" class="btn sky" data-fish="1">' + FISH_LABEL[fishState] + "</button>" +
-      '<button type="button" class="btn" data-park="ducks">🦆 Feed ducks · 오리</button>' +
-      '<button type="button" class="btn" data-park="flowers">🌸 Flowers · 꽃</button>' +
-      '<button type="button" class="btn" data-park="picnic">🧺 Picnic · 소풍</button>' +
+      '<button type="button" class="btn" data-park="ducks">🦆 <span class="en">Feed ducks · </span>오리</button>' +
+      '<button type="button" class="btn" data-park="flowers">🌸 <span class="en">Flowers · </span>꽃</button>' +
+      '<button type="button" class="btn" data-park="picnic">🧺 <span class="en">Picnic · </span>소풍</button>' +
       "</div>" +
-      '<div class="sub">🎣 Fish collection · ' + owned + " / " + fish.length + "</div>" +
-      '<div class="btn-row fish-collection">';
-    fish.forEach(function (f) {
-      html += fishPillHTML(f);
-    });
-    html += "</div></div>";
+      "</div></div>" +
+      '<div class="panel dock-pick"><button type="button" class="btn" id="fishBookBtn">🎣 Fish collection · ' + owned + " / " + fish.length + "</button></div>";
     dock.innerHTML = html;
+    var fb = $("#fishBookBtn", dock);
+    if (fb) fb.addEventListener("click", function () { openFishBook(); });
 
     $$("[data-fish]", dock).forEach(function (b) {
       b.addEventListener("click", fishAction);

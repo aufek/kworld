@@ -25,7 +25,8 @@
       school: "sceneSchool",
       playground: "scenePlayground",
       bakery: "sceneBakery",
-      park: "scenePark"
+      park: "scenePark",
+      beach: "sceneBeach"
     };
     return map[place] || "sceneHome";
   }
@@ -127,16 +128,22 @@
 
   function travelTo(dest) {
     var data = TT.state.data;
+    var map = TT.scenes.map;
+    var arrived = function () {
+      data.riding = false;
+      goPlace(dest);
+    };
+    /* already on the way somewhere? just change course to the new place */
+    if (data.riding && data.place === "map" && map && typeof map.retarget === "function") {
+      if (map.retarget(dest, arrived)) return;
+    }
     if (data.riding) return;
-    if (data.place !== "map" || data.atPlace === dest || !TT.scenes.map || typeof TT.scenes.map.animateTravel !== "function") {
+    if (data.place !== "map" || data.atPlace === dest || !map || typeof map.animateTravel !== "function") {
       goPlace(dest);
       return;
     }
     data.riding = true;
-    TT.scenes.map.animateTravel(data.atPlace, dest, function () {
-      data.riding = false;
-      goPlace(dest);
-    });
+    map.animateTravel(data.atPlace, dest, arrived);
   }
 
   TT.router = {
@@ -144,39 +151,47 @@
     travelTo: travelTo
   };
 
-  function syncTopToggles() {
-    var d = TT.state.data;
-    var vt = $("#voiceToggle");
-    if (vt) {
-      vt.classList.toggle("on", !!d.voiceOn);
-      vt.setAttribute("aria-pressed", String(!!d.voiceOn));
-      vt.textContent = d.voiceOn ? "🔊 Voice" : "🔇 Voice";
-    }
-    var st = $("#sfxToggle");
-    if (st) {
-      st.classList.toggle("on", !!d.sfxOn);
-      st.setAttribute("aria-pressed", String(!!d.sfxOn));
-      st.textContent = d.sfxOn ? "🎵 SFX" : "🔕 SFX";
-    }
-    var rt = $("#romToggle");
-    if (rt) {
-      rt.classList.toggle("on", !!d.romOn);
-      rt.setAttribute("aria-pressed", String(!!d.romOn));
-      rt.textContent = d.romOn ? "Aa Rom" : "가 Only";
-    }
-    var lt = $("#labelsToggle");
-    if (lt) {
-      lt.classList.toggle("on", !!d.labelsOn);
-      lt.setAttribute("aria-pressed", String(!!d.labelsOn));
-      lt.textContent = d.labelsOn ? "🏷️ Labels" : "🏷️ Hidden";
-    }
-    document.body.classList.toggle("labels-off", !d.labelsOn);
+  /* =====================================================
+     STAGE FIT: scale the fixed 900 x 514 canvas to whatever space is left
+     ===================================================== */
+  var VIEW_W = 900;
+  var VIEW_H = 514;
+  var MAX_SCALE = 1.5;
 
-    var sl = $("#slowSpeechToggle");
-    if (sl) {
-      sl.classList.toggle("on", !!d.slowSpeech);
-      sl.setAttribute("aria-pressed", String(!!d.slowSpeech));
-      sl.textContent = d.slowSpeech ? "🐢 Slow" : "🐇 Normal";
+  function fitStage() {
+    var root = document.documentElement;
+    var phone = window.innerWidth <= 600;
+    document.body.classList.toggle("phone", phone);
+    if (phone) {
+      root.style.setProperty("--k", "1");
+      TT.stageScale = 1;
+      return;
+    }
+    var area = $("#stageArea");
+    if (!area) return;
+    var aw = area.clientWidth;
+    var ah = area.clientHeight;
+    if (!aw || !ah) return;
+    var k = Math.max(0.3, Math.min(aw / VIEW_W, ah / VIEW_H, MAX_SCALE));
+    k = Math.floor(k * 1000) / 1000;
+    if (k !== TT.stageScale) {
+      TT.stageScale = k;
+      root.style.setProperty("--k", String(k));
+    }
+  }
+  TT.stageScale = 1;
+  TT.fitStage = fitStage;
+
+  function wireStageFit() {
+    fitStage();
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("orientationchange", function () {
+      setTimeout(fitStage, 120);
+    });
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(fitStage);
+      var area = $("#stageArea");
+      if (area) ro.observe(area);
     }
   }
 
@@ -197,63 +212,12 @@
         if (TT.modals && TT.modals.book) TT.modals.book.open();
       });
     }
-    var questsBtn = $("#questsBtn");
-    if (questsBtn) {
-      questsBtn.addEventListener("click", function () {
-        TT.audio.playSFX("click");
-        if (TT.modals && TT.modals.quests) TT.modals.quests.open();
-      });
-    }
-
-    var vt = $("#voiceToggle");
-    if (vt) {
-      vt.addEventListener("click", function () {
-        d.voiceOn = !d.voiceOn;
-        if (!d.voiceOn) TT.audio.stopAll();
-        syncTopToggles();
-        TT.state.save();
-        if (d.voiceOn) TT.audio.speakKO(d.lastKo, d.lastGender, { priority: "tap" });
-      });
-    }
-
-    var st = $("#sfxToggle");
-    if (st) {
-      st.addEventListener("click", function () {
-        d.sfxOn = !d.sfxOn;
-        syncTopToggles();
-        TT.state.save();
-        if (d.sfxOn) TT.audio.playSFX("pop");
-      });
-    }
-
-    var rt = $("#romToggle");
-    if (rt) {
-      rt.addEventListener("click", function () {
-        d.romOn = !d.romOn;
-        syncTopToggles();
-        TT.state.save();
-        var dRom = $("#dialogueRom");
-        if (dRom) {
-          dRom.hidden = !(d.romOn && d.lastRom);
-          dRom.textContent = d.romOn ? d.lastRom : "";
-        }
-      });
-    }
-
-    var lt = $("#labelsToggle");
-    if (lt) {
-      lt.addEventListener("click", function () {
-        d.labelsOn = !d.labelsOn;
-        syncTopToggles();
-        TT.state.save();
-      });
-    }
 
     var sl = $("#slowSpeechToggle");
     if (sl) {
       sl.addEventListener("click", function () {
         d.slowSpeech = !d.slowSpeech;
-        syncTopToggles();
+        if (TT.settings) TT.settings.sync();
         TT.state.save();
         TT.audio.speakKO(d.lastKo, d.lastGender, { priority: "tap" });
       });
@@ -266,31 +230,11 @@
       });
     }
 
-    var resetArmed = false;
-    var resetTimer = null;
-    var rb = $("#resetSaveBtn");
-    if (rb) {
-      rb.addEventListener("click", function () {
-        if (!resetArmed) {
-          resetArmed = true;
-          rb.classList.add("armed");
-          rb.textContent = "Really erase everything? Tap again to confirm";
-          resetTimer = setTimeout(function () {
-            resetArmed = false;
-            rb.classList.remove("armed");
-            rb.textContent = "Start over — erase saved game";
-          }, 5500);
-          return;
-        }
-        clearTimeout(resetTimer);
-        TT.state.reset();
-      });
-    }
-
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (TT.modals && TT.modals.book) TT.modals.book.close();
         if (TT.modals && TT.modals.bag) TT.modals.bag.close();
+        if (TT.settings) TT.settings.close();
         var piano = $("#pianoModal");
         if (piano) piano.classList.remove("show");
       }
@@ -298,12 +242,17 @@
   }
 
   var booted = false;
+  var gameStarted = false;
 
-  function bootstrap() {
-    TT.state.load();
-    syncTopToggles();
+  function startGame(playerId) {
+    if (gameStarted) return;
+    gameStarted = true;
+    TT.state.selectPlayer(playerId);
 
     var initList = [
+      TT.weather,
+      TT.settings,
+      TT.missions,
       TT.modals && TT.modals.bag,
       TT.modals && TT.modals.book,
       TT.modals && TT.modals.quests,
@@ -316,7 +265,8 @@
       TT.scenes && TT.scenes.school,
       TT.scenes && TT.scenes.playground,
       TT.scenes && TT.scenes.bakery,
-      TT.scenes && TT.scenes.park
+      TT.scenes && TT.scenes.park,
+      TT.scenes && TT.scenes.beach
     ];
 
     var seen = [];
@@ -332,6 +282,7 @@
     });
 
     wireShellControls();
+    if (TT.settings) TT.settings.sync();
 
     TT.state.on("coins", function () {
       TT.ui.renderCoins();
@@ -362,12 +313,13 @@
     TT.ui.updateBagBadge();
     TT.ui.updateQuestBadge();
     TT.ui.updateWordBadge();
+    if (TT.ui.renderPlayerChip) TT.ui.renderPlayerChip();
 
     goPlace("home", { silent: true, noScroll: true });
 
     TT.ui.say(
       "안녕하세요!",
-      "Hello! Tap anything to hear Korean — explore your 4-room house, shops, school, bakery & park!",
+      "Hello, " + (TT.state.data.playerName || "friend") + "! Tap anything to hear Korean.",
       "annyeonghaseyo!",
       "female",
       { priority: "tap" }
@@ -383,6 +335,19 @@
       if (document.hidden) TT.state.save();
     });
   }
+
+  function bootstrap() {
+    wireStageFit();
+    TT.state.readProfiles();
+    if (TT.modals && TT.modals.start) {
+      TT.modals.start.show(startGame);
+    } else {
+      var list = TT.state.listPlayers();
+      var id = list.length ? list[0].id : TT.state.createPlayer({ name: "Player", gender: "girl" }).id;
+      startGame(id);
+    }
+  }
+  TT.startGame = startGame;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", bootstrap);

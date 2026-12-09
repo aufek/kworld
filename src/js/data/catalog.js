@@ -46,6 +46,7 @@
 
   var HAIR = {
     long: { key: "long", name: "Long Hair", ko: "긴 머리", rom: "gin meori", price: 0 },
+    short: { key: "short", name: "Short Hair", ko: "짧은 머리", rom: "jjalbeun meori", price: 0 },
     pigtails: { key: "pigtails", name: "Pigtails", ko: "양갈래 머리", rom: "yanggallae meori", price: 5 },
     bob: { key: "bob", name: "Bob", ko: "단발 머리", rom: "danbal meori", price: 5 },
     bun: { key: "bun", name: "Top Bun", ko: "올린 머리", rom: "ollin meori", price: 6 },
@@ -54,7 +55,7 @@
     ponytail: { key: "ponytail", name: "Ponytail", ko: "포니테일 머리", rom: "poniteil meori", price: 9 },
     braids: { key: "braids", name: "Twin Braids", ko: "땋은 머리", rom: "ttaeun meori", price: 8 },
     spacebuns: { key: "spacebuns", name: "Space Buns", ko: "만두 머리", rom: "mandu meori", price: 9 },
-    pixie: { key: "pixie", name: "Pixie Cut", ko: "짧은 머리", rom: "jjabeun meori", price: 6 },
+    pixie: { key: "pixie", name: "Pixie Cut", ko: "숏컷", rom: "syotkeot", price: 6 },
     wavy: { key: "wavy", name: "Wavy Hair", ko: "웨이브 머리", rom: "weibeu meori", price: 10 },
     crownbraid: { key: "crownbraid", name: "Crown Braid", ko: "왕관 머리", rom: "wanggwan meori", price: 12 }
   };
@@ -118,7 +119,7 @@
     mint: { key: "mint", name: "Mint Stripes", ko: "민트 벽지", rom: "minteu byeokji", price: 8 },
     starry: { key: "starry", name: "Starry Night", ko: "별밤 벽지", rom: "byeolbam byeokji", price: 10 },
     wood: { key: "wood", name: "Warm Cabin", ko: "나무 벽지", rom: "namu byeokji", price: 9 },
-    sky: { key: "sky", name: "Cloudy Sky", ko: "하늘 벽지", rom: "haneul byeokji", price: 0 },
+    sky: { key: "sky", name: "Cloud Nursery", ko: "구름 벽지", rom: "gureum byeokji", price: 0 },
     hanok: { key: "hanok", name: "Hanok Lattice", ko: "한옥 벽지", rom: "hanok byeokji", price: 14 },
     galaxy: { key: "galaxy", name: "Starlight Sky", ko: "별빛 하늘", rom: "byeolbit haneul", price: 12 },
     rainbowpastel: { key: "rainbowpastel", name: "Pastel Rainbow", ko: "무지개 파스텔", rom: "mujigae paseutel", price: 12 }
@@ -227,18 +228,27 @@
     ]
   };
 
+  /* the park pond: fresh water only */
   var PARK_FISH = [
     { key: "goldfish", name: "Goldfish", ko: "금붕어", rom: "geumbungeo", coins: 4, rarity: "Common", color: "#ff9a3c" },
     { key: "koi", name: "Koi Fish", ko: "잉어", rom: "ingeo", coins: 5, rarity: "Common", color: "#ff5d5d" },
     { key: "turtle", name: "Little Turtle", ko: "거북이", rom: "geobugi", coins: 6, rarity: "Uncommon", color: "#3ecf8e" },
     { key: "frog", name: "Happy Frog", ko: "개구리", rom: "gaeguri", coins: 5, rarity: "Common", color: "#6bd46b" },
-    { key: "starfish", name: "Star Shell", ko: "별조개", rom: "byeoljogae", coins: 7, rarity: "Uncommon", color: "#ffd23f" },
     { key: "rainbowfish", name: "Rainbow Fish", ko: "무지개 물고기", rom: "mujigae mulgogi", coins: 10, rarity: "Rare", color: "#ff6b9d" },
-    { key: "pearl", name: "Shiny Pearl", ko: "진주", rom: "jinju", coins: 12, rarity: "Rare", color: "#f8f9fa" },
     { key: "paperboat", name: "Paper Boat", ko: "종이배", rom: "jongibae", coins: 3, rarity: "Cute", color: "#8fd2ff" },
+    { key: "lotusduck", name: "Lotus Duck", ko: "연꽃 오리", rom: "yeonkkot ori", coins: 11, rarity: "Rare", color: "#ffe066" }
+  ];
+
+  /* the beach: salt-water animals and things the sea washes up */
+  var BEACH_FISH = [
+    { key: "starfish", name: "Starfish", ko: "불가사리", rom: "bulgasari", coins: 7, rarity: "Common", color: "#ff8f66" },
+    { key: "seashell", name: "Seashell", ko: "조개", rom: "jogae", coins: 4, rarity: "Common", color: "#ffd9e8" },
+    { key: "crab", name: "Little Crab", ko: "게", rom: "ge", coins: 6, rarity: "Common", color: "#ff6b5d" },
+    { key: "pufferfish", name: "Pufferfish", ko: "복어", rom: "bogeo", coins: 8, rarity: "Uncommon", color: "#ffd86b" },
+    { key: "jellyfish", name: "Jellyfish", ko: "해파리", rom: "haepari", coins: 9, rarity: "Uncommon", color: "#d8b4ff" },
     { key: "seahorse", name: "Seahorse", ko: "해마", rom: "haema", coins: 8, rarity: "Uncommon", color: "#ffb3cf" },
-    { key: "crystalstar", name: "Starfish", ko: "불가사리", rom: "bulgasari", coins: 9, rarity: "Uncommon", color: "#b388ff" },
-    { key: "lotusduck", name: "Lotus Duck", ko: "연꽃 오리", rom: "yeonkkot ori", coins: 11, rarity: "Rare", color: "#ffe066" },
+    { key: "crystalstar", name: "Crystal Starfish", ko: "수정 불가사리", rom: "sujeong bulgasari", coins: 11, rarity: "Rare", color: "#b388ff" },
+    { key: "pearl", name: "Shiny Pearl", ko: "진주", rom: "jinju", coins: 12, rarity: "Rare", color: "#f8f9fa" },
     { key: "luckybottle", name: "Wish Bottle", ko: "행운 병", rom: "haengun byeong", coins: 14, rarity: "Rare", color: "#8fd9c4" }
   ];
 
@@ -258,6 +268,7 @@
     ROOMS: ROOMS,
     POSES: POSES,
     BAKERY: BAKERY,
-    PARK_FISH: PARK_FISH
+    PARK_FISH: PARK_FISH,
+    BEACH_FISH: BEACH_FISH
   };
 })();

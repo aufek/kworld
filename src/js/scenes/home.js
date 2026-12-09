@@ -46,17 +46,33 @@
     };
   }
 
+  /* The stage is drawn on a fixed 900px canvas and scaled as a whole, so
+     things inside it keep their size. Only the unscaled phone layout needs
+     the scenery to shrink. */
+  /* screen pixels per stage pixel */
+  function scaleK() {
+    return document.body.classList.contains("phone") ? 1 : TT.stageScale || 1;
+  }
+  function sizeScale() {
+    return document.body.classList.contains("phone") ? clamp(stageBox().w / 900, 0.62, 1) : 1;
+  }
   function itemSize(key) {
     var f = TT.DATA.FURNITURE[key];
     var base = f ? Math.max(f.w, f.h) : 90;
-    var sc = clamp(stageBox().w / 900, 0.62, 1);
-    return Math.round(base * 0.95 * sc);
+    return Math.round(base * 0.95 * sizeScale());
   }
+
+  /* the floor is the bottom ~30% of the room: feet on it are 2%..26% up */
+  var FLOOR_MIN = 2;
+  var FLOOR_MAX = 26;
+  /* furniture she can sit or lie on, with where her seat sits inside it */
+  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85 };
 
   function clampItemPos(it, size) {
     var box = stageBox();
-    var maxX = Math.max(0, 100 - (size / box.w) * 100);
-    var maxY = Math.max(0, 100 - (size / box.h) * 100);
+    var k = scaleK();
+    var maxX = Math.max(0, 100 - ((size * k) / box.w) * 100);
+    var maxY = Math.max(0, 100 - ((size * k) / box.h) * 100);
     it.x = clamp(typeof it.x === "number" ? it.x : 24, 0, maxX);
     it.y = clamp(typeof it.y === "number" ? it.y : 58, 8, maxY);
   }
@@ -301,11 +317,91 @@
     var r = scene.getBoundingClientRect();
     if (!r.width || !r.height) return;
     var x = clamp(((e.clientX - r.left) / r.width) * 100, 6, 94);
-    var bottom = clamp((1 - (e.clientY - r.top) / r.height) * 100, 2, 34);
+    var bottom = clamp((1 - (e.clientY - r.top) / r.height) * 100, FLOOR_MIN, FLOOR_MAX);
     poseToken++;
     var p = D().pose;
     if (p !== "stand") setPose("stand");
     walkChar(Math.round(x * 10) / 10, Math.round(bottom * 10) / 10);
+  }
+
+  /* ---------- seats + gravity ---------- */
+  function placedItemFor(el) {
+    var list = TT.state.getPlacedItems(D().homeRoom) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(el.dataset.id)) return list[i];
+    }
+    return null;
+  }
+
+  /* is her feet-point over a sofa / bed / cushion? */
+  function seatUnderChar() {
+    var ch = charEl();
+    var layer = $("#homeItemsLayer");
+    if (!ch || !layer) return null;
+    var cr = ch.getBoundingClientRect();
+    var fx = cr.left + cr.width / 2;
+    var fy = cr.bottom - cr.height * 0.06;
+    var best = null;
+    Array.prototype.forEach.call(layer.children, function (el) {
+      var key = el.dataset.key;
+      if (!SEATS[key] || el.classList.contains("dragging")) return;
+      var r = el.getBoundingClientRect();
+      var inX = fx >= r.left + r.width * 0.04 && fx <= r.right - r.width * 0.04;
+      var inY = fy >= r.top + r.height * 0.2 && fy <= r.bottom + r.height * 0.18;
+      if (inX && inY) {
+        var dist = Math.abs(fx - (r.left + r.width / 2));
+        if (!best || dist < best.dist) best = { el: el, dist: dist };
+      }
+    });
+    if (!best) return null;
+    var it = placedItemFor(best.el);
+    var f = TT.DATA.FURNITURE[best.el.dataset.key];
+    if (!it || !f) return null;
+    return { el: best.el, it: it, f: f, size: parseFloat(best.el.style.width) || itemSize(best.el.dataset.key) };
+  }
+
+  function markSeat(target) {
+    var layer = $("#homeItemsLayer");
+    if (!layer) return;
+    Array.prototype.forEach.call(layer.children, function (el) {
+      el.classList.toggle("seat-ok", !!target && el === target.el);
+    });
+  }
+
+  /* put her feet back on the floor: she drops straight down and lands */
+  function landOnFloor(animate) {
+    var el = charEl();
+    if (!el) return;
+    var cx = clamp(parseFloat(el.style.left) || 50, 5, 95);
+    var b = parseFloat(el.style.bottom);
+    if (isNaN(b)) b = 5;
+    var land = clamp(b, FLOOR_MIN, FLOOR_MAX);
+    if (animate && Math.abs(land - b) > 0.4) {
+      walkToken++;
+      el.style.transition = "bottom 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), left 0.3s ease";
+      el.style.left = cx + "%";
+      el.style.bottom = land + "%";
+      TT.audio.playSFX("pop");
+      var tok = walkToken;
+      TT.state.later(function () {
+        if (tok === walkToken) el.style.transition = "";
+      }, 560);
+    } else {
+      el.style.left = cx + "%";
+      el.style.bottom = land + "%";
+    }
+    placeChar(cx, land);
+  }
+
+  /* after furniture moves (or the room changes): if her seat is gone she
+     stands up and drops to the floor */
+  function groundChar(animate) {
+    var el = charEl();
+    if (!el) return;
+    var p = D().pose;
+    if ((p === "sit" || p === "sleep") && seatUnderChar()) return;
+    if (p === "sit" || p === "sleep") setPose("stand");
+    landOnFloor(animate);
   }
 
   function wireChar() {
@@ -317,6 +413,7 @@
         var bottom = ((st.box.h - (t + st.h)) / st.box.h) * 100;
         el.style.left = cx + "%";
         el.style.bottom = bottom + "%";
+        markSeat(seatUnderChar());
       },
       dragStart: function () {
         stopWalk();
@@ -326,9 +423,15 @@
         if (p === "sit" || p === "sleep") standUp();
       },
       drop: function (st) {
-        var cx = parseFloat(el.style.left);
-        var bottom = parseFloat(el.style.bottom);
-        placeChar(cx, bottom);
+        var seat = seatUnderChar();
+        markSeat(null);
+        if (seat) {
+          /* let go over a sofa or bed: she sits / lies down on it */
+          onItemTap(seat.it, seat.f, seat.el, seat.size);
+          return;
+        }
+        /* anywhere else: she can't float - she falls to the floor */
+        landOnFloor(true);
       },
       tap: function (st) {
         if (st.target && st.target.closest && st.target.closest('[data-acc="crown"]')) {
@@ -419,12 +522,15 @@
           if (TT.modals && TT.modals.bag && TT.modals.bag.render) TT.modals.bag.render();
           TT.audio.playSFX("pop");
           TT.ui.toast(f.name + " went back into your Bag!", "good");
+          groundChar(true);
           return;
         }
         it.x = clamp(parseFloat(el.style.left), 0, 100);
         it.y = clamp(parseFloat(el.style.top), 0, 100);
         el.style.zIndex = it.key === "rug" ? "1" : String(2 + Math.round(it.y / 4));
         TT.state.save();
+        /* if she was sitting on this and it moved away, she falls to the floor */
+        groundChar(true);
       },
       tap: function () {
         TT.ui.sayName(f.ko, f.name, f.rom);
@@ -439,7 +545,7 @@
     var box = stageBox();
     var r = el.getBoundingClientRect();
     var cx = ((r.left + r.width / 2 - box.left) / box.w) * 100;
-    var bottom = ((box.h - (r.top - box.top + size * fraction)) / box.h) * 100;
+    var bottom = ((box.h - (r.top - box.top + size * scaleK() * fraction)) / box.h) * 100;
     var x = clamp(cx, 6, 94);
     walkChar(x, clamp(bottom, 0, 70), done);
     return x;
@@ -553,7 +659,7 @@
   var PET_DEFAULTS = [{ x: 64, y: 8 }, { x: 22, y: 6 }, { x: 78, y: 12 }];
 
   function petSize() {
-    return Math.round(84 * clamp(stageBox().w / 900, 0.7, 1));
+    return Math.round(84 * (document.body.classList.contains("phone") ? clamp(stageBox().w / 900, 0.7, 1) : 1));
   }
 
   function petSvg(key, happy) {
@@ -592,7 +698,10 @@
           el.style.bottom = ((st.box.h - (t + st.h)) / st.box.h) * 100 + "%";
         },
         drop: function () {
-          setPetPos(el, key, parseFloat(el.style.left), parseFloat(el.style.bottom), true);
+          /* pets can't float either: they land on the floor */
+          var b = clamp(parseFloat(el.style.bottom), FLOOR_MIN, FLOOR_MAX - 2);
+          el.style.transition = "bottom 0.45s cubic-bezier(0.3, 1.6, 0.5, 1)";
+          setPetPos(el, key, clamp(parseFloat(el.style.left), 0, 92), b, true);
         },
         tap: function () {
           petTap(key, el, p);
@@ -618,7 +727,7 @@
     var layer = $("#homePetsLayer");
     if (!layer) return;
     var els = Array.prototype.slice.call(layer.children);
-    var half = petSize() / 2 / stageBox().w * 100;
+    var half = (petSize() / 2 / (document.body.classList.contains("phone") ? stageBox().w : 900)) * 100;
     els.forEach(function (el, i) {
       var key = el.dataset.pet;
       setPetPos(el, key, clamp(c.x - half + (i - (els.length - 1) / 2) * 9, 0, 90), clamp(c.bottom, 0, 60), true);
@@ -698,51 +807,43 @@
     if (m) m.classList.remove("show");
   }
 
-  /* ---------- action dock: eat together + poses ---------- */
+  /* ---------- action dock: two buttons, each opens a picker window ---------- */
+  var POSE_ICON = { wave: "👋", dance: "💃", sit: "🧘", spin: "🌀", jump: "🤸", sleep: "😴", cheer: "🙌" };
+
+  function openFoodPicker() {
+    TT.modals.picker.open({
+      title: "🍽️ Eat Together · 같이 먹어요",
+      items: TT.DATA.FOODS.map(function (f) {
+        return { html: TT.art.foodSVG(f.key, 52), ko: f.ko, en: f.name, onPick: function () { eatFood(f); } };
+      })
+    });
+  }
+
+  function openPosePicker() {
+    TT.modals.picker.open({
+      title: "💃 Make a Pose · 포즈",
+      min: 112,
+      items: TT.DATA.POSES.map(function (p) {
+        return {
+          html: '<span style="font-size:34px;line-height:48px">' + (POSE_ICON[p.key] || "✨") + "</span>",
+          ko: p.ko,
+          en: p.name,
+          on: D().pose === p.key,
+          onPick: function () { doPose(p); }
+        };
+      })
+    });
+  }
+
   function renderDock() {
     var dock = $("#actionDock");
     if (!dock) return;
-    dock.innerHTML = "";
-
-    var eat = document.createElement("div");
-    eat.className = "panel";
-    eat.innerHTML = '<h3 class="panel-title">🍽️ Eat Together · 같이 먹어요</h3>';
-    var eatRow = document.createElement("div");
-    eatRow.className = "btn-row scroll";
-    TT.DATA.FOODS.forEach(function (f) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "food-btn";
-      b.dataset.food = f.key;
-      b.innerHTML = TT.art.foodSVG(f.key, 34) + "<span>" + f.name + " · " + f.ko + "</span>";
-      b.addEventListener("click", function () {
-        eatFood(f);
-      });
-      eatRow.appendChild(b);
-    });
-    eat.appendChild(eatRow);
-    dock.appendChild(eat);
-
-    var pose = document.createElement("div");
-    pose.className = "panel";
-    pose.innerHTML = '<h3 class="panel-title">💃 Make a Pose · 포즈</h3>';
-    var poseRow = document.createElement("div");
-    poseRow.className = "btn-row";
-    TT.DATA.POSES.forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "pose-btn";
-      b.dataset.pose = p.key;
-      b.textContent = p.name + " · " + p.ko;
-      b.addEventListener("click", function () {
-        doPose(p);
-      });
-      poseRow.appendChild(b);
-    });
-    pose.appendChild(poseRow);
-    dock.appendChild(pose);
+    dock.innerHTML =
+      '<div class="panel dock-pick"><button type="button" class="btn" id="eatPickBtn">🍽️ Eat Together · 같이 먹어요</button></div>' +
+      '<div class="panel dock-pick"><button type="button" class="btn" id="posePickBtn">💃 Make a Pose · 포즈</button></div>';
+    $("#eatPickBtn", dock).addEventListener("click", openFoodPicker);
+    $("#posePickBtn", dock).addEventListener("click", openPosePicker);
   }
-
   function doPose(p) {
     stopWalk();
     poseToken++;
@@ -825,8 +926,8 @@
     if (!f) return false;
     var box = stageBox();
     var size = itemSize(key);
-    var x = ((clientX - box.left - size / 2) / box.w) * 100;
-    var y = ((clientY - box.top - size * 0.6) / box.h) * 100;
+    var x = ((clientX - box.left - (size * scaleK()) / 2) / box.w) * 100;
+    var y = ((clientY - box.top - size * scaleK() * 0.6) / box.h) * 100;
     var it = { x: x, y: y };
     clampItemPos(it, size);
     TT.state.placeFurniture(key, d.homeRoom, it.x, it.y);
@@ -902,6 +1003,7 @@
     refresh();
     renderPets();
     restoreChar();
+    groundChar(false);
     renderDock();
     TT.ui.refreshCharacters();
     TT.ui.updateBagBadge();

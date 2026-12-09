@@ -739,5 +739,11 @@
     TT.ui.hideBubbles();
   }
 
-  TT.scenes.stores = { init: init, onEnter: onEnter, onLeave: onLeave };
+  /* weather changed while a store is open: repaint the painted window */
+  function refreshWeather() {
+    var fixtures = $("#storeFixtures");
+    if (active && fixtures) fixtures.innerHTML = TT.art.storeFixturesSVG(place);
+  }
+
+  TT.scenes.stores = { init: init, onEnter: onEnter, onLeave: onLeave, refreshWeather: refreshWeather };
 })();

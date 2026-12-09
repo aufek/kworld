@@ -8,7 +8,10 @@ const CLIPS_PATH = path.join(ROOT, "data/voice-clips.json");
 const CSS_FILES = [
   "src/styles/base.css",
   "src/styles/scenes.css",
-  "src/styles/panels.css"
+  "src/styles/panels.css",
+  "src/styles/shell.css",
+  "src/styles/beach.css",
+  "src/styles/overlays.css"
 ];
 
 const JS_FILES = [
@@ -22,6 +25,7 @@ const JS_FILES = [
   "src/js/engine/state.js",
   "src/js/engine/audio.js",
   "src/js/engine/ui.js",
+  "src/js/engine/weather.js",
   "src/js/scenes/home.js",
   "src/js/scenes/closet.js",
   "src/js/scenes/my-shop.js",
@@ -31,7 +35,12 @@ const JS_FILES = [
   "src/js/scenes/playground.js",
   "src/js/scenes/bakery.js",
   "src/js/scenes/park.js",
+  "src/js/scenes/beach.js",
   "src/js/modals/bag.js",
+  "src/js/modals/start-screen.js",
+  "src/js/modals/settings.js",
+  "src/js/modals/picker.js",
+  "src/js/modals/missions.js",
   "src/js/modals/book-quests.js",
   "src/js/main.js"
 ];
@@ -41,7 +50,7 @@ function readRequired(relPath) {
   if (!fs.existsSync(full)) {
     throw new Error(`Missing required source file: ${relPath}`);
   }
-  return fs.readFileSync(full, "utf8");
+  return fs.readFileSync(full, "utf8").replace(/^﻿/, "");
 }
 
 const template = readRequired("src/template.html");
@@ -66,3 +75,5 @@ fs.writeFileSync(outIndex, outHtml, "utf8");
 
 const mb = (Buffer.byteLength(outHtml, "utf8") / (1024 * 1024)).toFixed(2);
 console.log(`Built tiny-prototype.html and index.html (${mb} MB)`);
+
+

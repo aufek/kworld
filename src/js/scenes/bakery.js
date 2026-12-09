@@ -20,6 +20,14 @@
     { name: "Minsu", ko: "민수" }
   ];
 
+  /* why a customer wants a cake: it gives the baking a purpose */
+  var WHYS = [
+    { ko: "생일 파티", en: "For a birthday party" },
+    { ko: "소풍", en: "For a picnic" },
+    { ko: "티 파티", en: "For a tea party" },
+    { ko: "할머니 댁", en: "For Grandma's visit" },
+    { ko: "축하해요", en: "To celebrate" }
+  ];
   var cakeDraft = { base: "vanilla", frosting: "pink", topping: "strawberry", candle: true };
   var currentOrder = null;
   var baked = false;
@@ -45,12 +53,15 @@
       var base = pickRandom(B.bases);
       var frosting = pickRandom(B.frostings);
       var topping = pickRandom(B.toppings);
+      var why = pickRandom(WHYS);
       order = {
         customerName: cust.name,
         customerKo: cust.ko,
         base: base.id,
         frosting: frosting.id,
-        topping: topping.id
+        topping: topping.id,
+        whyKo: why.ko,
+        whyEn: why.en
       };
       if (
         !currentOrder ||
@@ -143,176 +154,172 @@
     if (pop) TT.ui.bounce(host, "pop");
   }
 
-  /* ---------- action dock ---------- */
-  function choiceRow(title, list, current, onPick, swatch) {
-    var wrap = document.createElement("div");
-    var h = document.createElement("div");
-    h.className = "sub";
-    h.textContent = title;
-    wrap.appendChild(h);
-    var row = document.createElement("div");
-    row.className = "btn-row scroll";
-    list.forEach(function (it) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "choice" + (it.id === current ? " on" : "");
-      b.dataset.id = it.id;
-      b.title = it.name;
-      b.innerHTML = (swatch && it.color ? '<span class="swatch" style="background:' + it.color + '"></span>' : "") + "<span>" + it.ko + "</span>";
-      b.addEventListener("click", function () {
-        onPick(it);
-      });
-      row.appendChild(b);
-    });
-    wrap.appendChild(row);
-    return wrap;
+  /* ---------- helpers for the studio ---------- */
+  var TOPPING_ICON = { strawberry: "🍓", stars: "⭐", choco: "🍫", rainbow: "🌈", cherry: "🍒", bear: "🧸" };
+  var studioOpen = false;
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
+  function orderParts() {
+    var B = TT.DATA.BAKERY;
+    var order = ensureOrder();
+    return [
+      { field: "base", label: "Sponge", ko: "빵", opt: findOption(B.bases, order.base) },
+      { field: "frosting", label: "Frosting", ko: "크림", opt: findOption(B.frostings, order.frosting) },
+      { field: "topping", label: "Topping", ko: "토핑", opt: findOption(B.toppings, order.topping) }
+    ];
+  }
+
+  function ticketChips() {
+    var order = ensureOrder();
+    return orderParts()
+      .map(function (p) {
+        var ok = cakeDraft[p.field] === order[p.field];
+        return '<span class="tk-chip' + (ok ? " ok" : "") + '">' + (ok ? "✓ " : "") + esc(p.opt.name) + "</span>";
+      })
+      .join('<span class="tk-plus">+</span>');
+  }
+
+  /* ---------- action dock: one tidy row ---------- */
   function renderDock() {
     var dock = $("#actionDock");
     if (!dock) return;
-    var B = TT.DATA.BAKERY;
     var d = D();
     var order = ensureOrder();
-    var oBase = findOption(B.bases, order.base);
-    var oFrost = findOption(B.frostings, order.frosting);
-    var oTop = findOption(B.toppings, order.topping);
-    var readyOrder = orderMatchesDraft(order);
-
-    dock.innerHTML = "";
-    var panel = document.createElement("div");
-    panel.className = "panel";
-    panel.innerHTML =
-      '<h3 class="panel-title">🎂 Cake Studio · 케이크 만들기 <small>Baked: ' +
-      d.bakedCakes.length +
-      " · Orders: " +
-      (d.bakeryOrdersDone || 0) +
-      "</small></h3>";
-
-    var orderCard = document.createElement("div");
-    orderCard.className = "cake-order-card" + (readyOrder ? " ready" : "");
-    orderCard.style.cssText =
-      "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:8px;border-radius:16px;border:2px solid " +
-      (readyOrder ? "var(--mint,#3ecf8e);background:var(--mint-soft,#e6faf1)" : "#ffd45a;background:var(--gold-soft,#fff6d6)");
-
-    function partTag(opt, ok) {
-      return (
-        '<span style="display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;background:' +
-        (ok ? "#d6f5e6;color:#176947" : "#fff;color:var(--ink)") +
-        ';border:1.5px solid ' +
-        (ok ? "#3ecf8e" : "var(--line)") +
-        '">' +
-        (ok ? "✓ " : "") +
-        opt.name +
-        "</span>"
-      );
-    }
-
-    var orderInfo = document.createElement("div");
-    orderInfo.style.cssText = "flex:1 1 220px;min-width:0";
-    orderInfo.innerHTML =
-      '<div style="font:700 13px var(--font-head);color:var(--ink);margin-bottom:3px">🎂 Cake Order · 케이크 주문' +
-      (readyOrder ? ' <span style="color:#1b8a5a">· Ready! (+8 coins)</span>' : ' <span style="color:var(--ink-soft)">· +8 bonus coins</span>') +
-      "</div>" +
-      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:700 13px var(--font-body);color:var(--ink)">' +
-      "<span>🧁 Order from <b>" +
-      order.customerName +
-      "</b> (" +
-      order.customerKo +
-      "):</span> " +
-      partTag(oBase, cakeDraft.base === order.base) +
-      "<span>+</span>" +
-      partTag(oFrost, cakeDraft.frosting === order.frosting) +
-      "<span>+</span>" +
-      partTag(oTop, cakeDraft.topping === order.topping) +
-      "</div>";
-    orderCard.appendChild(orderInfo);
-
-    var orderBtns = document.createElement("div");
-    orderBtns.className = "btn-row";
-    orderBtns.style.gap = "6px";
-
-    var hearBtn = document.createElement("button");
-    hearBtn.type = "button";
-    hearBtn.className = "choice";
-    hearBtn.dataset.act = "hear-order";
-    hearBtn.style.cssText = "min-height:36px;padding:4px 10px;font-size:13px";
-    hearBtn.textContent = "🔊 Hear Order";
-    hearBtn.addEventListener("click", hearOrder);
-    orderBtns.appendChild(hearBtn);
-
-    var newBtn = document.createElement("button");
-    newBtn.type = "button";
-    newBtn.className = "choice";
-    newBtn.dataset.act = "new-order";
-    newBtn.style.cssText = "min-height:36px;padding:4px 10px;font-size:13px";
-    newBtn.textContent = "🎲 New Order";
-    newBtn.addEventListener("click", function () {
+    var ready = orderMatchesDraft(order);
+    dock.innerHTML =
+      '<div class="panel bk-dock">' +
+      '<div class="bk-dock-order"><b>🧁 ' + esc(order.customerName) + " (" + esc(order.customerKo) + ') ordered a cake ' +
+      '<i>' + esc(order.whyKo) + " · " + esc(order.whyEn) + '</i></b>' +
+      '<span class="bk-dock-chips">' + ticketChips() + "</span></div>" +
+      '<div class="btn-row bk-dock-btns">' +
+      '<button type="button" class="choice" data-act="hear-order" aria-label="Hear the order">🔊 Hear</button>' +
+      '<button type="button" class="choice" data-act="new-order" aria-label="Get a different order">🎲 Other</button>' +
+      '<button type="button" class="btn primary" id="openStudioBtn">🎂 ' + (ready ? "Bake it!" : "Decorate the cake!") + " · 만들기</button>" +
+      (baked ? '<button type="button" class="btn good" id="shareCakeBtn">🍽️ Share &amp; Eat</button>' : "") +
+      "</div></div>";
+    $("[data-act=hear-order]", dock).addEventListener("click", hearOrder);
+    $("[data-act=new-order]", dock).addEventListener("click", function () {
       dealOrder();
       TT.audio.playSFX("click");
       renderDock();
+      renderStudio();
+      sayOrder();
     });
-    orderBtns.appendChild(newBtn);
+    $("#openStudioBtn", dock).addEventListener("click", openStudio);
+    var share = $("#shareCakeBtn", dock);
+    if (share) share.addEventListener("click", shareCake);
+  }
 
-    orderCard.appendChild(orderBtns);
-    panel.appendChild(orderCard);
+  /* chef tells the order out loud in the speech bubble */
+  function sayOrder() {
+    var order = ensureOrder();
+    var parts = orderParts();
+    var en = order.customerName + " needs a cake " + order.whyEn.toLowerCase() + ": " + parts.map(function (p) { return p.opt.name; }).join(" + ") + ".";
+    var ko = order.customerKo + "의 케이크 주문이에요!";
+    TT.ui.displayBubble($("#bubbleBaker"), ko, en, "");
+  }
 
-    function pick(field, it) {
-      cakeDraft[field] = it.id;
-      baked = false;
-      TT.audio.playSFX("pop");
-      TT.ui.sayName(it.ko, it.name, it.rom);
-      renderPreview(true);
-      renderDock();
+  /* ---------- the cake studio (everything on one screen) ---------- */
+  function chipGroup(field, title, titleKo, list, swatch) {
+    var html = '<div class="st-group"><div class="st-label">' + title + " <i>" + titleKo + "</i></div><div class=\"st-chips\">";
+    list.forEach(function (it) {
+      var on = cakeDraft[field] === it.id;
+      var mark = swatch && it.color
+        ? '<span class="st-sw" style="background:' + it.color + '"></span>'
+        : '<span class="st-emo">' + (TOPPING_ICON[it.id] || "✨") + "</span>";
+      html +=
+        '<button type="button" class="st-chip' + (on ? " on" : "") + '" data-field="' + field + '" data-id="' + it.id + '" aria-pressed="' + on + '">' +
+        mark + "<b>" + esc(it.ko) + "</b><small>" + esc(it.name) + "</small></button>";
+    });
+    return html + "</div></div>";
+  }
+
+  function renderStudio() {
+    var host = $("#cakeStudio");
+    if (!host) return;
+    var B = TT.DATA.BAKERY;
+    var order = ensureOrder();
+    var ready = orderMatchesDraft(order);
+    host.innerHTML =
+      '<div class="st-head">' +
+      '<div class="st-title"><span class="st-note">🧁</span><span><b>' + esc(order.customerName) + "'s cake order · " + esc(order.customerKo) + " 주문</b>" +
+      "<small>" + esc(order.customerName) + " is ordering a cake " + esc(order.whyEn.toLowerCase()) + ". Build it just like the ticket!</small></span></div>" +
+      '<div class="st-ticket"><span class="st-ticket-h">TICKET</span>' + ticketChips() + "</div>" +
+      '<button type="button" class="st-x" id="studioCloseBtn" aria-label="Close the cake studio">✕</button></div>' +
+      '<div class="st-body">' +
+      '<div class="st-left"><div class="st-plate" id="studioCake"></div>' +
+      '<button type="button" class="st-chip st-candle' + (cakeDraft.candle ? " on" : "") + '" id="candleBtn" aria-pressed="' + !!cakeDraft.candle + '">🕯️ <b>Candle</b><small>' + (cakeDraft.candle ? "On" : "Off") + "</small></button></div>" +
+      '<div class="st-right">' +
+      chipGroup("base", "1 · Sponge", "빵", B.bases, true) +
+      chipGroup("frosting", "2 · Frosting", "크림", B.frostings, true) +
+      chipGroup("topping", "3 · Topping", "토핑", B.toppings, false) +
+      "</div></div>" +
+      '<div class="st-foot">' +
+      '<span class="st-hint">' + (ready ? "✨ Matches the ticket — bake it for +8 bonus coins!" : "Tap a choice to change the cake. Match the ticket for +8 bonus coins.") + "</span>" +
+      '<button type="button" class="btn primary" id="bakeCakeBtn">🎂 ' + (ready ? "Bake order! +8" : "Bake cake") + " · 굽기</button>" +
+      (baked ? '<button type="button" class="btn good" id="studioShareBtn">🍽️ Share &amp; Eat</button>' : "") +
+      "</div>";
+    var cake = $("#studioCake", host);
+    if (cake) {
+      cake.innerHTML = TT.art.cakeSVG({ base: cakeDraft.base, frosting: cakeDraft.frosting, topping: cakeDraft.topping, candle: cakeDraft.candle });
     }
-
-    panel.appendChild(choiceRow("Sponge · 빵", B.bases, cakeDraft.base, function (it) {
-      pick("base", it);
-    }, true));
-    panel.appendChild(choiceRow("Frosting · 크림", B.frostings, cakeDraft.frosting, function (it) {
-      pick("frosting", it);
-    }, true));
-    panel.appendChild(choiceRow("Topping · 토핑", B.toppings, cakeDraft.topping, function (it) {
-      pick("topping", it);
-    }, false));
-
-    var actions = document.createElement("div");
-    actions.className = "btn-row";
-    actions.style.marginTop = "10px";
-
-    var candle = document.createElement("button");
-    candle.type = "button";
-    candle.className = "choice" + (cakeDraft.candle ? " on" : "");
-    candle.setAttribute("aria-pressed", cakeDraft.candle ? "true" : "false");
-    candle.textContent = "🕯️ Candle: " + (cakeDraft.candle ? "On" : "Off");
-    candle.addEventListener("click", function () {
+    Array.prototype.forEach.call(host.querySelectorAll(".st-chip[data-field]"), function (b) {
+      b.addEventListener("click", function () {
+        var field = b.getAttribute("data-field");
+        var list = field === "base" ? B.bases : field === "frosting" ? B.frostings : B.toppings;
+        var it = findOption(list, b.getAttribute("data-id"));
+        cakeDraft[field] = it.id;
+        baked = false;
+        TT.audio.playSFX("pop");
+        TT.ui.sayName(it.ko, it.name, it.rom);
+        renderPreview(true);
+        renderStudio();
+        renderDock();
+        var c = $("#studioCake");
+        if (c) TT.ui.bounce(c, "pop");
+      });
+    });
+    $("#candleBtn", host).addEventListener("click", function () {
       cakeDraft.candle = !cakeDraft.candle;
       baked = false;
       TT.audio.playSFX("click");
       renderPreview(true);
+      renderStudio();
       renderDock();
     });
-    actions.appendChild(candle);
+    $("#studioCloseBtn", host).addEventListener("click", closeStudio);
+    $("#bakeCakeBtn", host).addEventListener("click", bakeCake);
+    var sh = $("#studioShareBtn", host);
+    if (sh) sh.addEventListener("click", shareCake);
+  }
 
-    var bake = document.createElement("button");
-    bake.type = "button";
-    bake.className = "btn primary";
-    bake.id = "bakeCakeBtn";
-    bake.textContent = readyOrder ? "🎂 Bake Order! (+8 coins)" : "🎂 Bake Cake! (굽기)";
-    bake.addEventListener("click", bakeCake);
-    actions.appendChild(bake);
+  function openStudio() {
+    var host = $("#cakeStudio");
+    if (!host) return;
+    studioOpen = true;
+    /* on a phone the stage is tiny: lift the studio out so it can use the whole screen */
+    if (window.innerWidth <= 600 && host.parentNode !== document.body) document.body.appendChild(host);
+    if (TT.ui.hideBubbles) TT.ui.hideBubbles();
+    renderStudio();
+    host.hidden = false;
+    host.classList.add("show");
+    TT.audio.playSFX("pop");
+  }
 
-    if (baked) {
-      var share = document.createElement("button");
-      share.type = "button";
-      share.className = "btn good";
-      share.id = "shareCakeBtn";
-      share.textContent = "🍽️ Share & Eat";
-      share.addEventListener("click", shareCake);
-      actions.appendChild(share);
+  function closeStudio() {
+    var host = $("#cakeStudio");
+    studioOpen = false;
+    if (host) {
+      host.hidden = true;
+      host.classList.remove("show");
     }
-    panel.appendChild(actions);
-    dock.appendChild(panel);
   }
 
   /* ---------- actions ---------- */
@@ -356,12 +363,14 @@
     TT.state.bumpQuest("bake_cake", 1);
     if (TT.state.checkStickers) TT.state.checkStickers();
     if (TT.ui.updateQuestBadge) TT.ui.updateQuestBadge();
-    TT.ui.bubbleSay($("#bubbleBakery"), "케이크", "Cake is baked!", "keikeu");
+    if (!studioOpen) TT.ui.bubbleSay($("#bubbleBakery"), "케이크", "Cake is baked!", "keikeu");
     baked = true;
     renderDock();
+    if (studioOpen) renderStudio();
   }
 
   function shareCake() {
+    closeStudio();
     var k = chefData();
     var ch = $("#bakeryChar");
     var prev = $("#cakePreview");
@@ -386,15 +395,24 @@
     renderDock();
   }
 
+  function renderBackdrop() {
+    var bg = $("#bakeryBg");
+    if (bg) bg.innerHTML = TT.art.bakeryBackdropSVG();
+  }
+
   /* ---------- lifecycle ---------- */
   function init() {
     if (inited) return;
     inited = true;
-    var bg = $("#bakeryBg");
-    if (bg) bg.innerHTML = TT.art.bakeryBackdropSVG();
+    renderBackdrop();
     renderChef();
     renderSnacks();
     renderPreview(false);
+    var cp = $("#cakePreview");
+    if (cp) {
+      cp.style.cursor = "pointer";
+      cp.addEventListener("click", openStudio);
+    }
 
     var chef = $("#bakeryChef");
     if (chef) {
@@ -419,6 +437,7 @@
   function onEnter() {
     active = true;
     baked = false;
+    closeStudio();
     D().pose = "stand";
     renderPreview(false);
     renderDock();
@@ -434,6 +453,7 @@
 
   function onLeave() {
     active = false;
+    closeStudio();
     var ch = $("#bakeryChar");
     if (ch) ch.classList.remove("eating-chomp");
     var prev = $("#cakePreview");
@@ -441,5 +461,5 @@
     TT.ui.hideBubbles();
   }
 
-  TT.scenes.bakery = { init: init, onEnter: onEnter, onLeave: onLeave };
+  TT.scenes.bakery = { init: init, onEnter: onEnter, onLeave: onLeave, refreshWeather: renderBackdrop };
 })();

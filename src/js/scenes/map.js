@@ -84,7 +84,6 @@
     var dock = $("#actionDock");
     if (!dock) return;
     var d = D();
-    var here = d.atPlace === "closet" ? "home" : d.atPlace === "playground" ? "school" : d.atPlace;
     var veh = d.vehicle && TT.DATA.VEHICLES[d.vehicle];
     dock.innerHTML = "";
 
@@ -112,25 +111,6 @@
     rideRow.appendChild(txt);
     ride.appendChild(rideRow);
     dock.appendChild(ride);
-
-    var quick = document.createElement("div");
-    quick.className = "panel";
-    quick.innerHTML = '<h3 class="panel-title">🗺️ Quick travel · 빠른 이동</h3>';
-    var row = document.createElement("div");
-    row.className = "btn-row scroll";
-    TT.WORLD.MAP_BUILDINGS.forEach(function (b) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "food-btn" + (b.key === here ? " on" : "");
-      btn.dataset.goto = b.key;
-      btn.innerHTML = TT.art.mapBuildingSVG(b.key) + "<span>" + b.ko + "</span><small>" + b.en + "</small>";
-      btn.addEventListener("click", function () {
-        TT.router.travelTo(b.key);
-      });
-      row.appendChild(btn);
-    });
-    quick.appendChild(row);
-    dock.appendChild(quick);
   }
 
   /* ---------- road spline (matches svg-scenes closedSpline exactly) ---------- */
@@ -164,21 +144,31 @@
 
   /* Dense polyline along the route (in map-view units) with cumulative
      arc length, so we can move at a constant speed along the real road. */
-  function buildRoute(from, steps, dir) {
+  /* The road is a closed loop parameterised by u in [0, n): segment i covers
+     u in [i, i + 1]. A route runs from any u0 (it may be mid-road, e.g. when
+     the player picks a new destination while walking) to the stop at index
+     `to`, in direction dir (+1 / -1). */
+  function pointAtU(loop, u) {
+    var n = loop.length;
+    var uu = ((u % n) + n) % n;
+    var seg = Math.floor(uu + 1e-9);
+    if (seg >= n) seg = 0;
+    var t = Math.min(1, Math.max(0, uu - seg));
+    return bezierAt(segmentBezier(loop, seg), t);
+  }
+  function buildRoute(u0, to, dir) {
     var loop = TT.WORLD.ROAD_LOOP;
     var n = loop.length;
     var SAMPLES = 28;
+    var du = dir > 0 ? (((to - u0) % n) + n) % n : (((u0 - to) % n) + n) % n;
+    if (du < 1e-6 || du > n - 1e-6) du = du < 1e-6 ? 0 : du;
+    var count = Math.max(2, Math.ceil(du * SAMPLES));
     var pts = [];
-    for (var s = 0; s < steps; s++) {
-      var a = (from + dir * s + n) % n;
-      /* segment index i always goes loop[i] -> loop[i+1]; walking backwards
-         we traverse segment (a-1) in reverse. */
-      var segIdx = dir > 0 ? a : (a - 1 + n) % n;
-      var bz = segmentBezier(loop, segIdx);
-      for (var k = s === 0 ? 0 : 1; k <= SAMPLES; k++) {
-        var t = k / SAMPLES;
-        pts.push(bezierAt(bz, dir > 0 ? t : 1 - t));
-      }
+    var us = [];
+    for (var k = 0; k <= count; k++) {
+      var u = u0 + dir * du * (k / count);
+      pts.push(pointAtU(loop, u));
+      us.push(((u % n) + n) % n);
     }
     var lens = [0];
     for (var i = 1; i < pts.length; i++) {
@@ -186,16 +176,16 @@
       var dy = pts[i].y - pts[i - 1].y;
       lens.push(lens[i - 1] + Math.sqrt(dx * dx + dy * dy));
     }
-    return { pts: pts, lens: lens, total: lens[lens.length - 1] };
+    return { pts: pts, us: us, lens: lens, total: lens[lens.length - 1], du: du };
   }
 
   function routeAt(route, dist) {
     var lens = route.lens;
     var pts = route.pts;
-    if (dist <= 0) return { x: pts[0].x, y: pts[0].y, dx: pts[1].x - pts[0].x };
+    if (dist <= 0) return { x: pts[0].x, y: pts[0].y, dx: pts[1].x - pts[0].x, u: route.us[0] };
     if (dist >= route.total) {
       var L = pts.length - 1;
-      return { x: pts[L].x, y: pts[L].y, dx: pts[L].x - pts[L - 1].x };
+      return { x: pts[L].x, y: pts[L].y, dx: pts[L].x - pts[L - 1].x, u: route.us[L] };
     }
     var lo = 0;
     var hi = lens.length - 1;
@@ -209,7 +199,8 @@
     return {
       x: pts[lo].x + (pts[hi].x - pts[lo].x) * f,
       y: pts[lo].y + (pts[hi].y - pts[lo].y) * f,
-      dx: pts[hi].x - pts[lo].x
+      dx: pts[hi].x - pts[lo].x,
+      u: route.us[lo]
     };
   }
 
@@ -217,6 +208,8 @@
   var travelRaf = 0;
   var travelToken = 0;
   var travelPending = false;
+  var travelU = 0; /* where on the road the traveler is right now */
+  var travelDestKey = null;
 
   function stopTravel() {
     travelToken++;
@@ -252,10 +245,13 @@
   }
 
   /* ---------- travel animation ---------- */
-  function animateTravel(fromKey, toKey, onArrive) {
+  /* fromU (optional): start somewhere along the road instead of at a stop -
+     used when the player taps a different place while already walking */
+  function animateTravel(fromKey, toKey, onArrive, fromU) {
     var loop = TT.WORLD.ROAD_LOOP;
     var n = loop.length;
-    var from = loopIndex(fromKey);
+    var resumed = typeof fromU === "number";
+    var from = resumed ? fromU : loopIndex(fromKey);
     var to = loopIndex(toKey);
     var trav = $("#mapTraveler");
     stopTravel();
@@ -265,19 +261,21 @@
       if (done) return;
       done = true;
       travelPending = false;
+      travelDestKey = null;
       if (typeof onArrive === "function") onArrive();
     }
-    if (!trav || from === to) {
+    if (!trav || (!resumed && from === to)) {
       arrive();
       return;
     }
     travelPending = true;
+    travelDestKey = toKey;
+    travelU = from;
 
-    var fwd = (to - from + n) % n;
-    var back = n - fwd;
+    var fwd = (((to - from) % n) + n) % n;
+    var back = (n - fwd) % n;
     var dir = fwd <= back ? 1 : -1;
-    var steps = Math.min(fwd, back);
-    var route = buildRoute(from, steps, dir);
+    var route = buildRoute(from, to, dir);
 
     var mode = travelMode();
     var d = D();
@@ -285,18 +283,20 @@
     var line = TRAVEL_LINES[mode];
     var width = mode === "walk" ? 54 : 104;
 
-    trav.innerHTML = TT.art.renderTravelRider({
-      mode: mode,
-      vehicleKey: veh ? d.vehicle : null,
-      color: veh ? veh.color : null,
-      accent: veh ? veh.accent : null,
-      outfit: d.outfit,
-      hair: d.hair,
-      hairColor: d.hairColor,
-      skinTone: d.skinTone,
-      accessories: d.accessories,
-      width: width
-    });
+    if (!resumed || !trav.firstChild) {
+      trav.innerHTML = TT.art.renderTravelRider({
+        mode: mode,
+        vehicleKey: veh ? d.vehicle : null,
+        color: veh ? veh.color : null,
+        accent: veh ? veh.accent : null,
+        outfit: d.outfit,
+        hair: d.hair,
+        hairColor: d.hairColor,
+        skinTone: d.skinTone,
+        accessories: d.accessories,
+        width: width
+      });
+    }
     trav.className = "moving " + line.cls;
     trav.style.transition = "none";
     var start = routeAt(route, 0);
@@ -337,6 +337,7 @@
       if (!t0) t0 = now;
       var r = Math.min(1, (now - t0) / duration);
       var pos = routeAt(route, progress(r) * route.total);
+      travelU = pos.u;
       var p = pct(pos);
       trav.style.left = p.x + "%";
       trav.style.top = p.y + "%";
@@ -414,11 +415,25 @@
     }
   }
 
+  /* the player picked another place while still travelling: turn around /
+     carry on toward the new place from wherever we are on the road */
+  function retarget(toKey, onArrive) {
+    if (!travelPending) return false;
+    if (toKey === travelDestKey) return true;
+    animateTravel(null, toKey, onArrive, travelU);
+    return true;
+  }
+  function isTraveling() {
+    return travelPending;
+  }
+
   TT.scenes.map = {
     init: init,
     onEnter: onEnter,
     onLeave: onLeave,
     updatePin: updatePin,
-    animateTravel: animateTravel
+    animateTravel: animateTravel,
+    retarget: retarget,
+    isTraveling: isTraveling
   };
 })();

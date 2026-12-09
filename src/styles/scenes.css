@@ -579,9 +579,20 @@ body.labels-off .drag-label {
    MY SHOP
    ========================================================== */
 #sceneShop {
-  background:
-    radial-gradient(circle at 80% 24%, rgba(255, 255, 255, 0.7) 0 12%, transparent 13%),
-    repeating-linear-gradient(90deg, #fff1d6 0 62px, #ffe8c0 62px 64px);
+  background: #fff0dc;
+}
+#shopBg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#sceneShop > #shopBg {
+  z-index: 0;
+}
+#shopBg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 #sceneShop::before {
   /* striped awning with scalloped edge */
@@ -710,12 +721,12 @@ body.labels-off .drag-label {
 #shopChar {
   z-index: 3 !important;
   left: 10%;
-  bottom: 14%;
+  bottom: 18%;
 }
 #customer {
   z-index: 3 !important;
   right: 8%;
-  bottom: 15%;
+  bottom: 18%;
   opacity: 0;
   transform: translateX(140%);
   transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.4s ease;

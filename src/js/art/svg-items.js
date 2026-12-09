@@ -303,15 +303,21 @@
         s += '<rect y="' + (fy - 4) + '" width="' + W + '" height="8" fill="#8e5a2c"/>';
         break;
       case "sky":
-        s += '<rect width="' + W + '" height="' + fy + '" fill="' + lg("#8fd2ff", "#d6f0ff") + '"/>';
-        for (i = 0; i < Math.max(2, Math.round(W / (u * 5))); i++) {
-          x = u * 2 + i * u * 5.2;
-          y = u * 1.2 + (i % 2) * u * 1.6;
-          s += '<g opacity=".95">' + E(x, y, u * 1.2, u * 0.5, "#fff", 0) + E(x - u * 0.6, y + u * 0.15, u * 0.7, u * 0.4, "#fff", 0) + E(x + u * 0.7, y + u * 0.15, u * 0.8, u * 0.4, "#fff", 0) + "</g>";
+        /* an indoor nursery wall: pastel blue with a soft cloud pattern, a
+           painted border and a wood floor (nothing that looks like outdoors) */
+        s += '<rect width="' + W + '" height="' + fy + '" fill="#cfe9fb"/>';
+        for (x = 0; x < W; x += u * 2) s += '<rect x="' + x + '" width="' + u + '" height="' + fy + '" fill="#c2e0f7" opacity=".55"/>';
+        for (y = u * 1.4, i = 0; y < fy - u * 2.2; y += u * 2.6, i++) {
+          for (x = u * 1.4 + (i % 2 ? u * 2.1 : 0); x < W; x += u * 4.2) {
+            s += '<g opacity=".95">' + E(x, y, u * 0.95, u * 0.4, "#fff", 0) + E(x - u * 0.5, y + u * 0.12, u * 0.55, u * 0.32, "#fff", 0) + E(x + u * 0.55, y + u * 0.12, u * 0.62, u * 0.32, "#fff", 0) + "</g>";
+            s += sparkle(f(x + u * 1.5), f(y - u * 0.5), f(u * 0.22), "#ffe680");
+          }
         }
-        s += '<path d="M0 ' + fy + " Q" + W * 0.25 + " " + (fy - u * 1.2) + " " + W * 0.5 + " " + fy + " T" + W + " " + fy + " L" + W + " " + (fy + 2) + " L0 " + (fy + 2) + 'Z" fill="#9be08f"/>';
-        s += '<rect y="' + fy + '" width="' + W + '" height="' + (H - fy) + '" fill="#a8e6a0"/>';
-        for (x = 0; x < W; x += u * 2) s += '<rect x="' + x + '" y="' + fy + '" width="' + u + '" height="' + (H - fy) + '" fill="#98d890" opacity=".6"/>';
+        s += '<rect y="' + (fy - u * 1.1) + '" width="' + W + '" height="' + u * 1.1 + '" fill="#fff" opacity=".9"/>';
+        for (x = 0; x < W; x += u * 1.8) s += C(x + u * 0.9, fy - u * 0.55, u * 0.22, "#9fd0f2", 0);
+        s += '<rect y="' + (fy - 4) + '" width="' + W + '" height="8" fill="#a8723e"/>';
+        s += '<rect y="' + fy + '" width="' + W + '" height="' + (H - fy) + '" fill="#e6b57a"/>';
+        for (y = fy + u * 0.8; y < H; y += u * 0.9) s += '<rect y="' + y + '" width="' + W + '" height="2" fill="#b57a42" opacity=".4"/>';
         break;
       case "hanok":
         s += '<rect width="' + W + '" height="' + fy + '" fill="#fff0d2"/>';

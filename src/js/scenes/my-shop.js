@@ -78,7 +78,7 @@
       b.type = "button";
       b.className = "food-btn";
       b.dataset.key = key;
-      b.innerHTML = TT.art.sellSVG(key, 34) + "<span>" + it.name + " · " + it.ko + "</span>";
+      b.innerHTML = TT.art.sellSVG(key, 34) + "<span><span class=\"en\">" + it.name + " · </span>" + it.ko + "</span>";
       b.addEventListener("click", function () {
         onGoodsTap(key);
       });
@@ -326,9 +326,15 @@
   }
 
   /* ---------- lifecycle ---------- */
+  function renderBackdrop() {
+    var bg = $("#shopBg");
+    if (bg && TT.art.shopBackdropSVG) bg.innerHTML = TT.art.shopBackdropSVG();
+  }
+
   function init() {
     if (inited) return;
     inited = true;
+    renderBackdrop();
     styleCounter();
 
     var openBtn = $("#openShopBtn");
@@ -374,6 +380,7 @@
     roundToken++;
     d.pose = "stand";
     styleCounter();
+    renderBackdrop();
     var cust = $("#customer");
     if (cust) {
       cust.classList.remove("in", "leaving");
@@ -403,5 +410,5 @@
     TT.ui.hideBubbles();
   }
 
-  TT.scenes.shop = { init: init, onEnter: onEnter, onLeave: onLeave };
+  TT.scenes.shop = { init: init, onEnter: onEnter, onLeave: onLeave, refreshWeather: renderBackdrop };
 })();

@@ -182,6 +182,9 @@ try {
   await cdp.eval(`localStorage.clear()`);
   await cdp.send("Page.reload", {});
   await sleep(800);
+  // skip the start screen: create a test player and start the world
+  await cdp.eval(`(function(){var l=TT.state.listPlayers();var id=l.length?l[0].id:TT.state.createPlayer({name:"Mina",gender:"girl"}).id;var s=document.getElementById("startScreen");if(s){s.classList.remove("show");s.innerHTML="";}document.body.classList.remove("start-open");TT.startGame(id);})()`);
+  await sleep(700);
 
   const consoleErrors = [];
   const pageExceptions = [];
@@ -234,8 +237,8 @@ try {
   assert(counts.pets === 8, `Expected 8 pets, got ${counts.pets}`);
   assert(counts.furniture === 23, `Expected 23 furniture items, got ${counts.furniture}`);
   assert(counts.wallpapers === 8, `Expected 8 wallpapers, got ${counts.wallpapers}`);
-  assert(counts.fish === 12, `Expected 12 park fish, got ${counts.fish}`);
-  assert(counts.quests === 20, `Expected 20 quests, got ${counts.quests}`);
+  assert(counts.fish === 7, `Expected 7 pond fish, got ${counts.fish}`);
+  assert(counts.quests === 21, `Expected 21 quests, got ${counts.quests}`);
   assert(counts.stickers === 24, `Expected 24 stickers, got ${counts.stickers}`);
   assert(counts.clipsCount === 142, `Expected 142 clips, got ${counts.clipsCount}`);
   console.log("  [OK] Catalog, Quest & Sticker counts (24/12/8/23/8/12/20/24) verified");
@@ -271,9 +274,11 @@ try {
     document.getElementById('homeTimeBtn').click(); // sunset
     document.getElementById('homeTimeBtn').click(); // night
     document.getElementById('homeTimeBtn').click(); // day
-    const food = document.querySelector('#actionDock [data-food="strawberry"]') || document.querySelector('#actionDock [data-food]');
+    document.getElementById('eatPickBtn').click();
+    const food = document.querySelector('#pickerGrid .picker-item');
     if (food) food.click();
-    const pose = document.querySelector('#actionDock [data-pose="wave"]') || document.querySelector('#actionDock [data-pose]');
+    document.getElementById('posePickBtn').click();
+    const pose = document.querySelector('#pickerGrid .picker-item');
     if (pose) pose.click();
   })()`);
   await sleep(300);
@@ -368,7 +373,7 @@ try {
   await sleep(350);
   await checkPageClean("map");
   await cdp.screenshot("desk-map.png");
-  await cdp.eval(`document.querySelector('#mapBuildings [data-goto="clothing"]').click()`);
+  await cdp.eval(`document.querySelector('#mapBuildings [aria-label^="Clothing"]').click()`);
   let arrivedClothing = false;
   let lastPreArrived = null;
   let arrivedPos = null;
@@ -426,7 +431,7 @@ try {
   })()`);
   assert(cartAddInfo.rectOk, "Clothing store items must have visible bounding box");
   assert(cartAddInfo.toastShown && cartAddInfo.toastRect && cartAddInfo.stageRect, "Toast must appear when adding to cart");
-  assert(cartAddInfo.toastRect.bottom <= cartAddInfo.stageRect.top + 4, `Toast must sit above #stage in .hint-bar`);
+  assert(cartAddInfo.toastRect.top >= cartAddInfo.stageRect.top - 4 && cartAddInfo.toastRect.bottom <= cartAddInfo.stageRect.bottom, `Toast must sit inside #stage`);
 
   // Test desktop cart collapse/expand behavior & geometry
   await cdp.eval(`document.getElementById('cartToggleBtn').click()`);
@@ -654,73 +659,53 @@ try {
   await cdp.screenshot("desk-playground.png");
   console.log("  [OK] Playground all 5 rides passed");
 
-  // 8. BAKERY (Cake Preview No-Jump + Cake Order Fulfillment +8 Coins)
+  // 8. BAKERY (order ticket in dock, one-screen cake studio, +8 coins for a matching order)
   await cdp.eval(`TT.router.goPlace('bakery')`);
   await sleep(300);
   await checkPageClean("bakery");
-  const cakeBeforeX = await cdp.eval(`(() => {
-    const r = document.getElementById('cakePreview').getBoundingClientRect();
-    return r.left + r.width / 2;
-  })()`);
-  await cdp.eval(`(() => {
-    const ch = document.querySelector('#actionDock .btn-row button.choice[data-id]');
-    if (ch) ch.click();
-  })()`);
-  await sleep(120);
-  const cakePopX = await cdp.eval(`(() => {
-    const r = document.getElementById('cakePreview').getBoundingClientRect();
-    return r.left + r.width / 2;
-  })()`);
-  assert(Math.abs(cakePopX - cakeBeforeX) <= 4, `#cakePreview jumped horizontally on pop: before=${cakeBeforeX}, after=${cakePopX}`);
-
   const hearRes = await cdp.eval(`(() => {
-    const card = document.querySelector('#actionDock .cake-order-card');
     const hearBtn = document.querySelector('#actionDock [data-act="hear-order"]');
     if (hearBtn) hearBtn.click();
-    return { hasCard: !!card, bakerShown: document.getElementById('bubbleBaker').classList.contains('show') };
+    return { hasDockOrder: !!document.querySelector('#actionDock .bk-dock-order'), bakerShown: document.getElementById('bubbleBaker').classList.contains('show') };
   })()`);
-  assert(hearRes.hasCard, "Expected .cake-order-card in Bakery dock");
-  assert(hearRes.bakerShown, "Expected #bubbleBaker to show when tapping Hear Order");
+  assert(hearRes.hasDockOrder, "Expected the order ticket in the Bakery dock");
+  assert(hearRes.bakerShown, "Expected #bubbleBaker to show when tapping Hear");
+  await cdp.eval(`document.getElementById('openStudioBtn').click()`);
+  await sleep(300);
+  const studioFit = await cdp.eval(`(() => {
+    const st = document.getElementById('cakeStudio').getBoundingClientRect();
+    const sc = document.getElementById('sceneBakery').getBoundingClientRect();
+    const bake = document.getElementById('bakeCakeBtn').getBoundingClientRect();
+    const chips = Array.from(document.querySelectorAll('#cakeStudio .st-chip')).map(c => c.getBoundingClientRect());
+    const all = chips.every(r => r.bottom <= st.bottom + 1 && r.top >= st.top - 1 && r.right <= st.right + 1);
+    return { shown: !document.getElementById('cakeStudio').hidden, insideStage: st.left >= sc.left - 1 && st.right <= sc.right + 1 && st.bottom <= sc.bottom + 1, bakeVisible: bake.bottom <= st.bottom + 1, allChipsOnScreen: all, n: chips.length };
+  })()`);
+  assert(studioFit.shown && studioFit.insideStage, "Cake studio must open inside the stage");
+  assert(studioFit.bakeVisible && studioFit.allChipsOnScreen, "All cake controls must be visible without scrolling");
   await sleep(150);
   await cdp.screenshot("desk-bakery-order.png");
 
   const coinsBeforeBakery = await cdp.eval(`TT.state.data.coins`);
   const orderMatched = await cdp.eval(`(() => {
-    const card = document.querySelector('#actionDock .cake-order-card');
-    const pills = Array.from(card.querySelectorAll('span')).map(s => s.textContent.replace('✓', '').trim());
-    const findId = (list) => list.find(it => pills.includes(it.name))?.id;
+    const names = Array.from(document.querySelectorAll('#cakeStudio .tk-chip')).map(s => s.textContent.replace('✓', '').trim());
     const B = TT.DATA.BAKERY;
-    const want = {
-      base: findId(B.bases),
-      frosting: findId(B.frostings),
-      topping: findId(B.toppings)
-    };
-    const rows = Array.from(document.querySelectorAll('#actionDock .panel > div'));
-    const pickInSection = (headMatch, id) => {
-      const wrap = rows.find(d => d.querySelector('.sub') && d.querySelector('.sub').textContent.includes(headMatch));
-      const btn = wrap && id ? wrap.querySelector('button.choice[data-id="' + id + '"]') : null;
+    const findId = (list) => list.find(it => names.includes(it.name))?.id;
+    const want = { base: findId(B.bases), frosting: findId(B.frostings), topping: findId(B.toppings) };
+    ['base', 'frosting', 'topping'].forEach((f) => {
+      const btn = document.querySelector('#cakeStudio .st-chip[data-field="' + f + '"][data-id="' + want[f] + '"]');
       if (btn) btn.click();
-    };
-    pickInSection('Sponge', want.base);
-    pickInSection('Frosting', want.frosting);
-    pickInSection('Topping', want.topping);
+    });
     const bakeBtn = document.getElementById('bakeCakeBtn');
     const readyText = bakeBtn ? bakeBtn.textContent : '';
     if (bakeBtn) bakeBtn.click();
-    return {
-      want,
-      readyText,
-      ordersDone: TT.state.data.bakeryOrdersDone || 0,
-      bakedCount: TT.state.data.bakedCakes.length,
-      coinsAfter: TT.state.data.coins
-    };
+    return { want, readyText, ordersDone: TT.state.data.bakeryOrdersDone || 0, bakedCount: TT.state.data.bakedCakes.length, coinsAfter: TT.state.data.coins };
   })()`);
   assert(orderMatched.readyText.includes("+8"), `Expected #bakeCakeBtn to show +8 bonus when matched, got "${orderMatched.readyText}"`);
   assert(orderMatched.ordersDone >= 1, "Expected bakeryOrdersDone >= 1 after baking matching order");
   assert(orderMatched.bakedCount >= 1, "Expected bakedCakes >= 1");
   assert(orderMatched.coinsAfter >= coinsBeforeBakery + 8, "Expected >= +8 coins for completing Cake Order");
-  console.log("  [OK] Bakery no-jump cake pop & Cake Order fulfillment (+8 coins) passed");
-
+  await cdp.eval(`document.getElementById('studioCloseBtn').click()`);
+  console.log("  [OK] Bakery cake studio (all controls on one screen) & Cake Order fulfillment (+8 coins) passed");
   // 9. PARK (Ducks, Flowers, Picnic + Visual Animated Fishing Mini-Game)
   await cdp.eval(`TT.router.goPlace('park')`);
   await sleep(300);
@@ -773,12 +758,13 @@ try {
       coinsAfter: TT.state.data.coins,
       popShown: !!(pop && pop.classList.contains('show')),
       popHasSvg: !!(pop && pop.querySelector('svg')),
-      collectionSvgs: document.querySelectorAll('#actionDock .fish-collection svg').length
+      collectionSvgs: (document.getElementById('fishBookBtn').click(), document.querySelectorAll('#pickerGrid svg').length)
     };
   })()`);
+  await cdp.eval(`TT.modals.picker.close()`);
   assert(catchRes.coinsAfter > coinsBeforeFish, "Reeling fish at Park must award coins");
   assert(catchRes.popShown && catchRes.popHasSvg, "#parkCatchPop must display illustrated SVG catch");
-  assert(catchRes.collectionSvgs >= 12, `Expected 12 illustrated Fish Collection SVGs, got ${catchRes.collectionSvgs}`);
+  assert(catchRes.collectionSvgs >= 7, `Expected 7 illustrated Fish Collection SVGs, got ${catchRes.collectionSvgs}`);
   await cdp.screenshot("desk-park-catch.png");
   console.log("  [OK] Park ducks, flowers, picnic & visual animated fishing passed");
 
@@ -787,7 +773,7 @@ try {
   await sleep(250);
   const wordCount = await cdp.eval(`Object.keys(TT.state.data.discoveredWords).length`);
   assert(wordCount >= 5, `Expected discovered words >= 5, got ${wordCount}`);
-  await cdp.eval(`document.getElementById('questsBtn').click()`);
+  await cdp.eval(`document.querySelector('#modalTabs [data-tab="quests"]').click()`);
   await sleep(250);
   const claimedRes = await cdp.eval(`(() => {
     const before = TT.state.data.coins;
@@ -833,6 +819,9 @@ try {
   })`);
   await cdp.send("Page.reload", {});
   await sleep(800);
+  // skip the start screen: create a test player and start the world
+  await cdp.eval(`(function(){var l=TT.state.listPlayers();var id=l.length?l[0].id:TT.state.createPlayer({name:"Mina",gender:"girl"}).id;var s=document.getElementById("startScreen");if(s){s.classList.remove("show");s.innerHTML="";}document.body.classList.remove("start-open");TT.startGame(id);})()`);
+  await sleep(700);
   const reloadedSnap = await cdp.eval(`({
     coins: TT.state.data.coins,
     flowers: !!TT.state.data.ownedFurniture.flowers,

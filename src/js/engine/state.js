@@ -2,6 +2,13 @@
   var TT = (window.TT = window.TT || {});
   var SAVE_KEY = "tiny-prototype-save-v2";
   var OLD_SAVE_KEY = "tiny-prototype-save-v1";
+  var PROFILES_KEY = "tiny-prototype-profiles-v1";
+  /* the save slot of the player who is playing right now (legacy single-player
+     saves keep using SAVE_KEY itself, new players get SAVE_KEY + ":" + id) */
+  var currentKey = SAVE_KEY;
+  var profiles = { players: [], last: null };
+  var currentId = null;
+  var lastProfileSnap = "";
 
   var listeners = {};
   var timers = [];
@@ -11,6 +18,9 @@
     return {
       place: "home",
       atPlace: "home",
+      playerName: "",
+      gender: "girl",
+      weather: "sunny",
       riding: false,
       selling: false,
       coins: 15,
@@ -112,6 +122,9 @@
 
   function persistFields() {
     return {
+      playerName: data.playerName,
+      gender: data.gender,
+      weather: data.weather,
       coins: data.coins,
       outfit: data.outfit,
       hair: data.hair,
@@ -167,8 +180,9 @@
 
   function save() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(persistFields()));
+      localStorage.setItem(currentKey, JSON.stringify(persistFields()));
     } catch (e) {}
+    syncProfileSnapshot();
     /* progress changed → look for newly earned stickers (debounced, so a
        burst of saves results in a single check) */
     if (!checkingStickers && !stickerCheckTimer) {
@@ -389,11 +403,187 @@
     }
   }
 
+  /* ---------- players (profiles) ---------- */
+  var GENDER_DEFAULTS = {
+    girl: { outfit: "dress", hair: "long" },
+    boy: { outfit: "overalls", hair: "short" }
+  };
+
+  function writeProfiles() {
+    try {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    } catch (e) {}
+  }
+
+  function readProfiles() {
+    profiles = { players: [], last: null };
+    try {
+      var raw = localStorage.getItem(PROFILES_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && Array.isArray(p.players)) {
+          profiles = { players: p.players.filter(function (x) { return x && x.id && x.key; }), last: p.last || null };
+        }
+      }
+    } catch (e) {}
+    if (!profiles.players.length) {
+      /* a save from before profiles existed becomes the first player */
+      var legacy = null;
+      try {
+        legacy = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY);
+      } catch (e) {}
+      if (legacy) {
+        var look = {};
+        var gender = "girl";
+        var name = "";
+        try {
+          var lp = JSON.parse(legacy);
+          if (lp && typeof lp === "object") {
+            look = { outfit: lp.outfit, hair: lp.hair, hairColor: lp.hairColor, skinTone: lp.skinTone };
+            if (lp.gender === "boy" || lp.gender === "girl") gender = lp.gender;
+            if (typeof lp.playerName === "string") name = lp.playerName;
+          }
+        } catch (e) {}
+        profiles.players.push({ id: "p1", key: SAVE_KEY, name: name || "Player 1", gender: gender, look: look });
+        profiles.last = "p1";
+        writeProfiles();
+      }
+    }
+    return profiles;
+  }
+
+  function listPlayers() {
+    return profiles.players.slice();
+  }
+
+  function findPlayer(id) {
+    for (var i = 0; i < profiles.players.length; i++) {
+      if (profiles.players[i].id === id) return profiles.players[i];
+    }
+    return null;
+  }
+
+  function cleanName(n) {
+    return String(n == null ? "" : n).replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
+  }
+
+  /* the new-player look: gender decides the starting clothes & hair */
+  function lookFor(opts) {
+    var g = opts.gender === "boy" ? "boy" : "girl";
+    return {
+      outfit: opts.outfit || GENDER_DEFAULTS[g].outfit,
+      hair: opts.hair || GENDER_DEFAULTS[g].hair,
+      hairColor: opts.hairColor || "#6b3f2a",
+      skinTone: opts.skinTone || "peach"
+    };
+  }
+
+  function createPlayer(opts) {
+    opts = opts || {};
+    var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    var entry = {
+      id: id,
+      key: SAVE_KEY + ":" + id,
+      name: cleanName(opts.name) || "Player",
+      gender: opts.gender === "boy" ? "boy" : "girl",
+      look: lookFor(opts)
+    };
+    profiles.players.push(entry);
+    profiles.last = id;
+    writeProfiles();
+    return entry;
+  }
+
+  function updatePlayer(id, opts) {
+    var p = findPlayer(id);
+    if (!p) return null;
+    if (opts.name != null) p.name = cleanName(opts.name) || p.name;
+    if (opts.gender === "boy" || opts.gender === "girl") p.gender = opts.gender;
+    p.look = Object.assign({}, p.look || {}, lookFor(Object.assign({ gender: p.gender }, p.look || {}, opts)));
+    writeProfiles();
+    /* an existing save keeps its progress; just carry the new name/look over */
+    if (id === currentId) {
+      data.playerName = p.name;
+      data.gender = p.gender;
+      data.skinTone = p.look.skinTone;
+      data.hairColor = p.look.hairColor;
+      save();
+    } else {
+      try {
+        var raw = localStorage.getItem(p.key);
+        if (raw) {
+          var sd = JSON.parse(raw);
+          sd.playerName = p.name;
+          sd.gender = p.gender;
+          sd.skinTone = p.look.skinTone;
+          sd.hairColor = p.look.hairColor;
+          localStorage.setItem(p.key, JSON.stringify(sd));
+        }
+      } catch (e) {}
+    }
+    return p;
+  }
+
+  function deletePlayer(id) {
+    var p = findPlayer(id);
+    if (!p) return;
+    try {
+      localStorage.removeItem(p.key);
+    } catch (e) {}
+    profiles.players = profiles.players.filter(function (x) {
+      return x.id !== id;
+    });
+    if (profiles.last === id) profiles.last = profiles.players.length ? profiles.players[0].id : null;
+    writeProfiles();
+  }
+
+  /* keep the card on the start screen in sync with how the player looks now */
+  function syncProfileSnapshot() {
+    var p = currentId && findPlayer(currentId);
+    if (!p) return;
+    var snap = JSON.stringify([data.playerName || p.name, data.gender, data.outfit, data.hair, data.hairColor, data.skinTone, data.accessories && data.accessories.head]);
+    if (snap === lastProfileSnap) return;
+    lastProfileSnap = snap;
+    p.name = data.playerName || p.name;
+    p.gender = data.gender === "boy" ? "boy" : "girl";
+    p.look = { outfit: data.outfit, hair: data.hair, hairColor: data.hairColor, skinTone: data.skinTone, head: (data.accessories && data.accessories.head) || null };
+    writeProfiles();
+  }
+
+  /* pick who is playing, then load their save (or a fresh game for a new player) */
+  function selectPlayer(id) {
+    var p = findPlayer(id);
+    if (!p) return false;
+    currentId = id;
+    currentKey = p.key;
+    profiles.last = id;
+    writeProfiles();
+    lastProfileSnap = "";
+    load();
+    return true;
+  }
+
+  function applyProfileDefaults(d, p) {
+    if (!p) return;
+    var look = lookFor({ gender: p.gender, outfit: p.look && p.look.outfit, hair: p.look && p.look.hair, hairColor: p.look && p.look.hairColor, skinTone: p.look && p.look.skinTone });
+    d.playerName = p.name;
+    d.gender = p.gender;
+    d.outfit = look.outfit;
+    d.hair = look.hair;
+    d.hairColor = look.hairColor;
+    d.skinTone = look.skinTone;
+    d.ownedOutfits = Object.assign({}, d.ownedOutfits);
+    d.ownedOutfits[look.outfit] = true;
+    d.ownedHair = Object.assign({}, d.ownedHair);
+    d.ownedHair[look.hair] = true;
+  }
+
   function load() {
     var raw = null;
     try {
-      raw = localStorage.getItem(SAVE_KEY);
+      raw = localStorage.getItem(currentKey);
     } catch (e) {}
+    var prof = currentId ? findPlayer(currentId) : null;
 
     if (raw) {
       try {
@@ -420,16 +610,30 @@
         }
       } catch (e) {}
     } else {
-      try {
-        var oldRaw = localStorage.getItem(OLD_SAVE_KEY);
-        if (oldRaw) {
-          var oldParsed = JSON.parse(oldRaw);
-          if (oldParsed && typeof oldParsed === "object") {
-            data = migrateFromV1(oldParsed);
+      var migrated = false;
+      if (currentKey === SAVE_KEY) {
+        try {
+          var oldRaw = localStorage.getItem(OLD_SAVE_KEY);
+          if (oldRaw) {
+            var oldParsed = JSON.parse(oldRaw);
+            if (oldParsed && typeof oldParsed === "object") {
+              data = migrateFromV1(oldParsed);
+              migrated = true;
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
+      if (!migrated) {
+        data = defaultData();
+        applyProfileDefaults(data, prof);
+      }
     }
+    if (prof) {
+      if (!data.playerName) data.playerName = prof.name;
+      if (data.gender !== "boy" && data.gender !== "girl") data.gender = prof.gender || "girl";
+    }
+    if (data.gender !== "boy") data.gender = "girl";
+    if (["sunny", "cloudy", "rainy", "snowy"].indexOf(data.weather) < 0) data.weather = "sunny";
 
     data.coins = typeof data.coins === "number" && isFinite(data.coins) ? Math.max(0, Math.floor(data.coins)) : 15;
     data.ownedOutfits = Object.assign({ dress: true }, data.ownedOutfits || {});
@@ -480,10 +684,11 @@
     save();
   }
 
+  /* start this player's adventure over (their name, gender & look stay) */
   function reset() {
     try {
-      localStorage.removeItem(SAVE_KEY);
-      localStorage.removeItem(OLD_SAVE_KEY);
+      localStorage.removeItem(currentKey);
+      if (currentKey === SAVE_KEY) localStorage.removeItem(OLD_SAVE_KEY);
     } catch (e) {}
     data = defaultData();
     location.reload();
@@ -653,6 +858,20 @@
     get data() {
       return data;
     },
+    get playerId() {
+      return currentId;
+    },
+    readProfiles: readProfiles,
+    listPlayers: listPlayers,
+    findPlayer: findPlayer,
+    createPlayer: createPlayer,
+    updatePlayer: updatePlayer,
+    deletePlayer: deletePlayer,
+    selectPlayer: selectPlayer,
+    lastPlayerId: function () {
+      return profiles.last;
+    },
+    GENDER_DEFAULTS: GENDER_DEFAULTS,
     load: load,
     save: save,
     reset: reset,

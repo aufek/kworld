@@ -159,7 +159,7 @@
       var cat = TT.SCHOOL.FLASHCARD_CATEGORIES[catIdx];
       html +=
         '<h3 class="panel-title">🃏 단어 카드 · Flashcards <small>' + cat.cards.length + " cards</small></h3>" +
-        '<div class="btn-row scroll">' + catPills("") + "</div>";
+        '<div class="btn-row"><button type="button" class="btn sky" data-cat-pick="1">📚 ' + esc(cat.title) + ' · ' + esc(cat.ko) + ' — choose a topic</button></div>';
     }
     html += "</div>";
     dock.innerHTML = html;
@@ -171,6 +171,23 @@
         sfx("click");
         renderContent();
         renderDock();
+      });
+    });
+    $$("[data-cat-pick]", dock).forEach(function (b) {
+      b.addEventListener("click", function () {
+        TT.modals.picker.open({
+          title: "📚 Choose a topic · 주제 고르기",
+          min: 150,
+          items: TT.SCHOOL.FLASHCARD_CATEGORIES.map(function (c, i) {
+            return {
+              html: '<span style="font-size:32px;line-height:48px">' + ({ animals: "🐶", food: "🍎", colors: "🎨", numbers: "🔢", family: "👨‍👩‍👧", nature: "🌳", places: "🏠", feelings: "😊", magic: "✨" }[c.id] || "🃏") + "</span>",
+              ko: c.ko,
+              en: c.title + " · " + c.cards.length + " cards",
+              on: i === catIdx,
+              onPick: function () { setCategory(i); }
+            };
+          })
+        });
       });
     });
     $$("[data-cat]", dock).forEach(function (b) {

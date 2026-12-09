@@ -96,21 +96,24 @@
       }
       return;
     }
-    var stage = $("#stage");
+    var stage = $("#stageInner");
     var anchor = resolveAnchor(el);
     if (!stage || !anchor) return;
+    /* the stage is scaled as a whole: measure on screen, lay out in stage px */
+    var k = TT.stageScale || 1;
     var sr = stage.getBoundingClientRect();
     var ar = anchor.getBoundingClientRect();
     if (!sr.width || !sr.height) return;
-    var cx = ar.left + ar.width / 2 - sr.left;
-    var topY = ar.top - sr.top;
+    var stageW = sr.width / k;
+    var stageH = sr.height / k;
+    var cx = (ar.left + ar.width / 2 - sr.left) / k;
+    var topY = (ar.top - sr.top) / k;
 
-    var maxBubbleW = Math.min(220, sr.width * 0.56);
+    var maxBubbleW = Math.min(220, stageW * 0.56);
     var halfW = maxBubbleW / 2;
-    var clampedX = Math.max(halfW + 10, Math.min(sr.width - halfW - 10, cx));
-    var bottomPx = sr.height - topY + 10;
-    bottomPx = Math.max(40, Math.min(sr.height - 76, bottomPx));
-
+    var clampedX = Math.max(halfW + 10, Math.min(stageW - halfW - 10, cx));
+    var bottomPx = stageH - topY + 10;
+    bottomPx = Math.max(40, Math.min(stageH - 76, bottomPx));
     el.style.left = clampedX + "px";
     el.style.top = "auto";
     el.style.bottom = bottomPx + "px";
@@ -133,7 +136,7 @@
 
     anchorBubble(el);
     if (el.classList.contains("side-left") || el.classList.contains("side-right")) {
-      var st = $("#stage");
+      var st = $("#stageInner");
       if (st && st.clientWidth && st.clientWidth < 560) {
         var peerId = el.id === "bubbleKeeper" ? "bubbleStore" : el.id === "bubbleStore" ? "bubbleKeeper" : "";
         var peer = peerId ? document.getElementById(peerId) : null;
@@ -277,6 +280,19 @@
         height: h
       });
     });
+    renderPlayerChip();
+  }
+
+  function renderPlayerChip() {
+    var d = TT.state && TT.state.data;
+    var btn = $("#playerChip");
+    if (!btn || !d || !TT.faceSVG) return;
+    btn.innerHTML =
+      '<span class="chip-face">' +
+      TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, head: d.accessories && d.accessories.head }, 32) +
+      '</span><span class="chip-name"></span>';
+    btn.querySelector(".chip-name").textContent = d.playerName || "Player";
+    btn.setAttribute("aria-label", "Playing as " + (d.playerName || "Player") + ". Open settings.");
   }
 
   function renderCoins() {
@@ -346,6 +362,7 @@
     bounce: bounce,
     refreshCharacters: refreshCharacters,
     renderCoins: renderCoins,
+    renderPlayerChip: renderPlayerChip,
     updateBagBadge: updateBagBadge,
     updateQuestBadge: updateQuestBadge,
     updateWordBadge: updateWordBadge

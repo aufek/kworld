@@ -9,7 +9,7 @@
 <!-- {{STYLES}} -->
 </head>
 <body>
-<div class="wrap">
+<div class="app wrap" id="app">
   <header class="topbar">
     <div class="brand">
       <span>🌸 Tiny Prototype</span>
@@ -19,42 +19,39 @@
     <nav class="places" role="tablist" aria-label="Choose a place">
       <button class="place-btn active" id="tabHome" data-place-tab="home" role="tab" aria-selected="true">
         <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M2 11 L12 2 L22 11 Z" fill="#e84e4e"/><rect x="5" y="10" width="14" height="10" fill="#ffd9a8"/><rect x="10" y="14" width="4" height="6" fill="#a96f35"/></svg>
-        Home · 우리 집
+        <span class="lbl-full">Home · 우리 집</span><span class="lbl-short">Home</span>
       </button>
       <button class="place-btn" id="tabShop" data-place-tab="shop" role="tab" aria-selected="false">
         <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M3 3 h18 l-2 6 H5 Z" fill="#ff6b6b"/><rect x="5" y="9" width="14" height="11" fill="#dff7e8"/><rect x="10" y="13" width="4" height="7" fill="#157347"/></svg>
-        My Shop · 내 가게
+        <span class="lbl-full">My Shop · 내 가게</span><span class="lbl-short">Shop</span>
       </button>
       <button class="place-btn" id="tabMap" data-place-tab="map" role="tab" aria-selected="false">
         <svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 C12 21 4 13.5 4 8.5 A8 7 0 1 1 20 8.5 C20 13.5 12 21 12 21Z" fill="#4db8ff"/><circle cx="12" cy="8.5" r="3" fill="#fff"/></svg>
-        Map · 지도
+        <span class="lbl-full">Map · 지도</span><span class="lbl-short">Map</span>
       </button>
     </nav>
 
-    <button class="pill-btn" id="bookBtn" aria-label="Korean Word Book">
-      📖 Words <span class="badge-dot" id="bookBadge" hidden>0</span>
-    </button>
-    <button class="pill-btn" id="questsBtn" aria-label="Cozy Quests">
-      ⭐ Quests <span class="badge-dot" id="questBadge" hidden>0</span>
-    </button>
-    <button class="pill-btn on" id="voiceToggle" aria-pressed="true" aria-label="Toggle Korean Voice">🔊 Voice</button>
-    <button class="pill-btn on" id="sfxToggle" aria-pressed="true" aria-label="Toggle Sound Effects">🎵 SFX</button>
-    <button class="pill-btn on" id="romToggle" aria-pressed="true" aria-label="Toggle Romanization">Aa Rom</button>
-    <button class="pill-btn on" id="labelsToggle" aria-pressed="true" aria-label="Toggle Scene Labels">🏷️ Labels</button>
-    <div class="coins" id="coinBox" aria-label="Coins">
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#d9a40f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#d9a40f" stroke-width="2"/></svg>
-      <span id="coinCount">15</span>
+    <div class="top-tools">
+      <div class="missions" id="missionStrip" role="group" aria-label="Today's missions"></div>
+      <button class="pill-btn icon-btn" id="weatherBtn" aria-label="Change the weather" aria-haspopup="true" aria-expanded="false">☀️</button>
+      <button class="pill-btn" id="bookBtn" aria-label="Korean Word Book">
+        📖 <span class="lbl-words">Words</span> <span class="badge-dot" id="bookBadge" hidden>0</span>
+      </button>
+      <div class="coins" id="coinBox" aria-label="Coins">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#d9a40f" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#d9a40f" stroke-width="2"/></svg>
+        <span id="coinCount">15</span>
+      </div>
+      <button class="pill-btn" id="playerChip" aria-label="Who is playing"></button>
+      <button class="pill-btn icon-btn" id="settingsBtn" aria-label="Settings" aria-haspopup="dialog">⚙️</button>
     </div>
   </header>
 
-  <div class="hint-bar">
-    <p class="hint" id="hintText">Your 4-room house! <b>Drag furniture &amp; pets</b>, tap furniture to interact, or tap foods below to eat together.</p>
+  <main class="stage-area" id="stageArea">
+  <div class="stage" id="stage">
+  <div id="stageInner">
+
     <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
-  </div>
-
-  <main class="stage" id="stage">
-
-    <!-- HOME -->
+<!-- HOME -->
     <section class="scene on" id="sceneHome" aria-label="Our Home">
       <div class="room-backdrop" id="homeBackdrop"></div>
       <div class="pill-row room-tabs" id="homeRoomTabs" role="tablist" aria-label="Rooms"></div>
@@ -92,7 +89,7 @@
 
     <!-- MY SHOP -->
     <section class="scene" id="sceneShop" aria-label="My Shop">
-      <div class="shop-window"></div>
+      <div id="shopBg" aria-hidden="true"></div>
       <div id="shelfGoods" aria-label="Items for sale"></div>
       <div class="actor" id="shopChar" data-char-slot data-bw="88" data-bh="114" aria-label="You, the shopkeeper"></div>
       <div id="counterDisplay" aria-hidden="true"></div>
@@ -183,6 +180,7 @@
         <div class="cake-preview" id="cakePreview"></div>
         <div class="snacks" id="bakerySnacks"></div>
       </div>
+      <div id="cakeStudio" class="studio" role="dialog" aria-label="Cake studio" hidden></div>
       <div class="bubble" id="bubbleBaker" data-anchor="#bakeryChef" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
       <div class="bubble" id="bubbleBakery" data-anchor="#bakeryChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
     </section>
@@ -204,6 +202,22 @@
       <div class="bubble" id="bubblePark" data-anchor="#parkChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
     </section>
 
+    <!-- BEACH -->
+    <section class="scene" id="sceneBeach" aria-label="Sunny Beach">
+      <div id="beachBg"></div>
+      <div id="beachSea" role="button" tabindex="0" aria-label="The sea"></div>
+      <button class="equip" id="beachCastle" aria-label="Build a sandcastle"></button>
+      <button class="equip" id="beachTowel" aria-label="Sit on the beach towel"></button>
+      <div id="beachFishShadow" hidden></div>
+      <div id="beachBobber" hidden></div>
+      <svg id="beachFishingLayer" viewBox="0 0 840 480" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="beachBiteBang" hidden>!</div>
+      <div id="beachCatchPop" hidden></div>
+      <button class="stage-btn" id="beachFishBtn">🎣 Cast Line · 낚시하기</button>
+      <div class="actor" id="beachChar" data-char-slot data-bw="80" data-bh="104" aria-label="Your character at the beach"></div>
+      <div class="bubble" id="bubbleBeach" data-anchor="#beachChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
     <!-- BAG DRAWER -->
     <aside id="panelInventory" aria-label="My Bag">
       <header class="inv-head">
@@ -214,28 +228,32 @@
       <div class="inv-tabs" id="bagTabs"></div>
       <div class="inv-grid" id="inventoryGrid"></div>
     </aside>
+  </div><!-- /stageInner -->
+  </div><!-- /stage -->
   </main>
 
   <!-- DIALOGUE PANEL -->
   <section class="dialogue" id="dialogueBox" role="status" aria-live="polite">
-    <div class="dialogue-ko" id="dialogueKo">안녕하세요!</div>
-    <div class="dialogue-rom" id="dialogueRom">annyeonghaseyo!</div>
-    <div class="dialogue-en" id="dialogueEn">Hello! Tap anything to hear Korean.</div>
+    <div class="dialogue-text">
+      <div class="dialogue-line">
+        <span class="dialogue-ko" id="dialogueKo">안녕하세요!</span>
+        <span class="dialogue-rom" id="dialogueRom">annyeonghaseyo!</span>
+      </div>
+      <div class="dialogue-en" id="dialogueEn">Hello! Tap anything to hear Korean.</div>
+    </div>
     <div class="dialogue-tools">
-      <button class="speak-again" id="speakAgain" aria-label="Hear Korean again">🔊 Hear Again</button>
-      <button class="speed-btn" id="slowSpeechToggle" aria-pressed="false" aria-label="Toggle slow pronunciation">🐢 Normal</button>
+      <button class="speak-again" id="speakAgain" aria-label="Hear Korean again">🔊 <span>Hear Again</span></button>
+      <button class="speed-btn" id="slowSpeechToggle" aria-pressed="false" aria-label="Toggle slow pronunciation">🐇 Normal</button>
     </div>
   </section>
 
   <!-- CONTEXTUAL ACTION DOCK -->
   <section id="actionDock" aria-label="Scene actions"></section>
-
-  <footer class="foot">
-    <p>Tiny Prototype v2 · Cozy Korean Life Game · All progress saves automatically on this device.</p>
-    <button class="reset-btn" id="resetSaveBtn">Start over — erase saved game</button>
-  </footer>
 </div>
 
+<!-- popovers (mission details, weather picker) -->
+<div class="popover" id="missionTip" role="dialog" aria-label="Mission details" hidden></div>
+<div class="popover" id="weatherPop" role="menu" aria-label="Weather" hidden></div>
 <!-- WORD BOOK & QUESTS MODAL -->
 <div id="modalBackdrop" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -247,6 +265,20 @@
     <div id="modalBody" class="modal-body"></div>
   </div>
 </div>
+
+<!-- SETTINGS -->
+<div id="settingsBackdrop" class="modal-backdrop" aria-hidden="true">
+  <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="modal-head">
+      <h2 class="modal-title" id="settingsTitle">⚙️ Settings · 설정</h2>
+      <button class="modal-close close-btn" id="settingsCloseBtn" aria-label="Close settings">✕</button>
+    </header>
+    <div id="settingsBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- START SCREEN: choose who is playing -->
+<div id="startScreen" class="start-screen" role="dialog" aria-modal="true" aria-labelledby="startTitle"></div>
 
 <!-- {{SCRIPT}} -->
 </body>

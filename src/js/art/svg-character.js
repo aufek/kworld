@@ -1150,6 +1150,7 @@
     return o;
   }
 
+  var HEAD_DROP = 6; /* head sits slightly into the collar */
   function charInner(o) {
     defsAcc = [];
     o.outfit = al(ALIAS.outfit, o.outfit);
@@ -1179,6 +1180,8 @@
     upper += hp.back;
     if (part !== "head") {
       upper += legSVG(-1, spec, legMode) + legSVG(1, spec, legMode);
+      /* neck: joins the head to the shoulders so the head never floats */
+      upper += R(90, 124, 20, 30, 7, S.s, 3) + E(100, 146, 15, 5, S.d, 0, 'opacity=".5"');
       upper += out.bottom || "";
       upper += out.top || "";
       upper += out.front || "";
@@ -1190,13 +1193,13 @@
     }
     upper += hp.mid;
     if (part !== "body") {
-      var headG = '<g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid);
+      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid);
       headG += hp.front;
       if (out.gear) headG += out.gear;
       if (o.npcHat) headG += o.npcHat;
       headG += accFace(acc.face, o.glassesStyle);
       headG += accHead(acc.head);
-      headG += "</g>";
+      headG += "</g></g>";
       upper += headG;
     } else {
       upper += R(91, 128, 18, 18, 6, S.s, 0);

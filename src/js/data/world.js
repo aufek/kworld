@@ -113,6 +113,14 @@
       rom: "gongwon",
       hint: "Cozy Town Park! Feed the ducks, water the flowers, relax on the picnic mat, or go fishing in the pond.",
       isStore: false
+    },
+    beach: {
+      key: "beach",
+      ko: "바닷가",
+      en: "Beach",
+      rom: "badatga",
+      hint: "Sunny Beach! Fish for sea creatures from the pier, build a sandcastle, or relax on the towel.",
+      isStore: false
     }
   };
 
@@ -145,12 +153,13 @@
     { k: "hair", x: 256, y: 88 },
     { k: "clothing", x: 420, y: 82 },
     { k: "bike", x: 584, y: 88 },
-    { k: "petshop", x: 732, y: 124 },
-    { k: "car", x: 732, y: 266 },
-    { k: "bakery", x: 646, y: 348 },
-    { k: "furniture", x: 488, y: 358 },
-    { k: "shop", x: 320, y: 358 },
-    { k: "park", x: 170, y: 332 },
+    { k: "petshop", x: 732, y: 112 },
+    { k: "car", x: 742, y: 218 },
+    { k: "beach", x: 724, y: 318 },
+    { k: "bakery", x: 612, y: 366 },
+    { k: "furniture", x: 474, y: 366 },
+    { k: "shop", x: 322, y: 364 },
+    { k: "park", x: 170, y: 334 },
     { k: "school", x: 108, y: 228 }
   ];
 

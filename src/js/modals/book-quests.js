@@ -21,7 +21,7 @@
 
   var TITLES = {
     book: "📖 단어장 · Word Book",
-    quests: "⭐ 퀘스트 · Quests",
+    quests: "⭐ 미션 · Missions",
     stickers: "🎀 스티커 북 · Sticker Book"
   };
 
@@ -70,7 +70,7 @@
     var n = claimableCount();
     host.innerHTML =
       '<button type="button" role="tab" data-tab="book" class="' + (tab === "book" ? "on active" : "") + '" aria-selected="' + (tab === "book") + '">📖 Words</button>' +
-      '<button type="button" role="tab" data-tab="quests" class="' + (tab === "quests" ? "on active" : "") + '" aria-selected="' + (tab === "quests") + '">⭐ Quests' +
+      '<button type="button" role="tab" data-tab="quests" class="' + (tab === "quests" ? "on active" : "") + '" aria-selected="' + (tab === "quests") + '">⭐ Missions' +
       (n ? ' <span class="badge-dot">' + n + "</span>" : "") + "</button>" +
       '<button type="button" role="tab" data-tab="stickers" class="' + (tab === "stickers" ? "on active" : "") + '" aria-selected="' + (tab === "stickers") + '">🎀 Stickers</button>';
   }
@@ -178,17 +178,9 @@
     }).length;
     var ready = claimableCount();
 
-    function rank(q) {
-      if (d.questClaimed[q.id]) return 2;
-      return progressOf(q.progressKey) >= q.target ? 0 : 1;
-    }
-    var sorted = quests
-      .map(function (q, i) {
-        return { q: q, i: i };
-      })
-      .sort(function (a, b) {
-        return rank(a.q) - rank(b.q) || a.i - b.i;
-      });
+    var sorted = TT.missions.active().map(function (q, i) {
+      return { q: q, i: i };
+    });
 
     var html =
       '<div class="modal-summary" style="padding:0"><span>⭐ ' + claimed + " / " + quests.length + " claimed" +
@@ -329,7 +321,7 @@
     sfx("fanfare");
     TT.ui.renderCoins();
     TT.ui.updateQuestBadge();
-    TT.ui.toast("Quest complete! +" + q.rewardCoins + " coins!", "coin");
+    TT.ui.toast("Mission complete! +" + q.rewardCoins + " coins!", "coin");
     claimMsg = "🎉 " + q.title + " complete! +" + got + " coins";
     var keep = $("#modalBody") ? $("#modalBody").scrollTop : 0;
     renderTabs();

@@ -96,7 +96,7 @@
       id: "catch_2_fish",
       title: "Pond Angler",
       ko: "공원 낚시꾼",
-      desc: "Catch 2 fish or treasures in the Park pond.",
+      desc: "Catch 2 fish or treasures at the Park pond or the Beach.",
       progressKey: "catch_fish",
       target: 2,
       rewardCoins: 10,
@@ -186,11 +186,21 @@
       id: "angler_5",
       title: "Master Angler",
       ko: "낚시 달인",
-      desc: "Catch 5 fish or treasures in the Park pond.",
+      desc: "Catch 5 fish or treasures at the Park pond or the Beach.",
       progressKey: "catch_fish",
       target: 5,
       rewardCoins: 14,
       icon: "🐠"
+    },
+    {
+      id: "beach_treasure",
+      title: "Seaside Explorer",
+      ko: "바닷가 탐험가",
+      desc: "Fish up 3 sea creatures at the Beach.",
+      progressKey: "beach_catch",
+      target: 3,
+      rewardCoins: 14,
+      icon: "🏖️"
     },
     {
       id: "collect_3_pets",

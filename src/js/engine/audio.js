@@ -15,7 +15,7 @@
   var heardGesture = false;
 
   var audioCtx = null;
-  var genderVoice = { female: null, male: null };
+  var narrator = null;
   var liveUtterance = null;
   var liveUtteranceSince = 0;
   var pendingSpeakTimer = null;
@@ -157,21 +157,25 @@
       return;
     }
     var kos = voices.filter(function (v) {
-      return (v.lang || "").toLowerCase().indexOf("ko") === 0;
+      return (v.lang || "").toLowerCase().replace("_", "-").indexOf("ko") === 0;
     });
-    genderVoice.female = null;
-    genderVoice.male = null;
-    kos.forEach(function (v) {
+    /* ONE narrator for the whole game: the recorded clips are a single
+       (female) voice, so the device fallback is also a single warm, female
+       Korean voice - never a different voice per character. */
+    function score(v) {
       var n = (v.name || "").toLowerCase();
-      if (/female|woman|\uc5ec\uc131|yuna|\uc720\ub098|\uc11c\uc5f0|\uc9c0\ubbfc/.test(n) && !genderVoice.female) {
-        genderVoice.female = v;
-      } else if (/(^|[^fe])male|man|\ub0a8\uc131|minjun|\ubbfc\uc900|\uc900\ud638/.test(n) && !/female/.test(n) && !genderVoice.male) {
-        genderVoice.male = v;
-      }
+      var s = 0;
+      if (/female|woman|\uc5ec\uc131|yuna|\uc720\ub098|sun-?hi|heami|\uc120\ud788|\uc11c\uc5f0|\uc9c0\ubbfc|google/.test(n)) s += 4;
+      if (/(^|[^fe])male\b|\ub0a8\uc131|injoon|minjun|\ubbfc\uc900|\uc900\ud638|hyunsu/.test(n) && !/female/.test(n)) s -= 6;
+      if (/natural|neural|enhanced|premium/.test(n)) s += 2;
+      if (v.localService) s += 1;
+      return s;
+    }
+    var best = null;
+    kos.forEach(function (v) {
+      if (!best || score(v) > score(best)) best = v;
     });
-    if (!genderVoice.female && kos.length) genderVoice.female = kos[0];
-    if (!genderVoice.male && kos.length > 1) genderVoice.male = kos[kos.length - 1];
-    if (!genderVoice.male) genderVoice.male = genderVoice.female;
+    narrator = best;
   }
 
   if ("speechSynthesis" in window) {
@@ -210,12 +214,11 @@
     var synth = window.speechSynthesis;
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "ko-KR";
-    if (!genderVoice.female && !genderVoice.male) pickVoices();
-    var v = genderVoice[gender];
-    if (v) u.voice = v;
+    if (!narrator) pickVoices();
+    if (narrator) u.voice = narrator;
     var slow = TT.state && TT.state.data.slowSpeech;
-    u.pitch = gender === "male" ? 0.78 : 1.12;
-    u.rate = slow ? 0.72 : gender === "male" ? 0.92 : 0.96;
+    u.pitch = 1.05;
+    u.rate = slow ? 0.72 : 0.92;
     liveUtterance = u;
     liveUtteranceSince = Date.now();
     u.onend = function () {
@@ -268,23 +271,28 @@
 
   function speakKO(text, gender, opts) {
     if (!text) return;
-    gender = gender || "female";
+    /* one consistent narrator: the character's "gender" only matters for
+       how they look, never for which voice reads the Korean */
+    gender = "female";
     opts = opts || {};
     var priority = opts.priority === "queue" ? "queue" : "tap";
 
     window.__spokenLog.push(text);
-    window.__spokenLogDetailed.push({ text: text, gender: gender, priority: priority });
+    window.__spokenLogDetailed.push({ text: text, gender: gender, priority: priority, clip: !!(window.VOICE_CLIPS && window.VOICE_CLIPS["female|" + text]) });
     window.__lastSpokenKO = text;
 
     if (TT.state && !TT.state.data.voiceOn) return;
 
     var clips = window.VOICE_CLIPS || {};
-    var clipKey = gender + "|" + text;
+    var clipKey = "female|" + text;
     var dataUri = clips[clipKey];
-    if (!dataUri && gender !== "female" && clips["female|" + text]) {
-      clipKey = "female|" + text;
-      dataUri = clips[clipKey];
-    }
+
+    /* ONE voice for the whole game. Only some phrases were ever recorded, so
+       mixing recordings with the device voice sounds like two different
+       people. When the device has a Korean voice we use it for everything;
+       the recordings are the backup for devices that have none. */
+    if (!narrator) pickVoices();
+    if (dataUri && narrator && "speechSynthesis" in window) dataUri = null;
 
     if (dataUri) {
       var req = {
