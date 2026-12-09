@@ -719,3 +719,17 @@
 .picker-sec:first-child { margin-top: 0; }
 .picker-sec i { font-style: normal; color: #ff6b9d; margin-left: 4px; }
 @media (min-width: 601px) and (max-width: 800px) { .top-tools { gap: 5px; } .topbar { gap: 6px; } }
+
+/* an unused dock keeps its height (so the stage never resizes) but draws nothing */
+#actionDock:empty { visibility: hidden; }
+[id="storeCategoryTabs"][hidden] { display: none !important; }
+@media (min-width: 601px) {
+  #sceneStore.no-tabs #storeShowcase { top: 70px; }
+}
+/* bakery: she stands on the floor beside the counter, not on its front */
+@media (min-width: 601px) {
+  #bakeryCounter { left: 17%; }
+  #bakeryChar { left: 4%; bottom: 3%; }
+}
+/* My Shop: goods sit on the shelf instead of hovering over it */
+#shelfGoods { padding-bottom: 2px; }

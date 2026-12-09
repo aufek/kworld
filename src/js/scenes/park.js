@@ -32,23 +32,35 @@
   };
   var RARITY_WEIGHT = { Common: 4, Cute: 3, Uncommon: 2, Rare: 1 };
 
-  /* #parkChar's CSS home spot (scenes.css) and the fishing spot on the dock */
-  var HOME_X = 25;
-  var HOME_BOTTOM = 27;
-  function fishSpot() {
-    return window.innerWidth <= 600 ? { left: 24, bottom: 27 } : { left: 39, bottom: 27 };
-  }
+  /* Feet positions in the art's units (840 x 480). */
+  var HOME = { x: 247, y: 350 }; /* on the dock, by the bank */
+  var FISH_SPOT = { x: 362, y: 350 }; /* out on the dock */
   function bobPos() {
     return window.innerWidth <= 600 ? { x: 70, y: 63 } : { x: 61, y: 66 };
   }
-  /* SVG viewBox of #parkFishingLayer */
+  function onDock(p) {
+    return p.x >= 192 && p.x <= 394 && p.y >= 326 && p.y <= 364;
+  }
+  /* the pond (centre 540,342, radii 238 x 76) plus half a child of margin */
+  function inWater(p) {
+    if (onDock(p)) return false;
+    var ex = (p.x - 540) / 260;
+    var ey = (p.y - 342) / 84;
+    return ex * ex + ey * ey < 1;
+  }
+  /* ways round the pond: straight, off the end of the dock, or along the front bank */
+  var DETOURS = [
+    function () { return []; },
+    function () { return [{ x: 240, y: 350 }]; },
+    function (a, b) { return [{ x: a.x, y: 450 }, { x: b.x, y: 450 }]; },
+    function (a, b) { return [{ x: 240, y: 350 }, { x: 240, y: 450 }, { x: b.x, y: 450 }]; },
+    function (a) { return [{ x: a.x, y: 450 }, { x: 240, y: 450 }, { x: 240, y: 350 }]; }
+  ];  /* SVG viewBox of #parkFishingLayer */
   var VB_W = 840;
   var VB_H = 480;
-  var WALK_MS = 700;
 
   var fishState = "idle";
   var fishTok = 0;
-  var walkTok = 0;
   var popTok = 0;
   var lineRaf = 0;
   var currentFish = null;
@@ -80,62 +92,25 @@
   }
 
   /* =====================================================
-     WALKING (smooth, never snaps back)
+     WALKING (never across the water)
      ===================================================== */
-  function charX(ch) {
-    var v = ch.style.left;
-    return v && /%$/.test(v) ? parseFloat(v) : HOME_X;
-  }
-  function charBottom(ch) {
-    var v = ch.style.bottom;
-    return v && /%$/.test(v) ? parseFloat(v) : HOME_BOTTOM;
-  }
-
-  /* left/bottom are numbers (percent) or null for the CSS home spot */
-  function walkTo(left, bottom, done) {
+  function walkTo(spot, done) {
     var ch = $("#parkChar");
-    if (!ch) return;
-    var tok = ++walkTok;
-    var tx = left == null ? HOME_X : left;
-    var tb = bottom == null ? HOME_BOTTOM : bottom;
-    var cx = charX(ch);
-    var cb = charBottom(ch);
-    var tl = left == null ? "" : left + "%";
-    var tbs = bottom == null ? "" : bottom + "%";
-    if (Math.abs(tx - cx) < 0.5 && Math.abs(tb - cb) < 0.5) {
-      ch.style.left = tl;
-      ch.style.bottom = tbs;
-      if (done) done();
-      return;
-    }
-    ch.classList.toggle("char-facing-left", tx < cx);
-    ch.setAttribute("data-pose-mode", "walk");
-    refreshChars();
-    ch.style.transition = "left 0.7s ease-in-out, bottom 0.7s ease-in-out";
-    ch.style.left = tl;
-    ch.style.bottom = tbs;
-    TT.state.later(function () {
-      if (tok !== walkTok) return;
-      if (ch.getAttribute("data-pose-mode") === "walk") ch.removeAttribute("data-pose-mode");
-      ch.classList.remove("char-facing-left");
-      refreshChars();
-      if (done) done();
-    }, WALK_MS + 20);
+    var scene = $("#scenePark");
+    if (!ch || !scene) return false;
+    var path = TT.walk.route(TT.walk.feet(scene, ch), spot, DETOURS, inWater);
+    if (!path) return false;
+    TT.walk.walk(scene, ch, path, done);
+    return true;
   }
 
   /* instant, safe reset used on scene enter/leave */
   function snapHome() {
     var ch = $("#parkChar");
-    walkTok++;
+    var scene = $("#scenePark");
     sitting = false;
-    if (!ch) return;
-    ch.style.transition = "none";
-    ch.style.left = "";
-    ch.style.bottom = "";
-    ch.removeAttribute("data-pose-mode");
-    ch.classList.remove("char-facing-left");
-    void ch.offsetWidth;
-    ch.style.transition = "";
+    if (!ch || !scene) return;
+    TT.walk.place(scene, ch, HOME);
     refreshChars();
   }
 
@@ -147,25 +122,11 @@
       t && t.closest &&
       t.closest("button, .duck, #parkDucks, #parkPond, #parkFlowers, #parkPicnic, #parkChar, .bubble, #parkCatchPop, #parkBobber, .stage-btn")
     ) return;
-    var scene = $("#scenePark");
-    var r = scene.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    var px = (e.clientX - r.left) / r.width;
-    var py = (e.clientY - r.top) / r.height;
-    /* feet can't land in the pond (ellipse center 540,342 r 238x76 of 840x480) unless on the dock */
-    var ex = (px * VB_W - 540) / 238;
-    var ey = (py * VB_H - 342) / 76;
-    var onDock = px * VB_W >= 190 && px * VB_W <= 396 && py * VB_H >= 300 && py * VB_H <= 362;
-    if (ex * ex + ey * ey < 1 && !onDock) return;
-    var x = clamp(px * 100, 6, 94);
-    var b = clamp((1 - py) * 100, 4, 40);
-    if (onDock) {
-      x = clamp(x, 24, 45);
-      b = HOME_BOTTOM;
-    }
-    walkTo(Math.round(x * 10) / 10, Math.round(b * 10) / 10);
+    var p = TT.walk.fromTap($("#scenePark"), e);
+    if (onDock(p)) p = { x: clamp(p.x, 215, 372), y: 350 };
+    else p = { x: clamp(p.x, 45, 800), y: clamp(p.y, 288, 458) };
+    if (!inWater(p)) walkTo(p);
   }
-
   /* =====================================================
      DUCKS + POND
      ===================================================== */
@@ -224,7 +185,7 @@
     ch.removeAttribute("data-pose-mode");
     refreshChars();
     /* stroll back to the dock instead of snapping */
-    walkTo(null, null);
+    walkTo(HOME);
   }
 
   function picnic() {
@@ -234,20 +195,17 @@
     bubble("소풍", "Picnic", "sopung");
     sfx("eat");
     if (ch && !sitting) {
-      walkTok++;
-      ch.classList.remove("char-facing-left");
-      ch.style.transition = "left 0.8s ease-in-out, bottom 0.8s ease-in-out";
-      ch.style.left = "27%";
-      ch.style.bottom = "8%";
       sitting = true;
-      ch.setAttribute("data-pose-mode", "sit");
-      refreshChars();
-      var tok = walkTok;
-      TT.state.later(function () {
-        if (sitting && tok === walkTok && sceneActive()) standUp();
-      }, 4200);
-    }
-    TT.ui.hearts("scenePark", 30);
+      /* walk over first, then sit down on the blanket */
+      var spot = TT.walk.feet($("#scenePark"), $("#parkPicnic"));
+      walkTo({ x: spot.x, y: spot.y - 20 }, function () {
+        ch.setAttribute("data-pose-mode", "sit");
+        refreshChars();
+        TT.state.later(function () {
+          if (sitting && sceneActive()) standUp();
+        }, 4200);
+      });
+    }    TT.ui.hearts("scenePark", 30);
   }
 
   /* =====================================================
@@ -374,9 +332,8 @@
         rx = (cr.right - box.left) * sx + 14;
         ry = (cr.top - box.top) * sy + cr.height * sy * 0.12;
       } else {
-        var fs = fishSpot();
-        rx = (fs.left / 100) * VB_W + 62;
-        ry = (1 - fs.bottom / 100) * VB_H - 96;
+        rx = FISH_SPOT.x + 30;
+        ry = FISH_SPOT.y - 80;
       }
     }
 
@@ -569,8 +526,7 @@
       sfx("splash");
       updateFishUI();
       startLine();
-      var spot = fishSpot();
-      walkTo(spot.left, spot.bottom, function () {
+      walkTo(FISH_SPOT, function () {
         castLine(tok);
       });
     } else if (fishState === "waiting") {

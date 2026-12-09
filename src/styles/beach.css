@@ -84,13 +84,13 @@
   cursor: pointer;
 }
 #beachCastle {
-  left: 38%;
+  left: 32%;
   bottom: 3%;
   width: 16%;
   max-width: 140px;
 }
 #beachTowel {
-  left: 58%;
+  left: 52%;
   bottom: 3%;
   width: 17%;
   max-width: 150px;
@@ -277,4 +277,10 @@
 }
 .fish-pill small {
   color: var(--ink-soft);
+}
+/* phones: the art is cropped to the pier side, so keep the sand toys right of the pier */
+@media (max-width: 600px) {
+  #beachCastle { left: 58%; }
+  #beachTowel { left: 78%; }
+  #beachFishBtn { top: 10px; right: 10px; bottom: auto; min-height: 44px; font-size: 14px; padding: 6px 14px; }
 }

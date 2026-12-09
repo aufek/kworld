@@ -542,8 +542,22 @@ body.phone #actionDock {
   flex-direction: column;
 }
 body.phone #actionDock .panel {
+  flex: none;
   height: auto;
   flex-wrap: wrap;
+}
+body.phone #actionDock .panel .panel-title {
+  max-width: 100%;
+}
+body.phone #actionDock .btn-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+body.phone .dialogue {
+  flex-wrap: wrap;
+}
+body.phone .dialogue-text {
+  flex: 1 1 100%;
 }
 body.phone .dialogue-en,
 body.phone #dialogueEn {

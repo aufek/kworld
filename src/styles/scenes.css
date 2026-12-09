@@ -899,7 +899,7 @@ body.labels-off .map-building > span {
   z-index: 14;
   width: 30px;
   height: 38px;
-  margin: -42px 0 0 -15px;
+  margin: -80px 0 0 -15px; /* floats just above the building you are at */
   pointer-events: none;
   animation: pinBounce 1s ease-in-out infinite;
   filter: drop-shadow(0 3px 0 rgba(61, 44, 41, 0.18));
@@ -1348,7 +1348,6 @@ body.labels-off #storeShowcase .name {
   height: 76%;
   z-index: 0;
   background:
-    radial-gradient(circle at 12% 18%, #fff 0 22px, transparent 23px),
     repeating-linear-gradient(90deg, #fff0c8 0 58px, #ffe8b0 58px 60px);
   border-bottom: 6px solid #c98a52;
 }

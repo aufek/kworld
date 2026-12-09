@@ -22,20 +22,19 @@
   var inited = false;
 
   /* ---------- helpers ---------- */
-  function loopIndex(key) {
-    var loop = TT.WORLD.ROAD_LOOP;
+  function doorOf(key) {
     var k = key === "closet" ? "home" : key === "playground" ? "school" : key;
-    for (var i = 0; i < loop.length; i++) {
-      if (loop[i].k === k) return i;
+    var list = TT.WORLD.MAP_BUILDINGS;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].key === k) return list[i].door;
     }
-    return 0;
+    return list[0].door;
   }
 
   function pct(pt) {
     var v = TT.WORLD.MAP_VIEW;
     return { x: (pt.x / v.w) * 100, y: (pt.y / v.h) * 100 };
   }
-
   function travelMode() {
     var v = D().vehicle && TT.DATA.VEHICLES[D().vehicle];
     if (v && v.type === "car") return "car";
@@ -79,136 +78,128 @@
     });
   }
 
-  /* ---------- dock ---------- */
-  function renderDock() {
-    var dock = $("#actionDock");
-    if (!dock) return;
-    var d = D();
-    var veh = d.vehicle && TT.DATA.VEHICLES[d.vehicle];
-    dock.innerHTML = "";
+  /* ---------- street routing ---------- */
+  function nodeId(p) {
+    return p.x + "," + p.y;
+  }
 
-    var ride = document.createElement("div");
-    ride.className = "panel";
-    ride.innerHTML =
-      '<h3 class="panel-title">' +
-      (veh ? (veh.type === "car" ? "🚗" : "🚲") : "🚶") +
-      " Your ride · " +
-      (veh ? veh.ko : "걷기") +
-      "</h3>";
-    var rideRow = document.createElement("div");
-    rideRow.className = "btn-row";
-    rideRow.style.alignItems = "center";
-    if (veh) {
-      var art = document.createElement("span");
-      art.innerHTML = TT.art.vehicleSVG(d.vehicle, 64);
-      rideRow.appendChild(art);
+  /* straight street pieces between neighbouring doors and corners */
+  function streetSegments() {
+    var W = TT.WORLD;
+    var segs = [];
+    function add(a, b) {
+      segs.push([a, b]);
     }
-    var txt = document.createElement("span");
-    txt.style.cssText = "font:700 14px var(--font-body);color:var(--ink-soft)";
-    txt.textContent = veh
-      ? veh.name + " — choose another ride in your Bag at Home."
-      : "On foot. Buy a bike or car in town to travel faster!";
-    rideRow.appendChild(txt);
-    ride.appendChild(rideRow);
-    dock.appendChild(ride);
+    W.MAP_ROWS.forEach(function (y) {
+      var xs = W.MAP_LANES.slice();
+      W.MAP_BUILDINGS.forEach(function (b) {
+        if (b.door.y === y && xs.indexOf(b.door.x) < 0) xs.push(b.door.x);
+      });
+      xs.sort(function (a, b) {
+        return a - b;
+      });
+      for (var i = 1; i < xs.length; i++) add({ x: xs[i - 1], y: y }, { x: xs[i], y: y });
+    });
+    W.MAP_LANES.forEach(function (x) {
+      for (var i = 1; i < W.MAP_ROWS.length; i++) add({ x: x, y: W.MAP_ROWS[i - 1] }, { x: x, y: W.MAP_ROWS[i] });
+    });
+    return segs;
   }
 
-  /* ---------- road spline (matches svg-scenes closedSpline exactly) ---------- */
-  /* Closed Catmull-Rom → cubic Bézier: segment i runs loop[i] → loop[i+1] with
-     control points c1 = p1 + (p2 - p0)/6 and c2 = p2 - (p3 - p1)/6. */
-  function segmentBezier(loop, i) {
-    var n = loop.length;
-    var p0 = loop[(i - 1 + n) % n];
-    var p1 = loop[i];
-    var p2 = loop[(i + 1) % n];
-    var p3 = loop[(i + 2) % n];
-    return [
-      { x: p1.x, y: p1.y },
-      { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
-      { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 },
-      { x: p2.x, y: p2.y }
-    ];
+  function dist(a, b) {
+    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
   }
 
-  function bezierAt(b, t) {
-    var u = 1 - t;
-    var a = u * u * u;
-    var c1 = 3 * u * u * t;
-    var c2 = 3 * u * t * t;
-    var d = t * t * t;
-    return {
-      x: a * b[0].x + c1 * b[1].x + c2 * b[2].x + d * b[3].x,
-      y: a * b[0].y + c1 * b[1].y + c2 * b[2].y + d * b[3].y
-    };
+  function onSegment(p, s) {
+    return Math.abs(dist(s[0], p) + dist(p, s[1]) - dist(s[0], s[1])) < 0.01;
   }
 
-  /* Dense polyline along the route (in map-view units) with cumulative
-     arc length, so we can move at a constant speed along the real road. */
-  /* The road is a closed loop parameterised by u in [0, n): segment i covers
-     u in [i, i + 1]. A route runs from any u0 (it may be mid-road, e.g. when
-     the player picks a new destination while walking) to the stop at index
-     `to`, in direction dir (+1 / -1). */
-  function pointAtU(loop, u) {
-    var n = loop.length;
-    var uu = ((u % n) + n) % n;
-    var seg = Math.floor(uu + 1e-9);
-    if (seg >= n) seg = 0;
-    var t = Math.min(1, Math.max(0, uu - seg));
-    return bezierAt(segmentBezier(loop, seg), t);
-  }
-  function buildRoute(u0, to, dir) {
-    var loop = TT.WORLD.ROAD_LOOP;
-    var n = loop.length;
-    var SAMPLES = 28;
-    var du = dir > 0 ? (((to - u0) % n) + n) % n : (((u0 - to) % n) + n) % n;
-    if (du < 1e-6 || du > n - 1e-6) du = du < 1e-6 ? 0 : du;
-    var count = Math.max(2, Math.ceil(du * SAMPLES));
-    var pts = [];
-    var us = [];
-    for (var k = 0; k <= count; k++) {
-      var u = u0 + dir * du * (k / count);
-      pts.push(pointAtU(loop, u));
-      us.push(((u % n) + n) % n);
+  /* shortest way along the streets from any point on a street to a door */
+  function findPath(from, to) {
+    var nodes = {};
+    var links = {};
+    function node(p) {
+      var id = nodeId(p);
+      if (!nodes[id]) {
+        nodes[id] = p;
+        links[id] = [];
+      }
+      return id;
     }
+    function link(a, b) {
+      var i = node(a);
+      var j = node(b);
+      if (i === j) return;
+      links[i].push({ id: j, d: dist(a, b) });
+      links[j].push({ id: i, d: dist(a, b) });
+    }
+    var start = node(from);
+    var goal = node(to);
+    streetSegments().forEach(function (s) {
+      link(s[0], s[1]);
+      /* the traveller may be part-way along a street (new destination tapped) */
+      if (onSegment(from, s)) {
+        link(from, s[0]);
+        link(from, s[1]);
+      }
+    });
+    var best = {};
+    var prev = {};
+    var open = [start];
+    best[start] = 0;
+    while (open.length) {
+      var at = 0;
+      for (var i = 1; i < open.length; i++) {
+        if (best[open[i]] < best[open[at]]) at = i;
+      }
+      var cur = open.splice(at, 1)[0];
+      if (cur === goal) break;
+      links[cur].forEach(function (l) {
+        var d = best[cur] + l.d;
+        if (best[l.id] === undefined || d < best[l.id]) {
+          best[l.id] = d;
+          prev[l.id] = cur;
+          if (open.indexOf(l.id) < 0) open.push(l.id);
+        }
+      });
+    }
+    var path = [nodes[goal]];
+    var step = goal;
+    while (step !== start && prev[step] !== undefined) {
+      step = prev[step];
+      path.unshift(nodes[step]);
+    }
+    return path;
+  }
+
+  /* the path with cumulative length, so we can move at a constant speed */
+  function buildRoute(from, to) {
+    var pts = findPath(from, to);
+    if (pts.length < 2) pts = [from, to];
     var lens = [0];
-    for (var i = 1; i < pts.length; i++) {
-      var dx = pts[i].x - pts[i - 1].x;
-      var dy = pts[i].y - pts[i - 1].y;
-      lens.push(lens[i - 1] + Math.sqrt(dx * dx + dy * dy));
-    }
-    return { pts: pts, us: us, lens: lens, total: lens[lens.length - 1], du: du };
+    for (var i = 1; i < pts.length; i++) lens.push(lens[i - 1] + dist(pts[i - 1], pts[i]));
+    return { pts: pts, lens: lens, total: lens[lens.length - 1] };
   }
 
-  function routeAt(route, dist) {
+  function routeAt(route, d) {
     var lens = route.lens;
     var pts = route.pts;
-    if (dist <= 0) return { x: pts[0].x, y: pts[0].y, dx: pts[1].x - pts[0].x, u: route.us[0] };
-    if (dist >= route.total) {
-      var L = pts.length - 1;
-      return { x: pts[L].x, y: pts[L].y, dx: pts[L].x - pts[L - 1].x, u: route.us[L] };
-    }
-    var lo = 0;
-    var hi = lens.length - 1;
-    while (hi - lo > 1) {
-      var mid = (lo + hi) >> 1;
-      if (lens[mid] <= dist) lo = mid;
-      else hi = mid;
-    }
-    var segLen = lens[hi] - lens[lo] || 1;
-    var f = (dist - lens[lo]) / segLen;
+    var hi = 1;
+    while (hi < pts.length - 1 && lens[hi] < d) hi++;
+    var lo = hi - 1;
+    var span = lens[hi] - lens[lo];
+    var f = span ? Math.max(0, Math.min(1, (d - lens[lo]) / span)) : 1;
     return {
       x: pts[lo].x + (pts[hi].x - pts[lo].x) * f,
       y: pts[lo].y + (pts[hi].y - pts[lo].y) * f,
-      dx: pts[hi].x - pts[lo].x,
-      u: route.us[lo]
+      dx: pts[hi].x - pts[lo].x
     };
   }
-
   /* travel run state (so onLeave can cancel cleanly) */
   var travelRaf = 0;
   var travelToken = 0;
   var travelPending = false;
-  var travelU = 0; /* where on the road the traveler is right now */
+  var travelAt = null; /* where on the streets the traveler is right now */
   var travelDestKey = null;
 
   function stopTravel() {
@@ -245,14 +236,12 @@
   }
 
   /* ---------- travel animation ---------- */
-  /* fromU (optional): start somewhere along the road instead of at a stop -
+  /* fromPt (optional): start part-way along a street instead of at a door -
      used when the player taps a different place while already walking */
-  function animateTravel(fromKey, toKey, onArrive, fromU) {
-    var loop = TT.WORLD.ROAD_LOOP;
-    var n = loop.length;
-    var resumed = typeof fromU === "number";
-    var from = resumed ? fromU : loopIndex(fromKey);
-    var to = loopIndex(toKey);
+  function animateTravel(fromKey, toKey, onArrive, fromPt) {
+    var resumed = !!fromPt;
+    var from = resumed ? fromPt : doorOf(fromKey);
+    var to = doorOf(toKey);
     var trav = $("#mapTraveler");
     stopTravel();
     var token = travelToken;
@@ -264,18 +253,14 @@
       travelDestKey = null;
       if (typeof onArrive === "function") onArrive();
     }
-    if (!trav || (!resumed && from === to)) {
+    if (!trav || (!resumed && nodeId(from) === nodeId(to))) {
       arrive();
       return;
     }
     travelPending = true;
     travelDestKey = toKey;
-    travelU = from;
-
-    var fwd = (((to - from) % n) + n) % n;
-    var back = (n - fwd) % n;
-    var dir = fwd <= back ? 1 : -1;
-    var route = buildRoute(from, to, dir);
+    travelAt = from;
+    var route = buildRoute(from, to);
 
     var mode = travelMode();
     var d = D();
@@ -337,7 +322,7 @@
       if (!t0) t0 = now;
       var r = Math.min(1, (now - t0) / duration);
       var pos = routeAt(route, progress(r) * route.total);
-      travelU = pos.u;
+      travelAt = { x: pos.x, y: pos.y };
       var p = pct(pos);
       trav.style.left = p.x + "%";
       trav.style.top = p.y + "%";
@@ -397,7 +382,6 @@
       trav.className = "";
     }
     updatePin(D().atPlace);
-    renderDock();
   }
 
   function onLeave() {
@@ -420,7 +404,7 @@
   function retarget(toKey, onArrive) {
     if (!travelPending) return false;
     if (toKey === travelDestKey) return true;
-    animateTravel(null, toKey, onArrive, travelU);
+    animateTravel(null, toKey, onArrive, travelAt);
     return true;
   }
   function isTraveling() {

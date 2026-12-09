@@ -36,7 +36,6 @@
   var active = false;
   var inited = false;
   var keeperTimer = null;
-  var chairToken = 0;
 
   function coinIcon() {
     return (
@@ -275,6 +274,11 @@
     var host = $("#storeCategoryTabs");
     if (!host) return;
     host.innerHTML = "";
+    /* a shop with only one kind of thing has nothing to switch between */
+    var single = (STORE_TABS[place] || []).length < 2;
+    host.hidden = single;
+    $("#sceneStore").classList.toggle("no-tabs", single);
+    if (single) return;
     (STORE_TABS[place] || []).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
@@ -551,52 +555,6 @@
     renderCart();
   }
 
-  /* ---------- dock ---------- */
-  function renderDock() {
-    var dock = $("#actionDock");
-    if (!dock) return;
-    var info = TT.WORLD.PLACES[place];
-    dock.innerHTML = "";
-    var panel = document.createElement("div");
-    panel.className = "panel";
-    panel.innerHTML =
-      '<h3 class="panel-title">🛍️ ' +
-      info.ko +
-      " · " +
-      info.en +
-      "</h3><p>" +
-      info.hint +
-      "</p>";
-    if (place === "hair") {
-      var row = document.createElement("div");
-      row.className = "btn-row";
-      var chair = document.createElement("button");
-      chair.type = "button";
-      chair.className = "btn sky";
-      chair.id = "salonChairBtn";
-      chair.textContent = "💇 Salon Chair · 미용 의자";
-      chair.addEventListener("click", sitInSalonChair);
-      row.appendChild(chair);
-      panel.appendChild(row);
-    }
-    dock.appendChild(panel);
-  }
-
-  function sitInSalonChair() {
-    var d = D();
-    var tok = ++chairToken;
-    TT.ui.sayName("미용 의자", "Salon chair", "miyong uija");
-    TT.audio.playSFX("pop");
-    d.pose = "sit";
-    refreshLook();
-    TT.ui.bounce($("#storeChar"));
-    TT.state.later(function () {
-      if (tok !== chairToken) return;
-      D().pose = "stand";
-      if (active) refreshLook();
-    }, 3600);
-  }
-
   function setCartCollapsed(collapsed) {
     var panel = $("#cartPanel");
     var scene = $("#sceneStore");
@@ -689,7 +647,6 @@
     TT.state.clearCart();
     active = true;
     tab = STORE_TABS[place][0].id;
-    chairToken++;
     D().pose = "stand";
 
     var scene = $("#sceneStore");
@@ -706,7 +663,6 @@
     renderTabs();
     renderShowcase();
     renderCart();
-    renderDock();
     TT.ui.refreshCharacters();
     renderStoreChar();
 
@@ -728,7 +684,6 @@
 
   function onLeave() {
     active = false;
-    chairToken++;
     if (keeperTimer) {
       clearTimeout(keeperTimer);
       keeperTimer = null;

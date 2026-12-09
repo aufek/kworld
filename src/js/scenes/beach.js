@@ -32,17 +32,27 @@
   };
   var RARITY_WEIGHT = { Common: 4, Cute: 3, Uncommon: 2, Rare: 1 };
 
-  /* the end of the pier, where she fishes from (percent of the stage) */
-  var HOME_X = 11;
-  var HOME_BOTTOM = 32;
+  /* Feet positions in the art's units (840 x 480). */
+  var HOME = { x: 132, y: 328 }; /* near the end of the pier, where she fishes */
+  var PIER_FOOT = { x: 132, y: 420 };
+    function onPier(p) {
+    var t = (482 - p.y) / 244;
+    return p.y >= 244 && p.y <= 482 && p.x >= 40 + 86 * t && p.x <= 218 - 58 * t;
+  }
+  function inSea(p) {
+    return p.y < 358 && !onPier(p);
+  }
+  /* straight across the sand, or by way of the foot of the pier */
+  var DETOURS = [
+    function () { return []; },
+    function () { return [PIER_FOOT]; }
+  ];
   var BOB = { x: 50, y: 54 };
   var VB_W = 840;
   var VB_H = 480;
-  var WALK_MS = 700;
 
   var fishState = "idle";
   var fishTok = 0;
-  var walkTok = 0;
   var popTok = 0;
   var lineRaf = 0;
   var castleBuilt = false;
@@ -67,74 +77,40 @@
     return ((TT.state.data.questProgress || {})[fishKey(f)] || 0) > 0 || fishCaughtCount(f) > 0;
   }
 
-  /* ---------- walking ---------- */
-  function charX(ch) {
-    var v = ch.style.left;
-    return v && /%$/.test(v) ? parseFloat(v) : HOME_X;
-  }
-  function charBottom(ch) {
-    var v = ch.style.bottom;
-    return v && /%$/.test(v) ? parseFloat(v) : HOME_BOTTOM;
-  }
-  function walkTo(left, bottom, done) {
+  /* ---------- walking (pier and sand only) ---------- */
+  function walkTo(spot, done) {
     var ch = $("#beachChar");
-    if (!ch) return;
-    var tok = ++walkTok;
-    var tx = left == null ? HOME_X : left;
-    var tb = bottom == null ? HOME_BOTTOM : bottom;
-    var cx = charX(ch);
-    var cb = charBottom(ch);
-    var tl = left == null ? "" : left + "%";
-    var tbs = bottom == null ? "" : bottom + "%";
-    if (Math.abs(tx - cx) < 0.5 && Math.abs(tb - cb) < 0.5) {
-      ch.style.left = tl;
-      ch.style.bottom = tbs;
-      if (done) done();
-      return;
-    }
-    ch.classList.toggle("char-facing-left", tx < cx);
-    ch.setAttribute("data-pose-mode", "walk");
-    refreshChars();
-    ch.style.transition = "left 0.7s ease-in-out, bottom 0.7s ease-in-out";
-    ch.style.left = tl;
-    ch.style.bottom = tbs;
-    TT.state.later(function () {
-      if (tok !== walkTok) return;
-      if (ch.getAttribute("data-pose-mode") === "walk") ch.removeAttribute("data-pose-mode");
-      ch.classList.remove("char-facing-left");
-      refreshChars();
-      if (done) done();
-    }, WALK_MS + 20);
+    var scene = $("#sceneBeach");
+    if (!ch || !scene) return false;
+    var path = TT.walk.route(TT.walk.feet(scene, ch), spot, DETOURS, inSea);
+    if (!path) return false;
+    TT.walk.walk(scene, ch, path, done);
+    return true;
   }
   function snapHome() {
     var ch = $("#beachChar");
-    walkTok++;
+    var scene = $("#sceneBeach");
     sitting = false;
-    if (!ch) return;
-    ch.style.transition = "none";
-    ch.style.left = "";
-    ch.style.bottom = "";
-    ch.removeAttribute("data-pose-mode");
-    ch.classList.remove("char-facing-left");
-    void ch.offsetWidth;
-    ch.style.transition = "";
+    if (!ch || !scene) return;
+    TT.walk.place(scene, ch, HOME);
     refreshChars();
   }
 
-  /* tap the sand to stroll there */
+  /* tap the sand or the pier to stroll there */
   function onSceneTap(e) {
     if (!sceneActive() || fishState !== "idle" || sitting) return;
     var t = e.target;
     if (t && t.closest && t.closest("button, #beachSea, #beachChar, .bubble, #beachCatchPop, .stage-btn")) return;
-    var scene = $("#sceneBeach");
-    var r = scene.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    var px = (e.clientX - r.left) / r.width;
-    var py = (e.clientY - r.top) / r.height;
-    if (py < 0.7) return; /* the sea: no wading */
-    walkTo(Math.round(clamp(px * 100, 6, 92) * 10) / 10, Math.round(clamp((1 - py) * 100, 4, 30) * 10) / 10);
+    var p = TT.walk.fromTap($("#sceneBeach"), e);
+    if (onPier(p)) {
+      var y = clamp(p.y, 328, 440);
+      p = { x: 132, y: y };
+    } else {
+      if (p.y < 350) return; /* the sea: no wading */
+      p = { x: clamp(p.x, 50, 790), y: clamp(p.y, 362, 456) };
+    }
+    walkTo(p);
   }
-
   /* ---------- sandcastle + towel ---------- */
   function renderCastle() {
     var host = $("#beachCastle");
@@ -155,7 +131,7 @@
     sitting = false;
     ch.removeAttribute("data-pose-mode");
     refreshChars();
-    walkTo(null, null);
+    walkTo(HOME);
   }
   function towel() {
     var ch = $("#beachChar");
@@ -164,18 +140,16 @@
     bubble("수건", "Beach towel", "sugeon");
     sfx("eat");
     if (ch && !sitting) {
-      walkTok++;
-      ch.classList.remove("char-facing-left");
-      ch.style.transition = "left 0.8s ease-in-out, bottom 0.8s ease-in-out";
-      ch.style.left = "62%";
-      ch.style.bottom = "9%";
       sitting = true;
-      ch.setAttribute("data-pose-mode", "sit");
-      refreshChars();
-      var tok = walkTok;
-      TT.state.later(function () {
-        if (sitting && tok === walkTok && sceneActive()) standUp();
-      }, 4200);
+      /* walk over first, then sit down on the towel */
+      var spot = TT.walk.feet($("#sceneBeach"), $("#beachTowel"));
+      walkTo({ x: spot.x, y: spot.y - 26 }, function () {
+        ch.setAttribute("data-pose-mode", "sit");
+        refreshChars();
+        TT.state.later(function () {
+          if (sitting && sceneActive()) standUp();
+        }, 4200);
+      });
     }
     TT.ui.hearts("sceneBeach", 66);
   }
@@ -289,8 +263,8 @@
         rx = (cr.right - box.left) * sx + 14;
         ry = (cr.top - box.top) * sy + cr.height * sy * 0.12;
       } else {
-        rx = (HOME_X / 100) * VB_W + 92;
-        ry = (1 - HOME_BOTTOM / 100) * VB_H - 96;
+        rx = HOME.x + 40;
+        ry = HOME.y - 80;
       }
     }
     var sag = fishState === "bite" ? 8 : 38;
@@ -466,7 +440,7 @@
       sfx("splash");
       updateFishUI();
       startLine();
-      walkTo(null, null, function () {
+      walkTo(HOME, function () {
         castLine(tok);
       });
     } else if (fishState === "waiting") {
@@ -540,6 +514,8 @@
   function renderBackdrop() {
     var bg = $("#beachBg");
     if (bg) bg.innerHTML = TT.art.beachBackdropSVG(TT.state.data.timeOfDay);
+    var scene = $("#sceneBeach");
+    if (scene) scene.setAttribute("data-art-align", "left");
   }
 
   function init() {

@@ -148,35 +148,44 @@
 
   var MAP_VIEW = { w: 840, h: 480 };
 
-  var ROAD_LOOP = [
-    { k: "home", x: 108, y: 120 },
-    { k: "hair", x: 256, y: 88 },
-    { k: "clothing", x: 420, y: 82 },
-    { k: "bike", x: 584, y: 88 },
-    { k: "petshop", x: 732, y: 112 },
-    { k: "car", x: 742, y: 218 },
-    { k: "beach", x: 724, y: 318 },
-    { k: "bakery", x: 612, y: 366 },
-    { k: "furniture", x: 474, y: 366 },
-    { k: "shop", x: 322, y: 364 },
-    { k: "park", x: 170, y: 334 },
-    { k: "school", x: 108, y: 228 }
+  /* The town is a simple street grid (map units): three east-west streets
+     joined by three north-south lanes. Every building stands just above its
+     street, and the traveller walks the streets between the doors. */
+  var MAP_ROWS = [132, 282, 432];
+  var MAP_LANES = [22, 334, 654];
+  var MAP_SPOTS = [
+    { k: "hair", x: 110, row: 0 },
+    { k: "clothing", x: 258, row: 0 },
+    { k: "bike", x: 410, row: 0 },
+    { k: "furniture", x: 564, row: 0 },
+    { k: "school", x: 110, row: 1 },
+    { k: "home", x: 258, row: 1 },
+    { k: "petshop", x: 410, row: 1 },
+    { k: "car", x: 564, row: 1 },
+    { k: "beach", x: 724, row: 1 },
+    { k: "bakery", x: 110, row: 2 },
+    { k: "shop", x: 258, row: 2 },
+    { k: "park", x: 410, row: 2 }
   ];
+  /* how far a building's centre sits above its street */
+  var MAP_LIFT = 48;
 
-  var MAP_BUILDINGS = ROAD_LOOP.map(function (pt) {
-    var p = PLACES[pt.k];
+  var MAP_BUILDINGS = MAP_SPOTS.map(function (spot) {
+    var p = PLACES[spot.k];
+    var door = { x: spot.x, y: MAP_ROWS[spot.row] };
+    var y = door.y - MAP_LIFT;
     return {
-      key: pt.k,
-      x: pt.x,
-      y: pt.y,
-      xPct: +((pt.x / MAP_VIEW.w) * 100).toFixed(2),
-      yPct: +((pt.y / MAP_VIEW.h) * 100).toFixed(2),
+      key: spot.k,
+      x: spot.x,
+      y: y,
+      door: door,
+      xPct: +((spot.x / MAP_VIEW.w) * 100).toFixed(2),
+      yPct: +((y / MAP_VIEW.h) * 100).toFixed(2),
       ko: p.ko,
       en: p.en,
       rom: p.rom
     };
   });
-
   var PLACE_POS = {};
   MAP_BUILDINGS.forEach(function (b) {
     PLACE_POS[b.key] = { x: b.xPct, y: b.yPct };
@@ -376,7 +385,8 @@
     isStore: isStore,
     STORES: STORES,
     MAP_VIEW: MAP_VIEW,
-    ROAD_LOOP: ROAD_LOOP,
+    MAP_ROWS: MAP_ROWS,
+    MAP_LANES: MAP_LANES,
     MAP_BUILDINGS: MAP_BUILDINGS,
     PLACE_POS: PLACE_POS,
     SHOPKEEPERS: SHOPKEEPERS,

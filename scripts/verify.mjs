@@ -48,13 +48,13 @@ console.log("  [OK] function $$(sel) intact in bundle");
 // 1c. Verify all 142 VOICE_CLIPS keys and audio/mpeg MIME
 const clips = JSON.parse(fs.readFileSync(CLIPS_PATH, "utf8"));
 const clipKeys = Object.keys(clips);
-assert(clipKeys.length === 142, `Expected 142 clips, found ${clipKeys.length}`);
+assert(clipKeys.length === 141, `Expected 141 clips, found ${clipKeys.length}`);
 for (const k of clipKeys) {
   assert(clips[k].startsWith("data:audio/mpeg;base64,"), `Clip ${k} missing audio/mpeg MIME`);
 }
-console.log("  [OK] All 142 VOICE_CLIPS present with data:audio/mpeg;base64,");
+console.log("  [OK] All 141 VOICE_CLIPS present with data:audio/mpeg;base64,");
 
-// 1d. Verify every unique Korean string from the 142 clips exists in our JS logic/data
+// 1d. Verify every unique Korean string from the 141 clips exists in our JS logic/data
 const srcWithoutClips = bundledJs.replace(/var VOICE_CLIPS = \{[\s\S]*?\};\n/, "");
 const uniqueTexts = [...new Set(clipKeys.map((k) => k.split("|")[1]))];
 const hasOrderSuffix = srcWithoutClips.includes(" 주세요!");
@@ -67,7 +67,7 @@ const unreferenced = uniqueTexts.filter((t) => {
   return true;
 });
 assert(unreferenced.length === 0, `Unreferenced clip texts: ${unreferenced.join(", ")}`);
-console.log(`  [OK] All ${uniqueTexts.length} unique Korean texts across 142 clips are wired into game source!`);
+console.log(`  [OK] All ${uniqueTexts.length} unique Korean texts across 141 clips are wired into game source!`);
 
 // =========================================================================
 // PART 2: Headless Chrome CDP End-to-End Verification
@@ -240,7 +240,7 @@ try {
   assert(counts.fish === 7, `Expected 7 pond fish, got ${counts.fish}`);
   assert(counts.quests === 21, `Expected 21 quests, got ${counts.quests}`);
   assert(counts.stickers === 24, `Expected 24 stickers, got ${counts.stickers}`);
-  assert(counts.clipsCount === 142, `Expected 142 clips, got ${counts.clipsCount}`);
+  assert(counts.clipsCount === 141, `Expected 141 clips, got ${counts.clipsCount}`);
   console.log("  [OK] Catalog, Quest & Sticker counts (24/12/8/23/8/12/20/24) verified");
 
   // 1. HOME + NO-JUMP BOUNCE

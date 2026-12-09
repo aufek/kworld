@@ -26,6 +26,7 @@ const JS_FILES = [
   "src/js/engine/audio.js",
   "src/js/engine/ui.js",
   "src/js/engine/weather.js",
+  "src/js/engine/walk.js",
   "src/js/scenes/home.js",
   "src/js/scenes/closet.js",
   "src/js/scenes/my-shop.js",
