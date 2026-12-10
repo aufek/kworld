@@ -56,9 +56,7 @@
   }
 
   function claimableCount() {
-    return TT.QUESTS.QUESTS.filter(function (q) {
-      return !TT.state.data.questClaimed[q.id] && progressOf(q.progressKey) >= q.target;
-    }).length;
+    return TT.state.activeQuests().filter(TT.state.questReady).length;
   }
 
   /* =====================================================
@@ -181,6 +179,10 @@
     var sorted = TT.missions.active().map(function (q, i) {
       return { q: q, i: i };
     });
+    var catName = {};
+    TT.QUESTS.CATEGORIES.forEach(function (c) {
+      catName[c.id] = c.icon + " " + c.ko + " · " + c.en;
+    });
 
     var html =
       '<div class="modal-summary" style="padding:0"><span>⭐ ' + claimed + " / " + quests.length + " claimed" +
@@ -193,10 +195,11 @@
 
     sorted.forEach(function (item) {
       var q = item.q;
-      var prog = Math.min(progressOf(q.progressKey), q.target);
+      var prog = TT.state.questProgressOf(q);
       var pct = Math.round((prog / q.target) * 100);
       var isClaimed = !!d.questClaimed[q.id];
-      var isReady = !isClaimed && prog >= q.target;
+      var isReady = TT.state.questReady(q);
+      html += '<div style="font:700 13px var(--font-head);color:var(--ink-soft);margin:2px 4px -4px">' + esc(catName[q.category] || "") + "</div>";
       var right;
       if (isClaimed) {
         right = '<button type="button" class="claim-btn off" disabled>✓ Claimed</button>';

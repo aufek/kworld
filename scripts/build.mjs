@@ -38,6 +38,8 @@ const JS_FILES = [
   "src/js/scenes/park.js",
   "src/js/scenes/beach.js",
   "src/js/modals/bag.js",
+  "src/js/modals/hangul-keyboard.js",
+  "src/js/modals/face-picker.js",
   "src/js/modals/start-screen.js",
   "src/js/modals/settings.js",
   "src/js/modals/picker.js",

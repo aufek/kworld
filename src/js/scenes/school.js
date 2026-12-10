@@ -277,6 +277,7 @@
     }
     markLetterLearned(L);
     if (!again) TT.state.bumpQuest("learn_letters", 1);
+    TT.state.missionEvent("learn_letters", L[0]);
     refreshQuestBadge();
     renderDock();
   }

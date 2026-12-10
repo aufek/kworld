@@ -53,6 +53,21 @@
   }
 
   var RIDE_CLASSES = ["at-slide", "slide-down", "at-swing", "at-seesaw", "at-sandbox", "at-tramp", "jumping"];
+  /* how she holds herself on each ride */
+  var RIDE_POSE = { slide: "slide", swing: "sit", seesaw: "sit", sandbox: "sit", tramp: "jump" };
+  /* where she sits on each ride, in the equipment drawing's own 200 x 160 units */
+  var SEATS = {
+    slideTop: { ride: "slide", x: 152, y: 50 },
+    slideLip: { ride: "slide", x: 134, y: 70 },
+    slideEnd: { ride: "slide", x: 64, y: 122 },
+    swing: { ride: "swing", x: 100, y: 111 },
+    seesaw: { ride: "seesaw", x: 38, y: 100 },
+    sandbox: { ride: "sandbox", x: 218, y: 142 },
+    tramp: { ride: "tramp", x: 100, y: 91 }
+  };
+  /* her bottom is this far up her own drawing when sitting (260 units tall) */
+  var HIP = 43 / 260;
+  var FEET = 9 / 260;
   /* ground spots the character walks to before hopping on (percent of stage) */
   var RIDE_SPOTS = {
     slide: { left: 21, bottom: 8 },
@@ -80,6 +95,84 @@
     });
   }
 
+  /* a point on the equipment drawing, as stage percentages (and pixels) */
+  function onRide(name) {
+    var seat = SEATS[name];
+    var el = $(RIDES[seat.ride].id);
+    var scene = $("#scenePlayground");
+    var w = el.offsetWidth;
+    var h = el.offsetHeight;
+    var s = Math.min(w / 200, h / 160);
+    var x = el.offsetLeft + (w - 200 * s) / 2 + seat.x * s;
+    var y = el.offsetTop + h - 160 * s + seat.y * s;
+    return { x: x, y: y, s: s, left: (x / scene.clientWidth) * 100, up: scene.clientHeight - y, stageH: scene.clientHeight };
+  }
+
+  /* the left/bottom that puts the given part of her on that point */
+  function spotFor(ch, p, part) {
+    return { left: p.left, bottom: ((p.up - part * ch.offsetHeight) / p.stageH) * 100 };
+  }
+
+  function setRidden(kind) {
+    RIDE_ORDER.forEach(function (k) {
+      var el = $(RIDES[k].id);
+      if (el) el.classList.toggle("ridden", k === kind);
+    });
+  }
+
+  function dropRideStyles(ch) {
+    ch.style.transformOrigin = "";
+    ["--x0", "--y0", "--x1", "--y1", "--x2", "--y2"].forEach(function (v) {
+      ch.style.removeProperty(v);
+    });
+  }
+
+  /* sit her on the ride; moving rides turn about the same pivot as the drawing */
+  function mount(ch, kind, cls, transition) {
+    ch.setAttribute("data-pose-mode", RIDE_POSE[kind]);
+    if (TT.ui.refreshCharacters) TT.ui.refreshCharacters();
+    ch.classList.remove("char-facing-left");
+    var H = ch.offsetHeight;
+    var p;
+    var at;
+    if (kind === "slide") {
+      p = onRide("slideTop");
+      at = spotFor(ch, p, HIP);
+      var lip = spotFor(ch, onRide("slideLip"), HIP);
+      var end = spotFor(ch, onRide("slideEnd"), HIP);
+      ch.style.transformOrigin = "50% " + (1 - HIP) * 100 + "%";
+      ch.style.setProperty("--x0", at.left + "%");
+      ch.style.setProperty("--y0", at.bottom + "%");
+      ch.style.setProperty("--x1", lip.left + "%");
+      ch.style.setProperty("--y1", lip.bottom + "%");
+      ch.style.setProperty("--x2", end.left + "%");
+      ch.style.setProperty("--y2", end.bottom + "%");
+    } else if (kind === "swing") {
+      p = onRide("swing");
+      at = spotFor(ch, p, HIP);
+      /* the ropes hang from y = 20 */
+      ch.style.transformOrigin = "50% " + ((1 - HIP) * H - (SEATS.swing.y - 20) * p.s) + "px";
+    } else if (kind === "seesaw") {
+      p = onRide("seesaw");
+      at = spotFor(ch, p, HIP);
+      /* the plank turns about (100, 110) */
+      ch.style.transformOrigin = (ch.offsetWidth / 2 + (100 - SEATS.seesaw.x) * p.s) + "px " + ((1 - HIP) * H + (110 - SEATS.seesaw.y) * p.s) + "px";
+    } else if (kind === "sandbox") {
+      p = onRide("sandbox");
+      at = spotFor(ch, p, HIP);
+    } else {
+      p = onRide("tramp");
+      at = spotFor(ch, p, FEET);
+      ch.style.setProperty("--y0", at.bottom + "%");
+      ch.style.setProperty("--y1", (at.bottom + (110 * p.s / p.stageH) * 100) + "%");
+    }
+    ch.style.transition = transition || "none";
+    ch.style.left = at.left + "%";
+    ch.style.bottom = at.bottom + "%";
+    ch.classList.add(cls);
+    setRidden(kind);
+  }
+
   function clearPoseMode(ch) {
     var had = ch.hasAttribute("data-pose-mode") || ch.classList.contains("char-facing-left");
     ch.removeAttribute("data-pose-mode");
@@ -99,11 +192,13 @@
       ch.style.transition = "none";
       ch.style.left = "";
       ch.style.bottom = "";
+      dropRideStyles(ch);
       void ch.offsetWidth;
       ch.style.transition = "";
       clearPoseMode(ch);
     }
     stopEquip();
+    setRidden(null);
   }
 
   /* where the character is right now (percent), even mid-ride/animation */
@@ -133,6 +228,8 @@
     RIDE_CLASSES.forEach(function (c) {
       ch.classList.remove(c);
     });
+    dropRideStyles(ch);
+    setRidden(null);
     void ch.offsetWidth;
     return p;
   }
@@ -159,13 +256,6 @@
     }, WALK_MS);
   }
 
-  /* hand the position over from inline styles to a ride class without a jump */
-  function enterRideClass(ch, cls, transition) {
-    ch.style.transition = transition == null ? "" : transition;
-    ch.style.left = "";
-    ch.style.bottom = "";
-    ch.classList.add(cls);
-  }
 
   /* ride over: stroll back to the default spot, then hand back to CSS */
   function finishRide() {
@@ -201,6 +291,7 @@
     var d = TT.state.data;
     if (!d.playgroundPlayed) d.playgroundPlayed = {};
     d.playgroundPlayed[kind] = true;
+    TT.state.missionEvent("playground_rides", kind);
     TT.state.setQuestProgress("playground_rides", Object.keys(d.playgroundPlayed).length);
     TT.state.save();
     if (TT.ui.updateQuestBadge) TT.ui.updateQuestBadge();
@@ -229,7 +320,9 @@
     /* record the ride right away so quick taps always count */
     markPlayed(kind);
 
-    walkTo(ch, RIDE_SPOTS[kind], function () {
+    /* she sits beside the sandbox, so walk straight to that spot */
+    var to = kind === "sandbox" ? spotFor(ch, onRide("sandbox"), HIP) : RIDE_SPOTS[kind];
+    walkTo(ch, to, function () {
       startRide(kind, r, ch);
     });
   }
@@ -248,31 +341,27 @@
     if (kind === "slide") {
       say(r);
       /* short climb up the ladder, then whoosh down */
-      enterRideClass(ch, "at-slide", "left 0.2s ease-out, bottom 0.2s ease-out");
+      mount(ch, kind, "at-slide", "left 0.35s ease-out, bottom 0.35s ease-out");
       sched(function () {
-        ch.style.transition = "";
         ch.classList.add("slide-down");
         sfx("whoosh");
-      }, 200);
-      sched(function () {
-        TT.ui.bounce(ch, "bounce");
-      }, 1350);
+      }, 500);
     } else if (kind === "swing") {
       say(r);
-      enterRideClass(ch, "at-swing");
+      mount(ch, kind, "at-swing");
       var sw = $("#equipSwing .swing-move");
       if (sw) sw.classList.add("swinging");
       sfx("whoosh");
     } else if (kind === "seesaw") {
       say(r);
-      enterRideClass(ch, "at-seesaw");
+      mount(ch, kind, "at-seesaw");
       var plank = $("#equipSeesaw .seesaw-plank");
       if (plank) plank.classList.add("tilting");
       sfx("pop");
     } else if (kind === "sandbox") {
       sandboxLevel = (sandboxLevel + 1) % 4;
       renderSandbox();
-      enterRideClass(ch, "at-sandbox");
+      mount(ch, kind, "at-sandbox");
       sfx("pop");
       if (sandboxLevel === 0) {
         r = RIDES.sandbox;
@@ -292,7 +381,7 @@
       }
     } else if (kind === "tramp") {
       say(r);
-      enterRideClass(ch, "at-tramp");
+      mount(ch, kind, "at-tramp");
       sfx("pop");
       TT.ui.hearts("scenePlayground", 85);
     }

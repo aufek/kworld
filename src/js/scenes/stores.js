@@ -225,6 +225,7 @@
       hair: pv.hair || d.hair,
       hairColor: d.hairColor,
       skinTone: d.skinTone,
+      face: d.face,
       expression: d.expression,
       accessories: acc,
       pose: d.pose,
@@ -284,7 +285,9 @@
       b.type = "button";
       b.setAttribute("role", "tab");
       b.dataset.tab = t.id;
-      b.textContent = t.label;
+      /* icon and word apart, so a narrow phone can stack them */
+      var cut = t.label.indexOf(" ");
+      b.innerHTML = '<span class="tab-ico">' + t.label.slice(0, cut) + '</span> <span class="tab-word">' + t.label.slice(cut + 1) + "</span>";
       var on = t.id === tab;
       if (on) b.classList.add("on");
       b.setAttribute("aria-selected", on ? "true" : "false");
@@ -322,7 +325,7 @@
       }
       var tag;
       if (e.kind === "haircolor") tag = '<span class="owned-tag">Free ✨</span>';
-      else if (owned) tag = '<span class="owned-tag">' + (isEquipped(e) ? "Wearing ✓" : "Owned ✓") + "</span>";
+      else if (owned) tag = '<span class="owned-tag">' + (isEquipped(e) ? (e.kind === "pet" ? "With you ✓" : "Wearing ✓") : "Owned ✓") + "</span>";
       else if (inCart) tag = '<span class="price">In cart ✓</span>';
       else tag = '<span class="price">' + coinIcon() + e.price + "</span>";
       b.innerHTML = icon + '<span class="item-name">' + e.ko + "</span>" + tag;
@@ -408,9 +411,19 @@
         TT.ui.toast("Wallpaper set in your " + roomName + "!", "good");
         break;
       case "pet":
-        if (d.activePets.indexOf(e.key) < 0 && d.activePets.length < 3) d.activePets.push(e.key);
         TT.audio.playSFX("pop");
-        TT.ui.toast(e.name + " is home with you!", "good");
+        if (d.activePets.indexOf(e.key) >= 0) {
+          /* tapping the pet that is out sends it to rest */
+          d.activePets = d.activePets.filter(function (k) {
+            return k !== e.key;
+          });
+          TT.ui.toast(e.name + " is resting.", "good");
+        } else if (d.activePets.length < 3) {
+          d.activePets.push(e.key);
+          TT.ui.toast(e.name + " is home with you!", "good");
+        } else {
+          TT.ui.toast("Up to 3 pets can be out. Tap one to let it rest first!", "warn");
+        }
         break;
       case "furniture":
         TT.audio.playSFX("pop");

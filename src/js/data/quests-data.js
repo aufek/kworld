@@ -136,7 +136,7 @@
       id: "discover_15_words",
       title: "Korean Word Collector",
       ko: "단어 수집가",
-      desc: "Discover 15 Korean words in your Word Book.",
+      desc: "Tap around town and hear 15 different Korean words.",
       progressKey: "discover_words",
       target: 15,
       rewardCoins: 15,
@@ -241,8 +241,33 @@
     { id: "superstar", ko: "슈퍼스타", en: "Superstar", rom: "syupeoseuta", desc: "You shine the brightest!" }
   ];
 
+  /* Three queues of missions, easiest first. One mission per category is on
+     offer at a time. */
+  var CATEGORIES = [
+    { id: "town", icon: "🏡", ko: "마을", en: "Town", ids: ["sell_3", "place_2_furniture", "buy_outfit", "bake_cake", "visit_6_places", "earn_50_coins", "bakery_orders", "sell_10"] },
+    { id: "korean", icon: "📚", ko: "한국어", en: "Korean", ids: ["learn_5_letters", "build_3_syllables", "quiz_3", "match_game", "discover_15_words"] },
+    { id: "fun", icon: "🌳", ko: "놀이", en: "Play", ids: ["feed_ducks", "play_playground", "catch_2_fish", "adopt_pet", "beach_treasure", "angler_5", "collect_3_pets", "collect_stickers"] }
+  ];
+  var ordered = [];
+  CATEGORIES.forEach(function (c) {
+    c.ids.forEach(function (id) {
+      QUESTS.forEach(function (q) {
+        if (q.id !== id) return;
+        q.category = c.id;
+        ordered.push(q);
+      });
+    });
+  });
+  QUESTS.forEach(function (q) {
+    /* counts different things, not repeats */
+    if (["visit_places", "playground_rides", "learn_letters", "discover_words"].indexOf(q.progressKey) >= 0) q.distinct = true;
+    /* a collection: what she already has counts */
+    if (q.progressKey === "stickers_count") q.total = true;
+  });
+
   TT.QUESTS = {
-    QUESTS: QUESTS,
+    CATEGORIES: CATEGORIES,
+    QUESTS: ordered,
     STICKERS: STICKERS
   };
 })();

@@ -12,41 +12,19 @@
       .replace(/"/g, "&quot;");
   }
 
-  var SHOW = 3;
   var openId = null;
   var inited = false;
 
   function progressOf(q) {
-    var p = (TT.state.data.questProgress || {})[q.progressKey] || 0;
-    return Math.min(p, q.target);
+    return TT.state.questProgressOf(q);
   }
   function isReady(q) {
-    return !TT.state.data.questClaimed[q.id] && progressOf(q) >= q.target;
+    return TT.state.questReady(q);
   }
 
-  /* the 3 missions on offer: finished ones first, then a mix of different goals */
+  /* one mission on offer in each category */
   function active() {
-    var all = TT.QUESTS.QUESTS.filter(function (q) {
-      return !TT.state.data.questClaimed[q.id];
-    });
-    var picked = [];
-    all.forEach(function (q) {
-      if (picked.length < SHOW && isReady(q)) picked.push(q);
-    });
-    var keys = {};
-    picked.forEach(function (q) {
-      keys[q.progressKey] = true;
-    });
-    all.forEach(function (q) {
-      if (picked.length < SHOW && picked.indexOf(q) < 0 && !keys[q.progressKey]) {
-        picked.push(q);
-        keys[q.progressKey] = true;
-      }
-    });
-    all.forEach(function (q) {
-      if (picked.length < SHOW && picked.indexOf(q) < 0) picked.push(q);
-    });
-    return picked;
+    return TT.state.activeQuests();
   }
 
   function render() {
@@ -172,5 +150,5 @@
     render();
   }
 
-  TT.missions = { init: init, render: render, active: active, closeTip: closeTip, SHOW: SHOW };
+  TT.missions = { init: init, render: render, active: active, closeTip: closeTip };
 })();

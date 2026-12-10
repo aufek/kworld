@@ -768,7 +768,9 @@
   /* ---------- poses ---------- */
   var POSES = {
     stand: { aL: 10, aR: 10, leg: "stand" },
-    sit: { aL: 22, aR: 22, leg: "sit", dy: 20 },
+    sit: { aL: 22, aR: 22, leg: "sit", dy: 20, lap: true },
+    /* sliding: legs out in front (to the left), arms up */
+    slide: { aL: 130, aR: 130, leg: "slide", dy: 20, lap: true },
     lie: { aL: 14, aR: 14, leg: "stand", lie: true },
     sleep: { aL: 12, aR: 12, leg: "stand", lie: true, sleep: true },
     wave: { aL: 10, aR: 150, leg: "stand" },
@@ -834,14 +836,19 @@
   }
 
   /* ---------- parts ---------- */
-  function legSVG(side, spec, mode) {
+  /* lap: she is sitting, so the leg comes out from the front of her lap */
+  function legSVG(side, spec, mode, lap) {
     var hx = side < 0 ? 89 : 111;
+    var hy = lap ? 202 : 190;
     var ex = hx;
     var ey = 234;
     var rot = 0;
     if (mode === "sit") {
-      ex = hx + side * 24;
-      ey = 218;
+      ex = hx + side * (lap ? 22 : 24);
+      ey = lap ? 224 : 218;
+    } else if (mode === "slide") {
+      ex = hx - 42;
+      ey = side < 0 ? 212 : 224;
     } else if (mode === "tuck") {
       ex = hx + side * 12;
       ey = 224;
@@ -852,29 +859,38 @@
     var skin = spec.skin;
     var s = '<g class="leg ' + (side < 0 ? "leg-l" : "leg-r") + '" style="transform-origin:' + hx + 'px 192px">';
     if (!spec.clothesOnly) {
-      s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
-      s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + skin + '" stroke-width="12" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + ex + '" y2="' + ey + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + ex + '" y2="' + ey + '" stroke="' + skin + '" stroke-width="12" stroke-linecap="round"/>';
     }
     var o = spec.out;
     var sx = mode === "sit" ? ex + side * 5 : ex + side * 2;
     var sy = mode === "sit" ? ey + 4 : ey + 8;
     var sr = mode === "sit" ? side * 25 : 0;
+    if (mode === "slide") {
+      sx = ex - 4;
+      sy = ey + 3;
+      sr = 28;
+    }
     if (o.legC) {
       var cx2 = hx + (ex - hx) * 0.8;
-      var cy2 = 190 + (ey - 190) * 0.8;
-      s += '<line x1="' + hx + '" y1="190" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + OL + '" stroke-width="18.5" stroke-linecap="round"/>';
-      s += '<line x1="' + hx + '" y1="190" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + o.legC + '" stroke-width="14.5" stroke-linecap="round"/>';
-      s += '<line x1="' + f(hx + (ex - hx) * 0.74) + '" y1="' + f(190 + (ey - 190) * 0.74) + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + (o.legCuff || darken(o.legC, 0.15)) + '" stroke-width="15" stroke-linecap="butt" opacity=".9"/>';
+      var cy2 = hy + (ey - hy) * 0.8;
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + OL + '" stroke-width="18.5" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + o.legC + '" stroke-width="14.5" stroke-linecap="round"/>';
+      s += '<line x1="' + f(hx + (ex - hx) * 0.74) + '" y1="' + f(hy + (ey - hy) * 0.74) + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + (o.legCuff || darken(o.legC, 0.15)) + '" stroke-width="15" stroke-linecap="butt" opacity=".9"/>';
     }
     if (o.sock && !o.boot) {
       var sx1 = hx + (ex - hx) * 0.78;
-      var sy1 = 190 + (ey - 190) * 0.78;
+      var sy1 = hy + (ey - hy) * 0.78;
       s += '<line x1="' + f(sx1) + '" y1="' + f(sy1) + '" x2="' + ex + '" y2="' + ey + '" stroke="' + o.sock + '" stroke-width="12.5" stroke-linecap="round"/>';
     }
     if (o.boot) {
       s += E(sx + side * 1, sy - 2, 12.5, 7.5, o.boot, 3, 'transform="rotate(' + sr + " " + sx + " " + sy + ')"');
       s += R(ex - 9.5, ey - 14, 19, 19, 5, o.boot, 3, 'transform="rotate(' + (mode === "sit" ? side * -35 : 0) + " " + ex + " " + ey + ')"');
       s += L("M" + (ex - 6) + " " + (ey - 8) + " L" + (ex - 6) + " " + (ey - 1), "#fff", 2.2, 0.5);
+    } else if (lap && mode === "sit") {
+      /* the soles point at us, which is what says "sitting down" */
+      s += E(sx, sy, 11, 12, o.shoe || "#d9576f", 3);
+      s += E(sx, sy + 1, 6, 7, "#fff", 0, 'opacity=".55"');
     } else {
       s += E(sx, sy, 12.5, 7.5, o.shoe || "#d9576f", 3, 'transform="rotate(' + sr + " " + sx + " " + sy + ')"');
       s += E(sx - side * 3, sy - 2.5, 4.5, 1.8, "#fff", 0, 'opacity=".45" transform="rotate(' + sr + " " + sx + " " + sy + ')"');
@@ -889,9 +905,20 @@
     return s + "</g>";
   }
 
-  function armSVG(side, ang, spec) {
+  /* an arm above shoulder height has to be drawn over the head and hair, or it
+     disappears behind them */
+  var RAISED = 95;
+
+  function armSVG(side, ang, spec, holding) {
     var sx = side < 0 ? 74 : 126;
     var sy = 148;
+    /* raised arms reach out in a V, a little longer, so the hands clear her
+       face; a hand holding the fishing rod stays exactly where the rod is */
+    var reach = 0;
+    if (ang > RAISED && !holding) {
+      ang = Math.min(ang, 130);
+      reach = 9;
+    }
     var rot = side < 0 ? ang : -ang;
     var o = spec.out;
     var sk = spec.skin;
@@ -902,12 +929,12 @@
     s += '<g transform="translate(' + sx + " " + sy + ") rotate(" + rot + ')">';
     var bareOff = spec.clothesOnly && !h.c;
     if (!bareOff) {
-      s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
-      s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + sk + '" stroke-width="12" stroke-linecap="round"/>';
-      s += C(0, 33, 8.5, hc, 3);
+      s += '<line x1="0" y1="0" x2="0" y2="' + (30 + reach) + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
+      s += '<line x1="0" y1="0" x2="0" y2="' + (30 + reach) + '" stroke="' + sk + '" stroke-width="12" stroke-linecap="round"/>';
+      s += C(0, 33 + reach, 8.5, hc, 3);
     }
-    if (h.deco === "paw") s += C(0, 34.5, 3.4, "#f6c3b0", 0) + dots([[-3.6, 30.6], [0, 29], [3.6, 30.6]], 1.5, "#f6c3b0");
-    if (h.deco === "glove") s += R(-8, 22, 16, 5, 2, darken(hc, 0.15), 1.8);
+    if (h.deco === "paw") s += C(0, 34.5 + reach, 3.4, "#f6c3b0", 0) + dots([[-3.6, 30.6 + reach], [0, 29 + reach], [3.6, 30.6 + reach]], 1.5, "#f6c3b0");
+    if (h.deco === "glove") s += R(-8, 22 + reach, 16, 5, 2, darken(hc, 0.15), 1.8);
     if (sl.wide) {
       s += P("M-8 0 L8 0 C14 12 18 24 18 32 Q0 38 -18 32 C-18 24 -14 12 -8 0 Z", sl.c, 3);
       s += L("M-17 31 Q0 37 17 31", sl.cuff || "#fff3b0", 5);
@@ -922,27 +949,92 @@
     return s;
   }
 
-  function faceSVG(S, expr, browC, gid) {
+  /* eye colours; the default is the plain dark eye */
+  var IRIS = { dark: OL, brown: "#9a5f2c", blue: "#2f86d6", green: "#2f9d63", purple: "#8257cf" };
+
+  function faceSVG(S, expr, browC, gid, face) {
+    face = face || {};
+    var kind = face.eyes || "round";
+    var iris = IRIS[face.eyeColor] || OL;
     var s = "";
     /* ears */
     s += C(52, 96, 8, S.s, 3) + C(52, 96, 4, S.d, 0, 'opacity=".55"') + C(148, 96, 8, S.s, 3) + C(148, 96, 4, S.d, 0, 'opacity=".55"');
     /* face */
     s += E(100, 90, 49, 45, "url(#" + gid + ")", 3.2);
     /* cheeks */
+    var cheeks = face.cheeks || "rosy";
     var chOp = expr === "sleepy" ? 0.5 : expr === "eating" ? 0.85 : 0.62;
-    s += E(68, 107, 9, 6.5, S.b, 0, 'opacity="' + chOp + '"') + E(132, 107, 9, 6.5, S.b, 0, 'opacity="' + chOp + '"');
+    if (cheeks === "hearts") {
+      s += P(heartPath(68, 108, 6.5), "#ff6f8e", 0, 'opacity=".75"') + P(heartPath(132, 108, 6.5), "#ff6f8e", 0, 'opacity=".75"');
+    } else if (cheeks !== "plain") {
+      var soft = cheeks === "freckles" ? chOp * 0.55 : chOp;
+      s += E(68, 107, 9, 6.5, S.b, 0, 'opacity="' + soft + '"') + E(132, 107, 9, 6.5, S.b, 0, 'opacity="' + soft + '"');
+    }
+    if (cheeks === "freckles") {
+      s += dots([[63, 105], [69, 103], [72, 109], [66, 110], [128, 109], [131, 103], [137, 105], [134, 110]], 1.5, "#a4602f", 0.85);
+    }
     if (expr === "eating") s += E(68, 108, 11.5, 8, "#ff6f8e", 0, 'opacity=".35"') + E(132, 108, 11.5, 8, "#ff6f8e", 0, 'opacity=".35"');
-    s += L("M64 106 L67 110", "#fff", 1.6, 0.6) + L("M69 105 L72 109", "#fff", 1.6, 0.6);
+    if (cheeks === "rosy") s += L("M64 106 L67 110", "#fff", 1.6, 0.6) + L("M69 105 L72 109", "#fff", 1.6, 0.6);
     /* nose */
-    s += E(100, 102, 2.4, 1.5, S.d, 0, 'opacity=".9"');
+    if (face.nose === "button") s += L("M95.5 101 Q100 107 104.5 101", darken(S.d, 0.18), 2.6);
+    else if (face.nose === "line") s += L("M100.5 96 Q105 103 99 104.5", darken(S.d, 0.18), 2.4);
+    else s += E(100, 102, 2.4, 1.5, S.d, 0, 'opacity=".9"');
     /* eyes */
+    function ball(cx, rx, ry, cy) {
+      if (iris === OL) return E(cx, cy, rx, ry, OL, 0);
+      return E(cx, cy, rx, ry, iris, 2.2) + E(cx, cy + 0.8, rx * 0.46, ry * 0.5, OL, 0);
+    }
     function eyeOpen(cx, big) {
-      var rx = big ? 7.4 : 6.4;
-      var ry = big ? 9.4 : 8.2;
-      return E(cx, 94, rx, ry, OL, 0) + C(cx + 2.4, 90.6, big ? 3.2 : 2.8, "#fff", 0) + C(cx - 2.6, 98, 1.5, "#fff", 0, 'opacity=".9"');
+      if (kind === "smile") return L("M" + (cx - 8) + " 97 Q" + cx + " " + (big ? 83 : 86) + " " + (cx + 8) + " 97", iris, 4.2);
+      var out = cx < 100 ? -1 : 1;
+      if (kind === "gentle") {
+        var gx = big ? 8.2 : 7.4;
+        var gy = big ? 7 : 5.8;
+        return ball(cx, gx, gy, 95) + C(cx + 2.4, 93, big ? 2.6 : 2.2, "#fff", 0) + L("M" + (cx - 9) + " 91 Q" + cx + " 85 " + (cx + 9) + " 91", OL, 2.8);
+      }
+      var grow = kind === "big" ? 1.18 : 1;
+      var rx = (big ? 7.4 : 6.4) * grow;
+      var ry = (big ? 9.4 : 8.2) * grow;
+      var e = ball(cx, rx, ry, 94) + C(cx + 2.4, 90.6, (big ? 3.2 : 2.8) * grow, "#fff", 0) + C(cx - 2.6, 98, 1.5 * grow, "#fff", 0, 'opacity=".9"');
+      if (kind === "lashes") {
+        e += L("M" + (cx + out * 3) + " 86.6 L" + (cx + out * 6) + " 81", OL, 2.4) +
+          L("M" + (cx + out * 5.6) + " 89 L" + (cx + out * 11) + " 85", OL, 2.4) +
+          L("M" + (cx + out * 6.4) + " 92.5 L" + (cx + out * 12) + " 91", OL, 2.4);
+      }
+      return e;
     }
     function eyeStar(cx) {
-      return E(cx, 94, 7.6, 9.6, OL, 0) + sparkle(cx + 2.4, 90.4, 4.6, "#fff") + C(cx - 2.6, 98.4, 1.7, "#fff", 0) + C(cx + 3.6, 97.6, 1.1, "#fff", 0);
+      return ball(cx, 7.6, 9.6, 94) + sparkle(cx + 2.4, 90.4, 4.6, "#fff") + C(cx - 2.6, 98.4, 1.7, "#fff", 0) + C(cx + 3.6, 97.6, 1.1, "#fff", 0);
+    }
+    /* the player's own eyes, brows and mouth, used for the everyday expression */
+    function myEye(cx) {
+      return kind === "sparkle" ? eyeStar(cx) : eyeOpen(cx, false);
+    }
+    function myBrows() {
+      switch (face.brows) {
+        case "straight":
+          return L("M74 78 L90 77", bc, 2.8) + L("M110 77 L126 78", bc, 2.8);
+        case "high":
+          return L("M74 78 Q80 68 91 73", bc, 2.8) + L("M109 73 Q120 68 126 78", bc, 2.8);
+        case "thick":
+          return L("M73 79 Q82 73 91 77", bc, 4.8) + L("M109 77 Q118 73 127 79", bc, 4.8);
+        default:
+          return L("M74 79 Q82 75 90 78", bc, 2.6) + L("M110 78 Q118 75 126 79", bc, 2.6);
+      }
+    }
+    function myMouth() {
+      switch (face.mouth) {
+        case "grin":
+          return P("M88 106 Q100 108 112 106 Q108 122 100 122 Q92 122 88 106 Z", "#8f2d3a", 2.8) + E(100, 117.5, 5.4, 2.8, "#ff8fa3", 0) + R(93, 107.4, 14, 3.4, 1.4, "#fff", 0);
+        case "cat":
+          return L("M89 108 Q94.5 116 100 108 Q105.5 116 111 108", OL, 3);
+        case "small":
+          return E(100, 111.5, 4.2, 4.8, "#a8404c", 2.4);
+        case "tongue":
+          return P("M94 111 Q100 126 106 111 Z", "#ff7b95", 2.4) + L("M100 113 L100 118", "#e0566f", 1.4) + L("M90 108 Q100 116 110 108", OL, 3.2);
+        default:
+          return L("M91 108 Q100 118 109 108", OL, 3.2);
+      }
     }
     var eyes = "";
     var mouth = "";
@@ -956,7 +1048,7 @@
         s += sparkle(40, 70, 7, "#ffd23f") + sparkle(160, 76, 6, "#ffd23f");
         break;
       case "wink":
-        eyes = eyeOpen(82, false) + L("M110 95 Q118 86 126 95", OL, 3.8);
+        eyes = myEye(82) + L("M110 95 Q118 86 126 95", OL, 3.8);
         mouth = L("M91 109 Q100 119 109 109", OL, 3.2) + E(104, 114, 3.2, 2, "#ff8fa3", 0, 'opacity=".9"');
         brows = L("M74 79 Q82 75 90 78", bc, 2.6) + L("M111 76 Q118 72 126 76", bc, 2.6);
         break;
@@ -981,12 +1073,13 @@
         brows = L("M73 76 Q82 69 91 74", bc, 2.8) + L("M109 74 Q118 69 127 76", bc, 2.8);
         break;
       default:
-        eyes = eyeOpen(82, false) + eyeOpen(118, false);
-        mouth = L("M91 108 Q100 118 109 108", OL, 3.2);
-        brows = L("M74 79 Q82 75 90 78", bc, 2.6) + L("M110 78 Q118 75 126 79", bc, 2.6);
+        eyes = myEye(82) + myEye(118);
+        mouth = myMouth();
+        brows = myBrows();
     }
     /* open eyes blink gently (CSS animates .eyes-blink); closed eyes stay still */
-    if (expr !== "sleepy" && expr !== "eating") eyes = '<g class="eyes-blink" style="transform-origin:100px 94px">' + eyes + "</g>";
+    var shut = expr === "sleepy" || expr === "eating" || (kind === "smile" && expr !== "sparkle");
+    if (!shut) eyes = '<g class="eyes-blink" style="transform-origin:100px 94px">' + eyes + "</g>";
     return s + brows + eyes + mouth;
   }
 
@@ -1184,13 +1277,18 @@
     upper += out.back || "";
     upper += hp.back;
     if (part !== "head") {
-      upper += legSVG(-1, spec, legMode) + legSVG(1, spec, legMode);
+      var legs = legSVG(-1, spec, legMode, pc.lap) + legSVG(1, spec, legMode, pc.lap);
+      if (!pc.lap) upper += legs;
       /* neck: joins the head to the shoulders so the head never floats */
       if (!o.clothesOnly) upper += R(90, 124, 20, 30, 7, S.s, 3) + E(100, 146, 15, 5, S.d, 0, 'opacity=".5"');
-      upper += out.bottom || "";
+      /* sitting folds the skirt up into a lap, with the legs in front of it */
+      if (pc.lap && out.bottom) upper += '<g transform="translate(0 176) scale(1 .62) translate(0 -176)">' + out.bottom + "</g>";
+      else upper += out.bottom || "";
       upper += out.top || "";
       upper += out.front || "";
-      upper += armSVG(-1, pc.aL, spec) + armSVG(1, pc.aR, spec);
+      if (pc.lap) upper += legs;
+      if (pc.aL <= RAISED) upper += armSVG(-1, pc.aL, spec);
+      if (pc.aR <= RAISED) upper += armSVG(1, pc.aR, spec);
       upper += out.over || "";
       upper += ab.front;
     } else {
@@ -1198,7 +1296,7 @@
     }
     upper += hp.mid;
     if (part !== "body") {
-      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid);
+      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid, o.face);
       headG += hp.front;
       if (out.gear) headG += out.gear;
       if (o.npcHat) headG += o.npcHat;
@@ -1209,7 +1307,12 @@
     } else {
       if (!o.clothesOnly) upper += R(91, 128, 18, 18, 6, S.s, 0);
     }
-    if (part !== "head" && poseKey.indexOf("fish-") === 0 && pc.rod) upper += rodSVG(pc, spec);
+    var fishing = poseKey.indexOf("fish-") === 0 && !!pc.rod;
+    if (part !== "head") {
+      if (pc.aL > RAISED) upper += armSVG(-1, pc.aL, spec);
+      if (pc.aR > RAISED) upper += armSVG(1, pc.aR, spec, fishing);
+    }
+    if (part !== "head" && fishing) upper += rodSVG(pc, spec);
     return { defs: defsAcc.join(""), content: upper, pc: pc, poseKey: poseKey };
   }
 
@@ -1495,6 +1598,7 @@
       hairColor: opts.hairColor || "#6b3f2a",
       skinTone: opts.skinTone || "peach",
       expression: "happy",
+      face: opts.face,
       accessories: opts.accessories || {}
     };
     if (mode === "walk") {

@@ -50,7 +50,7 @@
     var d = D();
     var body = $("#settingsBody");
     if (!body) return;
-    var html = '<div class="set-player"><span class="set-face">' + (TT.faceSVG ? TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, head: d.accessories && d.accessories.head }, 56) : "") + "</span>" +
+    var html = '<div class="set-player"><span class="set-face">' + (TT.faceSVG ? TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, face: d.face, head: d.accessories && d.accessories.head }, 56) : "") + "</span>" +
       '<div class="set-who"><b>' + esc(d.playerName || "Player") + '</b><small>Playing now · 지금 놀고 있어요</small></div>' +
       '<button type="button" class="set-btn" data-set-act="switch">Switch player</button></div>';
     html += '<div class="set-list">';

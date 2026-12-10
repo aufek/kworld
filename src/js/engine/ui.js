@@ -87,7 +87,7 @@
   function anchorBubble(el) {
     if (!el) return;
     /* horizontal floor-corridor bubbles are positioned purely by CSS */
-    if (el.classList.contains("side-left") || el.classList.contains("side-right")) {
+    if (el.classList.contains("sky") || el.classList.contains("side-left") || el.classList.contains("side-right")) {
       if (el.style.left || el.style.bottom || el.style.top) {
         el.style.left = "";
         el.style.top = "";
@@ -273,6 +273,7 @@
         hair: d.hair,
         hairColor: d.hairColor,
         skinTone: d.skinTone,
+        face: d.face,
         expression: d.expression,
         accessories: d.accessories,
         pose: mode || d.pose,
@@ -280,6 +281,8 @@
         height: h
       });
     });
+    /* asleep in a real bed, she is drawn into the bed instead */
+    if (TT.scenes && TT.scenes.home && TT.scenes.home.syncBed) TT.scenes.home.syncBed();
     renderPlayerChip();
   }
 
@@ -289,7 +292,7 @@
     if (!btn || !d || !TT.faceSVG) return;
     btn.innerHTML =
       '<span class="chip-face">' +
-      TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, head: d.accessories && d.accessories.head }, 32) +
+      TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, face: d.face, head: d.accessories && d.accessories.head }, 32) +
       '</span><span class="chip-name"></span>';
     btn.querySelector(".chip-name").textContent = d.playerName || "Player";
     btn.setAttribute("aria-label", "Playing as " + (d.playerName || "Player") + ". Open settings.");
@@ -322,9 +325,7 @@
 
   function updateQuestBadge() {
     if (!TT.state || !TT.QUESTS) return;
-    var claimable = TT.QUESTS.QUESTS.filter(function (q) {
-      return !TT.state.data.questClaimed[q.id] && (TT.state.data.questProgress[q.progressKey] || 0) >= q.target;
-    }).length;
+    var claimable = TT.state.activeQuests().filter(TT.state.questReady).length;
     var badge = $("#questBadge");
     if (badge) {
       badge.hidden = !claimable;

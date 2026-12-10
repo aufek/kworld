@@ -1617,51 +1617,57 @@ body.labels-off #storeShowcase .name {
   transition: left 0.9s ease-in-out, bottom 0.9s ease-in-out;
 }
 /* equipment poses: positions are percentages so they scale with the stage */
-#playChar.at-slide {
-  left: 20%;
-  bottom: 56%;
-}
+/* Where she sits is worked out from the equipment drawing (playground.js).
+   The moving rides use the same angles and timing as the drawing. */
 #playChar.slide-down {
-  animation: charSlide 1.1s cubic-bezier(0.45, 0, 0.7, 1) forwards;
-  transition: none;
+  animation: charSlide 1.3s cubic-bezier(0.45, 0, 0.75, 1) forwards;
 }
 @keyframes charSlide {
-  0% { left: 20%; bottom: 56%; transform: var(--base-tf, translateX(-50%)) rotate(0deg); }
-  15% { left: 19%; bottom: 55%; transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
-  100% { left: 7%; bottom: 34%; transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
+  0% { left: var(--x0); bottom: var(--y0); transform: var(--base-tf, translateX(-50%)) rotate(0deg); }
+  22% { left: var(--x1); bottom: var(--y1); transform: var(--base-tf, translateX(-50%)) rotate(-14deg); }
+  100% { left: var(--x2); bottom: var(--y2); transform: var(--base-tf, translateX(-50%)) rotate(-14deg); }
 }
 #playChar.at-swing {
-  left: 48.5%;
-  bottom: 40%;
-  transition: none;
-  transform-origin: 50% -90%;
   animation: charSwing 1.7s ease-in-out infinite;
 }
 @keyframes charSwing {
-  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-22deg); }
-  50% { transform: var(--base-tf, translateX(-50%)) rotate(22deg); }
+  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
+  50% { transform: var(--base-tf, translateX(-50%)) rotate(24deg); }
 }
 #playChar.at-seesaw {
-  left: 20%;
-  bottom: 14%;
   animation: charSeesaw 1.5s ease-in-out infinite;
 }
 @keyframes charSeesaw {
-  0%, 100% { bottom: 12%; }
-  50% { bottom: 21%; }
-}
-#playChar.at-sandbox {
-  left: 63%;
-  bottom: 11%;
+  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-13deg); }
+  50% { transform: var(--base-tf, translateX(-50%)) rotate(13deg); }
 }
 #playChar.at-tramp,
 #playChar.jumping {
-  left: 85%;
   animation: trampJump 0.9s ease-in-out infinite;
 }
 @keyframes trampJump {
-  0%, 100% { bottom: 39%; }
-  50% { bottom: 66%; }
+  0%, 100% { bottom: var(--y0); }
+  50% { bottom: var(--y1); }
+}
+/* asleep in the bed: the bed's own drawing shows her */
+#homeChar.in-bed { visibility: hidden; }
+.bed-head .char-shadow { display: none; }
+
+/* the words stay up in the sky so they never cover her or the rides */
+#scenePlayground .bubble.sky { top: 66px; bottom: auto; } /* below the pop-up messages */
+#scenePlayground .bubble.sky::after { display: none; }
+
+/* no floating shadow while she is up on something */
+#playChar.at-slide .char-shadow,
+#playChar.at-swing .char-shadow,
+#playChar.at-seesaw .char-shadow,
+#playChar.at-tramp .char-shadow {
+  display: none;
+}
+/* the ride she is on must not grow under the mouse and slip out from under her */
+#scenePlayground [id^="equip"].ridden {
+  transform: none;
+  filter: none;
 }
 
 /* ==========================================================

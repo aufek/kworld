@@ -444,7 +444,20 @@
   }
 
   var FURN = {
-    bed: function () {
+    /* o.sleeper is her head and hair: she lies on the pillow, under the quilt */
+    bed: function (o) {
+      var tucked = "";
+      if (o && o.sleeper) {
+        var quilt = "M10 77 Q24 71 40 70 C54 69 60 59 78 59 C96 59 102 70 110 74 L110 94 Q60 100 10 94 Z";
+        tucked =
+          '<g transform="rotate(-14 40 55)"><g transform="translate(2 17) scale(.38)">' + o.sleeper + "</g></g>" +
+          P(quilt, "#ff9ec0", 3) +
+          clip(quilt, R(14, 82, 24, 14, 0, "#ffc6dc", 0) + R(62, 82, 24, 14, 0, "#ffc6dc", 0) + R(38, 68, 24, 14, 0, "#ffb3cf", 0) + R(86, 68, 24, 14, 0, "#ffb3cf", 0)) +
+          P(quilt, "none", 3) +
+          L("M13 78 Q26 73 40 72 C54 71 60 62 78 62 C94 62 101 71 108 75", "#fff", 4) +
+          ST(54, 86, 5, "#fff6b0", 1.2) + ST(84, 74, 5, "#fff6b0", 1.2) + ST(100, 88, 4, "#fff6b0", 1.2) +
+          '<g class="zzz" font-family="Fredoka, Nunito, sans-serif" font-weight="700" fill="#7a8fe0"><text x="66" y="42" font-size="15">Z</text><text x="78" y="30" font-size="12">z</text><text x="88" y="20" font-size="9">z</text></g>';
+      }
       return (
         shadow(60, 112, 54) +
         R(14, 30, 92, 66, 12, WOOD, 3) + R(20, 36, 80, 28, 7, WOOD_L, 2.4) + L("M26 42 Q60 38 94 42", "#fff", 3, 0.4) +
@@ -453,7 +466,8 @@
         R(22, 52, 40, 22, 11, "#ffe3ee", 3) + L("M30 58 Q42 54 54 58", "#fff", 2.4, 0.8) +
         clip("M10 74 Q60 66 110 74 L110 94 L10 94 Z", R(0, 60, 120, 40, 0, "#ff9ec0", 0) + R(10, 80, 25, 14, 0, "#ffc6dc", 0) + R(60, 80, 25, 14, 0, "#ffc6dc", 0) + R(35, 66, 25, 14, 0, "#ffb3cf", 0) + R(85, 66, 25, 14, 0, "#ffb3cf", 0)) +
         P("M10 74 Q60 64 110 74 L110 94 Q60 100 10 94 Z", "none", 3) + ST(30, 86, 5, "#fff6b0", 1.2) + ST(72, 76, 5, "#fff6b0", 1.2) + ST(96, 88, 4, "#fff6b0", 1.2) +
-        P("M10 76 Q60 68 110 76 L110 84 Q60 76 10 84Z", "#fff", 2.4)
+        P("M10 76 Q60 68 110 76 L110 84 Q60 76 10 84Z", "#fff", 2.4) +
+        tucked
       );
     },
     table: function () {

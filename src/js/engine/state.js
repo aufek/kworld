@@ -28,6 +28,7 @@
       hair: "long",
       hairColor: "#6b3f2a",
       skinTone: "peach",
+      face: { eyes: "round", eyeColor: "dark", brows: "soft", nose: "tiny", mouth: "smile", cheeks: "rosy" },
       expression: "happy",
       accessories: { head: null, face: null, back: null },
       charSize: 1,
@@ -66,6 +67,8 @@
       discoveredWords: {},
       questProgress: {},
       questClaimed: {},
+      /* progress of the missions on offer right now; others wait their turn */
+      missionRuns: null,
       visitedPlaces: { home: true },
       lastKo: "안녕하세요!",
       lastEn: "Hello! Tap anything to hear Korean.",
@@ -130,6 +133,7 @@
       hair: data.hair,
       hairColor: data.hairColor,
       skinTone: data.skinTone,
+      face: data.face,
       expression: data.expression,
       accessories: data.accessories,
       charSize: data.charSize,
@@ -161,6 +165,7 @@
       discoveredWords: data.discoveredWords,
       questProgress: data.questProgress,
       questClaimed: data.questClaimed,
+      missionRuns: data.missionRuns,
       visitedPlaces: data.visitedPlaces,
       atPlace: data.atPlace,
       soundMode: data.soundMode,
@@ -439,7 +444,7 @@
         try {
           var lp = JSON.parse(legacy);
           if (lp && typeof lp === "object") {
-            look = { outfit: lp.outfit, hair: lp.hair, hairColor: lp.hairColor, skinTone: lp.skinTone };
+            look = { outfit: lp.outfit, hair: lp.hair, hairColor: lp.hairColor, skinTone: lp.skinTone, face: lp.face };
             if (lp.gender === "boy" || lp.gender === "girl") gender = lp.gender;
             if (typeof lp.playerName === "string") name = lp.playerName;
           }
@@ -474,7 +479,8 @@
       outfit: opts.outfit || GENDER_DEFAULTS[g].outfit,
       hair: opts.hair || GENDER_DEFAULTS[g].hair,
       hairColor: opts.hairColor || "#6b3f2a",
-      skinTone: opts.skinTone || "peach"
+      skinTone: opts.skinTone || "peach",
+      face: TT.DATA.cleanFace(opts.face)
     };
   }
 
@@ -507,6 +513,7 @@
       data.gender = p.gender;
       data.skinTone = p.look.skinTone;
       data.hairColor = p.look.hairColor;
+      data.face = TT.DATA.cleanFace(p.look.face);
       save();
     } else {
       try {
@@ -517,6 +524,7 @@
           sd.gender = p.gender;
           sd.skinTone = p.look.skinTone;
           sd.hairColor = p.look.hairColor;
+          sd.face = p.look.face;
           localStorage.setItem(p.key, JSON.stringify(sd));
         }
       } catch (e) {}
@@ -541,12 +549,12 @@
   function syncProfileSnapshot() {
     var p = currentId && findPlayer(currentId);
     if (!p) return;
-    var snap = JSON.stringify([data.playerName || p.name, data.gender, data.outfit, data.hair, data.hairColor, data.skinTone, data.accessories && data.accessories.head]);
+    var snap = JSON.stringify([data.playerName || p.name, data.gender, data.outfit, data.hair, data.hairColor, data.skinTone, data.face, data.accessories && data.accessories.head]);
     if (snap === lastProfileSnap) return;
     lastProfileSnap = snap;
     p.name = data.playerName || p.name;
     p.gender = data.gender === "boy" ? "boy" : "girl";
-    p.look = { outfit: data.outfit, hair: data.hair, hairColor: data.hairColor, skinTone: data.skinTone, head: (data.accessories && data.accessories.head) || null };
+    p.look = { outfit: data.outfit, hair: data.hair, hairColor: data.hairColor, skinTone: data.skinTone, face: TT.DATA.cleanFace(data.face), head: (data.accessories && data.accessories.head) || null };
     writeProfiles();
   }
 
@@ -565,13 +573,14 @@
 
   function applyProfileDefaults(d, p) {
     if (!p) return;
-    var look = lookFor({ gender: p.gender, outfit: p.look && p.look.outfit, hair: p.look && p.look.hair, hairColor: p.look && p.look.hairColor, skinTone: p.look && p.look.skinTone });
+    var look = lookFor({ gender: p.gender, outfit: p.look && p.look.outfit, hair: p.look && p.look.hair, hairColor: p.look && p.look.hairColor, skinTone: p.look && p.look.skinTone, face: p.look && p.look.face });
     d.playerName = p.name;
     d.gender = p.gender;
     d.outfit = look.outfit;
     d.hair = look.hair;
     d.hairColor = look.hairColor;
     d.skinTone = look.skinTone;
+    d.face = look.face;
     d.ownedOutfits = Object.assign({}, d.ownedOutfits);
     d.ownedOutfits[look.outfit] = true;
     d.ownedHair = Object.assign({}, d.ownedHair);
@@ -640,9 +649,9 @@
     data.ownedHair = Object.assign({ long: true }, data.ownedHair || {});
     data.ownedPets = Object.assign({ dragon: true }, data.ownedPets || {});
     data.ownedWallpapers = Object.assign({ blossom: true, sky: true }, data.ownedWallpapers || {});
-    if (!Array.isArray(data.activePets) || !data.activePets.length) {
-      data.activePets = ["dragon"];
-    }
+    /* an empty list is a real choice: no pets out */
+    if (!Array.isArray(data.activePets)) data.activePets = ["dragon"];
+    data.face = TT.DATA.cleanFace(data.face);
     if (!Array.isArray(data.placedItems)) data.placedItems = [];
     if (!Array.isArray(data.bakedCakes)) data.bakedCakes = [];
     ["ownedAccessories", "ownedFurniture", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
@@ -681,6 +690,7 @@
     });
 
     sanitizeWithCatalog();
+    syncMissions();
     save();
   }
 
@@ -725,6 +735,7 @@
       rom: rom || (existing && existing.rom) || "",
       count: ((existing && existing.count) || 0) + 1
     };
+    missionEvent("discover_words", key);
     if (isNew) {
       setQuestProgress("discover_words", Object.keys(data.discoveredWords).length);
       emit("word-discovered", data.discoveredWords[key]);
@@ -746,19 +757,90 @@
     if (!key) return;
     var inc = typeof amount === "number" ? amount : 1;
     data.questProgress[key] = (data.questProgress[key] || 0) + inc;
+    activeQuests().forEach(function (q) {
+      if (q.progressKey === key && !q.distinct && !q.total) runOf(q).n += inc;
+    });
     save();
     emit("quests", data.questProgress);
   }
 
-  function claimQuest(id) {
-    if (!TT.QUESTS || !TT.QUESTS.QUESTS) return 0;
-    var q = TT.QUESTS.QUESTS.find(function (item) {
-      return item.id === id;
+  /* ---------- missions ----------
+     Each category is a queue. Only its first unclaimed mission is on offer,
+     and only that one counts what she does. The next one starts from zero
+     after the reward is collected. */
+  function activeQuests() {
+    var Q = TT.QUESTS;
+    if (!Q) return [];
+    var out = [];
+    Q.CATEGORIES.forEach(function (c) {
+      for (var i = 0; i < Q.QUESTS.length; i++) {
+        var q = Q.QUESTS[i];
+        if (q.category === c.id && !data.questClaimed[q.id]) {
+          out.push(q);
+          return;
+        }
+      }
     });
-    if (!q || data.questClaimed[id]) return 0;
-    var prog = data.questProgress[q.progressKey] || 0;
-    if (prog < q.target) return 0;
+    return out;
+  }
+
+  function runOf(q) {
+    if (!data.missionRuns) data.missionRuns = {};
+    var run = data.missionRuns[q.id];
+    if (!run) run = data.missionRuns[q.id] = { n: 0, seen: {} };
+    if (!run.seen) run.seen = {};
+    return run;
+  }
+
+  /* "different things" goals (places, rides, letters, words) */
+  function missionEvent(key, thing) {
+    var changed = false;
+    activeQuests().forEach(function (q) {
+      if (!q.distinct || q.progressKey !== key) return;
+      var run = runOf(q);
+      if (run.seen[thing] || run.n >= q.target) return;
+      run.seen[thing] = true;
+      run.n += 1;
+      changed = true;
+    });
+    if (!changed) return;
+    save();
+    emit("quests", data.questProgress);
+  }
+
+  function questProgressOf(q) {
+    var n;
+    if (q.total) n = data.questProgress[q.progressKey] || 0;
+    else n = (data.missionRuns && data.missionRuns[q.id] && data.missionRuns[q.id].n) || 0;
+    /* nobody left to adopt: don't leave her stuck on a pet mission */
+    if (q.progressKey === "adopt_pet" && TT.DATA && TT.DATA.PETS) {
+      var left = Object.keys(TT.DATA.PETS).some(function (k) { return !data.ownedPets[k]; });
+      if (!left) n = q.target;
+    }
+    return Math.min(n, q.target);
+  }
+
+  function questReady(q) {
+    return !data.questClaimed[q.id] && questProgressOf(q) >= q.target;
+  }
+
+  /* a save from before missions queued up keeps what it had done on the
+     missions she can see */
+  function syncMissions() {
+    if (data.missionRuns && typeof data.missionRuns === "object") return;
+    data.missionRuns = {};
+    activeQuests().forEach(function (q) {
+      runOf(q).n = Math.min(data.questProgress[q.progressKey] || 0, q.target);
+    });
+  }
+
+  function claimQuest(id) {
+    var q = activeQuests().filter(function (item) {
+      return item.id === id;
+    })[0];
+    if (!q || !questReady(q)) return 0;
     data.questClaimed[id] = true;
+    if (data.missionRuns) delete data.missionRuns[id];
     addCoins(q.rewardCoins || 5);
     save();
     emit("quests", data.questProgress);
@@ -881,6 +963,10 @@
     setQuestProgress: setQuestProgress,
     bumpQuest: bumpQuest,
     claimQuest: claimQuest,
+    activeQuests: activeQuests,
+    questProgressOf: questProgressOf,
+    questReady: questReady,
+    missionEvent: missionEvent,
     getPlacedItems: getPlacedItems,
     isFurniturePlaced: isFurniturePlaced,
     placeFurniture: placeFurniture,

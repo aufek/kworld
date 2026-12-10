@@ -773,15 +773,25 @@ try {
   await sleep(250);
   const wordCount = await cdp.eval(`Object.keys(TT.state.data.discoveredWords).length`);
   assert(wordCount >= 5, `Expected discovered words >= 5, got ${wordCount}`);
+  // one mission per category is on offer; finish the town one
+  const missionBefore = await cdp.eval(`(() => {
+    const list = TT.state.activeQuests();
+    const town = list.find(q => q.category === 'town');
+    TT.state.bumpQuest(town.progressKey, town.target);
+    return { count: list.length, categories: new Set(list.map(q => q.category)).size, townId: town.id };
+  })()`);
+  assert(missionBefore.count === 3 && missionBefore.categories === 3, "Expected one active mission in each of 3 categories");
   await cdp.eval(`document.querySelector('#modalTabs [data-tab="quests"]').click()`);
   await sleep(250);
   const claimedRes = await cdp.eval(`(() => {
     const before = TT.state.data.coins;
     const claim = document.querySelector('#modalBody .claim-btn');
     if (claim) claim.click();
-    return { hadClaim: !!claim, before, after: TT.state.data.coins };
+    const next = TT.state.activeQuests().find(q => q.category === 'town');
+    return { hadClaim: !!claim, before, after: TT.state.data.coins, nextId: next && next.id, nextReady: !!(next && TT.state.questReady(next)) };
   })()`);
   assert(claimedRes.hadClaim && claimedRes.after > claimedRes.before, "Should have a claimable quest that awards coins");
+  assert(claimedRes.nextId && claimedRes.nextId !== missionBefore.townId && !claimedRes.nextReady, "Collecting a reward should bring up the next, unfinished mission");
 
   await cdp.eval(`document.querySelector('#modalTabs [data-tab="stickers"]').click()`);
   await sleep(250);

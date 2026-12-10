@@ -11,8 +11,9 @@
 
   var TABS = [
     { id: "outfits", label: '<span class="lbl-full">👗 Outfits</span><span class="lbl-short">👗 Outfits</span>' },
-    { id: "accessories", label: '<span class="lbl-full">👑 Accessories</span><span class="lbl-short">👑 Extras</span>' },
-    { id: "look", label: '<span class="lbl-full">✨ Look &amp; Size</span><span class="lbl-short">✨ Look</span>' },
+    { id: "accessories", label: '<span class="lbl-full">👑 Extras</span><span class="lbl-short">👑 Extras</span>' },
+    { id: "face", label: '<span class="lbl-full">😊 Face</span><span class="lbl-short">😊 Face</span>' },
+    { id: "look", label: '<span class="lbl-full">✨ Look</span><span class="lbl-short">✨ Look</span>' },
     { id: "pets", label: '<span class="lbl-full">🐾 Pets</span><span class="lbl-short">🐾 Pets</span>' }
   ];
   var SIZES = [0.75, 0.9, 1, 1.15, 1.3];
@@ -23,6 +24,7 @@
   ];
 
   var tab = "outfits";
+  var facePart = null;
   var inited = false;
 
   function save() {
@@ -110,6 +112,7 @@
     grid.innerHTML = "";
     if (tab === "outfits") gridOutfits(grid);
     else if (tab === "accessories") gridAccessories(grid);
+    else if (tab === "face") gridFace(grid);
     else if (tab === "look") gridLook(grid);
     else gridPets(grid);
   }
@@ -189,6 +192,35 @@
     if (!keys.length) {
       grid.appendChild(note("No accessories yet! 👑 Crowns, bows, glasses and fairy wings are waiting at the Clothing Shop.", "Visit Clothing Shop", "clothing"));
     }
+  }
+
+  function gridFace(grid) {
+    var host = fullRow("face-picker");
+    grid.appendChild(host);
+    TT.facePicker.render(host, {
+      part: facePart,
+      look: function () {
+        return D();
+      },
+      get: function () {
+        return D().face;
+      },
+      set: function (face) {
+        var d = D();
+        d.face = face;
+        d.expression = "happy"; /* so the new face is the one showing */
+        save();
+        TT.ui.refreshCharacters();
+        TT.ui.bounce($("#closetChar"));
+      },
+      onPart: function (p) {
+        facePart = p;
+      },
+      say: function (ko, en, rom) {
+        TT.audio.playSFX("pop");
+        TT.ui.sayName(ko, en, rom);
+      }
+    });
   }
 
   function gridLook(grid) {
@@ -286,6 +318,18 @@
   function gridPets(grid) {
     var d = D();
     var keys = ownedKeys(d.ownedPets, TT.DATA.PETS);
+    var none = card('<span style="font-size:40px;line-height:62px">🚫</span>', "동물 없음", "No pets out", !d.activePets.length);
+    none.dataset.key = "none";
+    none.addEventListener("click", function () {
+      TT.ui.sayName("동물 없음", "No pets out", "dongmul eopseum");
+      d.activePets = [];
+      TT.audio.playSFX("pop");
+      TT.ui.toast("No pets out. They're all resting.", "good");
+      save();
+      renderGrid();
+      renderDock();
+    });
+    grid.appendChild(none);
     keys.forEach(function (key) {
       var p = TT.DATA.PETS[key];
       var active = d.activePets.indexOf(key) >= 0;
@@ -294,10 +338,6 @@
       c.addEventListener("click", function () {
         TT.ui.sayName(p.ko, p.name, p.rom);
         if (active) {
-          if (d.activePets.length <= 1) {
-            TT.ui.toast("At least one pet stays home with you!", "warn");
-            return;
-          }
           d.activePets = d.activePets.filter(function (k) {
             return k !== key;
           });

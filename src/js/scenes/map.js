@@ -278,6 +278,7 @@
         hair: d.hair,
         hairColor: d.hairColor,
         skinTone: d.skinTone,
+        face: d.face,
         accessories: d.accessories,
         width: width
       });

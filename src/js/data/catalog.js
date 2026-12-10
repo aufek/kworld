@@ -252,7 +252,63 @@
     { key: "luckybottle", name: "Wish Bottle", ko: "행운 병", rom: "haengun byeong", coins: 14, rarity: "Rare", color: "#8fd9c4" }
   ];
 
+  /* The parts of her face the player can choose. The part name is the Korean
+     word for that bit of the face, so picking also teaches it. */
+  var FACE_PARTS = [
+    { id: "eyes", ko: "눈", en: "Eyes", rom: "nun", options: [
+      { id: "round", ko: "동그란 눈", en: "Round eyes", rom: "donggeuran nun" },
+      { id: "big", ko: "큰 눈", en: "Big eyes", rom: "keun nun" },
+      { id: "lashes", ko: "긴 속눈썹", en: "Long lashes", rom: "gin songnunsseop" },
+      { id: "gentle", ko: "순한 눈", en: "Gentle eyes", rom: "sunhan nun" },
+      { id: "smile", ko: "웃는 눈", en: "Smiling eyes", rom: "unneun nun" },
+      { id: "sparkle", ko: "반짝이는 눈", en: "Sparkly eyes", rom: "banjjagineun nun" }
+    ] },
+    { id: "eyeColor", ko: "눈 색깔", en: "Eye color", rom: "nun saekkkal", options: [
+      { id: "dark", ko: "검은색", en: "Black", rom: "geomeunsaek", hex: "#3d2c29" },
+      { id: "brown", ko: "갈색", en: "Brown", rom: "galsaek", hex: "#9a5f2c" },
+      { id: "blue", ko: "파란색", en: "Blue", rom: "paransaek", hex: "#2f86d6" },
+      { id: "green", ko: "초록색", en: "Green", rom: "choroksaek", hex: "#2f9d63" },
+      { id: "purple", ko: "보라색", en: "Purple", rom: "borasaek", hex: "#8257cf" }
+    ] },
+    { id: "brows", ko: "눈썹", en: "Eyebrows", rom: "nunsseop", options: [
+      { id: "soft", ko: "둥근 눈썹", en: "Round brows", rom: "dunggeun nunsseop" },
+      { id: "straight", ko: "일자 눈썹", en: "Straight brows", rom: "ilja nunsseop" },
+      { id: "high", ko: "올라간 눈썹", en: "Raised brows", rom: "ollagan nunsseop" },
+      { id: "thick", ko: "진한 눈썹", en: "Bold brows", rom: "jinhan nunsseop" }
+    ] },
+    { id: "nose", ko: "코", en: "Nose", rom: "ko", options: [
+      { id: "tiny", ko: "작은 코", en: "Tiny nose", rom: "jageun ko" },
+      { id: "button", ko: "동그란 코", en: "Button nose", rom: "donggeuran ko" },
+      { id: "line", ko: "오뚝한 코", en: "Pointy nose", rom: "ottukan ko" }
+    ] },
+    { id: "mouth", ko: "입", en: "Mouth", rom: "ip", options: [
+      { id: "smile", ko: "미소", en: "Smile", rom: "miso" },
+      { id: "grin", ko: "활짝 웃는 입", en: "Big grin", rom: "hwaljjak unneun ip" },
+      { id: "cat", ko: "고양이 입", en: "Kitty mouth", rom: "goyangi ip" },
+      { id: "small", ko: "작은 입", en: "Little O", rom: "jageun ip" },
+      { id: "tongue", ko: "메롱", en: "Tongue out", rom: "merong" }
+    ] },
+    { id: "cheeks", ko: "볼", en: "Cheeks", rom: "bol", options: [
+      { id: "rosy", ko: "분홍 볼", en: "Rosy", rom: "bunhong bol" },
+      { id: "freckles", ko: "주근깨", en: "Freckles", rom: "jugeunkkae" },
+      { id: "hearts", ko: "하트 볼", en: "Hearts", rom: "hateu bol" },
+      { id: "plain", ko: "맨 볼", en: "Plain", rom: "maen bol" }
+    ] }
+  ];
+  var FACE_DEFAULT = { eyes: "round", eyeColor: "dark", brows: "soft", nose: "tiny", mouth: "smile", cheeks: "rosy" };
+  /* a complete, valid face whatever was saved */
+  function cleanFace(face) {
+    var out = {};
+    FACE_PARTS.forEach(function (p) {
+      var v = face && face[p.id];
+      out[p.id] = p.options.some(function (o) { return o.id === v; }) ? v : FACE_DEFAULT[p.id];
+    });
+    return out;
+  }
+
   TT.DATA = {
+    FACE_PARTS: FACE_PARTS,
+    cleanFace: cleanFace,
     SKIN_TONES: SKIN_TONES,
     EXPRESSIONS: EXPRESSIONS,
     OUTFITS: OUTFITS,

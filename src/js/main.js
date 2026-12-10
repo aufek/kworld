@@ -63,6 +63,7 @@
       data.atPlace = place;
     }
     data.visitedPlaces[place] = true;
+    TT.state.missionEvent("visit_places", place);
     TT.state.setQuestProgress("visit_places", Object.keys(data.visitedPlaces).length);
 
     var tabHome = $("#tabHome");

@@ -265,6 +265,15 @@
     return $("#homeChar");
   }
 
+  /* keep all of her inside the walls (left is where her middle goes) */
+  function insideX(x) {
+    var el = charEl();
+    var scene = $("#sceneHome");
+    var half = el && scene && scene.clientWidth ? (el.offsetWidth / 2 / scene.clientWidth) * 100 : 6;
+    half = Math.max(6, half);
+    return clamp(x, half, 100 - half);
+  }
+
   function placeChar(xPct, bottomPct, save) {
     var d = D();
     var el = charEl();
@@ -353,7 +362,7 @@
     ) return;
     var r = scene.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    var x = clamp(((e.clientX - r.left) / r.width) * 100, 6, 94);
+    var x = insideX(((e.clientX - r.left) / r.width) * 100);
     var bottom = clamp((1 - (e.clientY - r.top) / r.height) * 100, FLOOR_MIN, FLOOR_MAX);
     poseToken++;
     var p = D().pose;
@@ -405,11 +414,63 @@
     });
   }
 
+  /* ---------- tucked into bed ---------- */
+  /* On a real bed she is drawn into the bed itself: head on its pillow, under
+     its quilt. (A nap on the floor brings its own pillow and blanket.) */
+  function sleeperSVG() {
+    var d = D();
+    return TT.art
+      .renderCharacter({
+        outfit: d.outfit,
+        hair: d.hair,
+        hairColor: d.hairColor,
+        skinTone: d.skinTone,
+        face: d.face,
+        accessories: { head: null, face: d.accessories && d.accessories.face, back: null },
+        expression: "sleepy",
+        part: "head",
+        pose: "stand",
+        width: 200,
+        height: 260
+      })
+      .replace('class="char-svg pose-stand"', 'class="bed-head"');
+  }
+
+  function syncBed() {
+    var ch = charEl();
+    var layer = $("#homeItemsLayer");
+    var scene = $("#sceneHome");
+    if (!ch || !layer || !scene || !scene.classList.contains("on")) return;
+    var bed = null;
+    if (D().pose === "sleep" && !ch.getAttribute("data-pose-mode")) {
+      var seat = seatUnderChar();
+      if (seat && seat.f.interactive === "bed") bed = seat.el;
+    }
+    Array.prototype.forEach.call(layer.children, function (el) {
+      if (el.dataset.key !== "bed") return;
+      if (el !== bed && !el.classList.contains("occupied")) return;
+      el.classList.toggle("occupied", el === bed);
+      updateItemArt(el, "bed", el === bed ? sleeperSVG() : null);
+    });
+    ch.classList.toggle("in-bed", !!bed);
+  }
+
+  /* she gets up and steps down in front of the bed */
+  function wakeUp() {
+    if (D().pose !== "sleep") return;
+    poseToken++;
+    standUp();
+    var el = charEl();
+    var x = parseFloat(el.style.left) || 50;
+    var b = parseFloat(el.style.bottom) || FLOOR_MIN;
+    walkChar(x, clamp(b - 12, FLOOR_MIN, FLOOR_MAX));
+  }
+
   /* put her feet back on the floor: she drops straight down and lands */
   function landOnFloor(animate) {
     var el = charEl();
     if (!el) return;
-    var cx = clamp(parseFloat(el.style.left) || 50, 5, 95);
+    var cx = insideX(parseFloat(el.style.left) || 50);
     var b = parseFloat(el.style.bottom);
     if (isNaN(b)) b = 5;
     var land = clamp(b, FLOOR_MIN, FLOOR_MAX);
@@ -495,8 +556,8 @@
   }
 
   /* ---------- placed furniture ---------- */
-  function itemSvg(key, size) {
-    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel });
+  function itemSvg(key, size, sleeper) {
+    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel, sleeper: sleeper });
   }
 
   function itemCenter(el) {
@@ -508,12 +569,12 @@
     };
   }
 
-  function updateItemArt(el, key) {
+  function updateItemArt(el, key, sleeper) {
     var svg = el.querySelector("svg");
     var size = parseFloat(el.style.width) || itemSize(key);
     if (!svg) return;
     var tmp = document.createElement("div");
-    tmp.innerHTML = itemSvg(key, size);
+    tmp.innerHTML = itemSvg(key, size, sleeper);
     var fresh = tmp.firstChild;
     if (fresh) svg.parentNode.replaceChild(fresh, svg);
   }
@@ -541,6 +602,7 @@
       layer.appendChild(el);
       wireItem(el, it, f, size);
     });
+    syncBed();
   }
 
   function wireItem(el, it, f, size) {
@@ -594,17 +656,22 @@
     if (it.key === "cushion") act = "sofa";
     switch (act) {
       case "bed":
+        /* tapping the bed she is asleep in wakes her up */
+        if (el.classList.contains("occupied")) {
+          wakeUp();
+          TT.ui.bubbleSay($("#bubbleHome"), "좋은 아침", "Good morning!", "joeun achim");
+          break;
+        }
         poseToken++;
         var myTok = poseToken;
         D().pose = "sleep";
+        /* speak once she is in bed, so the bubble sits above her and not on her */
         seatCharAt(el, size, 0.78, function () {
-          if (poseToken !== myTok) return;
-          TT.ui.floaty("sceneHome", '<span style="font-size:26px">💤</span>', (parseFloat(charEl().style.left) || 50) + 6, 38);
+          if (poseToken === myTok) TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
         });
         TT.ui.refreshCharacters();
-        TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
         TT.state.later(function () {
-          if (poseToken === myTok && D().pose === "sleep") standUp();
+          if (poseToken === myTok) wakeUp();
         }, 7000);
         break;
       case "sofa":
@@ -1071,6 +1138,7 @@
     onLeave: onLeave,
     refresh: refresh,
     renderItems: renderItems,
+    syncBed: syncBed,
     renderBackdrop: renderBackdrop,
     dropFromBag: dropFromBag
   };

@@ -733,3 +733,100 @@
 }
 /* My Shop: goods sit on the shelf instead of hovering over it */
 #shelfGoods { padding-bottom: 2px; }
+/* characters and pets keep their size right up to the walls (an absolute box
+   near the right edge would otherwise shrink to fit and squeeze them) */
+[data-char-slot],
+.home-pet,
+#storeKeeper,
+#schoolTeacher,
+#bakeryChef,
+#customer {
+  width: max-content;
+}
+[data-char-slot] > svg,
+.home-pet > svg,
+#storeKeeper > svg,
+#schoolTeacher > svg,
+#bakeryChef > svg,
+#customer > svg {
+  flex: none;
+}
+.home-pet > svg { max-width: none; }
+
+/* shop category buttons sit centred over the things they switch */
+#storeCategoryTabs {
+  left: 18.5%;
+  right: 208px;
+  width: fit-content;
+  max-width: calc(81.5% - 208px);
+  margin-left: auto;
+  margin-right: auto;
+}
+#sceneStore.cart-collapsed #storeCategoryTabs { right: 172px; max-width: calc(81.5% - 172px); }
+@media (max-width: 600px) {
+  #storeCategoryTabs,
+  #sceneStore.cart-collapsed #storeCategoryTabs { left: 8px; right: 98px; max-width: calc(100% - 106px); }
+  #storeCategoryTabs { border-radius: 18px; gap: 2px; padding: 3px; }
+  #storeCategoryTabs > button { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 auto; min-width: 58px; min-height: 40px; padding: 2px 3px; border-radius: 14px; font-size: 10px; line-height: 1.15; }
+  #storeCategoryTabs .tab-ico { font-size: 15px; }
+  #sceneCloset .face-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #sceneCloset .face-option .face-close { height: 52px; }
+}
+
+/* ---------- making a player ---------- */
+.start-card.start-form { width: min(780px, 100%); }
+.start-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 10px; }
+.start-step { min-height: 36px; padding: 3px 14px; border: 2px solid var(--line-strong); border-radius: 999px; background: #fff; font: 700 14px var(--font-head); color: var(--ink); }
+.start-step i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(61, 44, 41, 0.1); font-style: normal; }
+.start-step.on { border-color: var(--ink); background: var(--pink); color: #fff; }
+.start-step:disabled { opacity: 0.5; }
+.start-stage { min-height: 372px; display: flex; flex-direction: column; justify-content: center; }
+.start-form .f-actions { justify-content: center; }
+.name-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 102px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 22px; background: #fffdf8; text-align: center; }
+.name-text { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; min-height: 60px; }
+.name-block { padding: 0 4px; border: 0; border-radius: 12px; background: transparent; font: 700 44px/1.25 var(--font-head); color: var(--ink); }
+.name-empty { font: 700 16px var(--font-body); color: var(--ink-soft); }
+.name-rom { min-height: 20px; font: italic 700 15px var(--font-body); color: var(--pink); }
+.name-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.name-hear { min-height: 46px; padding: 6px 18px; border: 3px solid var(--ink); border-radius: 999px; background: var(--sky); color: #fff; font: 700 16px var(--font-head); box-shadow: 0 4px 0 #2f8fd6; }
+.name-hear:disabled { background: #e7d8cf; color: var(--ink-soft); box-shadow: none; }
+.name-hear.big { align-self: center; min-height: 58px; margin-top: 16px; padding: 8px 28px; font-size: 20px; }
+.start-alt { min-height: 46px; padding: 4px 16px; border: 2px solid var(--line-strong); border-radius: 999px; background: #fff; font: 700 15px var(--font-head); color: var(--ink); }
+.start-alt:disabled { opacity: 0.45; }
+.kb-row { display: grid; gap: 6px; margin-bottom: 8px; }
+.kb-row.consonants { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.kb-row.vowels { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.kb-key { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; padding: 2px 0; border: 2px solid var(--ink); border-radius: 14px; color: var(--ink); line-height: 1.05; box-shadow: 0 3px 0 rgba(61, 44, 41, 0.2); }
+.kb-key.con { background: #dcf1ff; }
+.kb-key.vow { background: #ffe8c9; }
+.kb-key b { font: 700 24px var(--font-head); }
+.kb-key small { font: 700 11px var(--font-body); color: var(--ink-soft); }
+.kb-key:active { transform: translateY(3px); box-shadow: none; }
+body.rom-off .kb-key small { display: none; }
+.name-confirm { display: flex; flex-direction: column; text-align: center; }
+.name-ask { margin: 0 0 12px; font: 700 24px var(--font-head); }
+.name-ask small { display: block; font: 700 14px var(--font-body); color: var(--ink-soft); }
+.name-confirm .name-block { font-size: 60px; }
+
+/* ---------- choosing a face ---------- */
+.face-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 5px; margin-bottom: 8px; }
+.face-part { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 2px; border: 2px solid var(--line-strong); border-radius: 14px; background: #fff; color: var(--ink); line-height: 1.1; }
+.face-part b { font: 700 15px var(--font-head); white-space: nowrap; }
+.face-part small { font: 700 10px var(--font-body); color: var(--ink-soft); }
+.face-part.on { border-color: var(--ink); background: var(--pink); color: #fff; }
+.face-part.on small { color: #fff; }
+.face-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.face-option { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 2px; border: 3px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); }
+.face-option .face-close { width: 76px; height: 60px; max-width: 100%; overflow: hidden; }
+.face-option span { font: 700 12.5px var(--font-head); }
+.face-option.on { border-color: var(--ink); background: var(--pink-soft); }
+@media (max-width: 640px) {
+  .start-stage { min-height: 0; }
+  .start-steps { gap: 4px; flex-wrap: nowrap; }
+  .start-step { min-height: 34px; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
+  .start-form .form-preview svg { width: 96px; height: 125px; }
+  .face-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .face-part { min-height: 42px; }
+  .name-block { font-size: 34px; }
+  .name-confirm .name-block { font-size: 44px; }
+}

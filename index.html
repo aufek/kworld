@@ -2809,51 +2809,57 @@ body.labels-off #storeShowcase .name {
   transition: left 0.9s ease-in-out, bottom 0.9s ease-in-out;
 }
 /* equipment poses: positions are percentages so they scale with the stage */
-#playChar.at-slide {
-  left: 20%;
-  bottom: 56%;
-}
+/* Where she sits is worked out from the equipment drawing (playground.js).
+   The moving rides use the same angles and timing as the drawing. */
 #playChar.slide-down {
-  animation: charSlide 1.1s cubic-bezier(0.45, 0, 0.7, 1) forwards;
-  transition: none;
+  animation: charSlide 1.3s cubic-bezier(0.45, 0, 0.75, 1) forwards;
 }
 @keyframes charSlide {
-  0% { left: 20%; bottom: 56%; transform: var(--base-tf, translateX(-50%)) rotate(0deg); }
-  15% { left: 19%; bottom: 55%; transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
-  100% { left: 7%; bottom: 34%; transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
+  0% { left: var(--x0); bottom: var(--y0); transform: var(--base-tf, translateX(-50%)) rotate(0deg); }
+  22% { left: var(--x1); bottom: var(--y1); transform: var(--base-tf, translateX(-50%)) rotate(-14deg); }
+  100% { left: var(--x2); bottom: var(--y2); transform: var(--base-tf, translateX(-50%)) rotate(-14deg); }
 }
 #playChar.at-swing {
-  left: 48.5%;
-  bottom: 40%;
-  transition: none;
-  transform-origin: 50% -90%;
   animation: charSwing 1.7s ease-in-out infinite;
 }
 @keyframes charSwing {
-  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-22deg); }
-  50% { transform: var(--base-tf, translateX(-50%)) rotate(22deg); }
+  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-24deg); }
+  50% { transform: var(--base-tf, translateX(-50%)) rotate(24deg); }
 }
 #playChar.at-seesaw {
-  left: 20%;
-  bottom: 14%;
   animation: charSeesaw 1.5s ease-in-out infinite;
 }
 @keyframes charSeesaw {
-  0%, 100% { bottom: 12%; }
-  50% { bottom: 21%; }
-}
-#playChar.at-sandbox {
-  left: 63%;
-  bottom: 11%;
+  0%, 100% { transform: var(--base-tf, translateX(-50%)) rotate(-13deg); }
+  50% { transform: var(--base-tf, translateX(-50%)) rotate(13deg); }
 }
 #playChar.at-tramp,
 #playChar.jumping {
-  left: 85%;
   animation: trampJump 0.9s ease-in-out infinite;
 }
 @keyframes trampJump {
-  0%, 100% { bottom: 39%; }
-  50% { bottom: 66%; }
+  0%, 100% { bottom: var(--y0); }
+  50% { bottom: var(--y1); }
+}
+/* asleep in the bed: the bed's own drawing shows her */
+#homeChar.in-bed { visibility: hidden; }
+.bed-head .char-shadow { display: none; }
+
+/* the words stay up in the sky so they never cover her or the rides */
+#scenePlayground .bubble.sky { top: 66px; bottom: auto; } /* below the pop-up messages */
+#scenePlayground .bubble.sky::after { display: none; }
+
+/* no floating shadow while she is up on something */
+#playChar.at-slide .char-shadow,
+#playChar.at-swing .char-shadow,
+#playChar.at-seesaw .char-shadow,
+#playChar.at-tramp .char-shadow {
+  display: none;
+}
+/* the ride she is on must not grow under the mouse and slip out from under her */
+#scenePlayground [id^="equip"].ridden {
+  transform: none;
+  filter: none;
 }
 
 /* ==========================================================
@@ -6342,6 +6348,104 @@ body.phone .brand small {
 }
 /* My Shop: goods sit on the shelf instead of hovering over it */
 #shelfGoods { padding-bottom: 2px; }
+/* characters and pets keep their size right up to the walls (an absolute box
+   near the right edge would otherwise shrink to fit and squeeze them) */
+[data-char-slot],
+.home-pet,
+#storeKeeper,
+#schoolTeacher,
+#bakeryChef,
+#customer {
+  width: max-content;
+}
+[data-char-slot] > svg,
+.home-pet > svg,
+#storeKeeper > svg,
+#schoolTeacher > svg,
+#bakeryChef > svg,
+#customer > svg {
+  flex: none;
+}
+.home-pet > svg { max-width: none; }
+
+/* shop category buttons sit centred over the things they switch */
+#storeCategoryTabs {
+  left: 18.5%;
+  right: 208px;
+  width: fit-content;
+  max-width: calc(81.5% - 208px);
+  margin-left: auto;
+  margin-right: auto;
+}
+#sceneStore.cart-collapsed #storeCategoryTabs { right: 172px; max-width: calc(81.5% - 172px); }
+@media (max-width: 600px) {
+  #storeCategoryTabs,
+  #sceneStore.cart-collapsed #storeCategoryTabs { left: 8px; right: 98px; max-width: calc(100% - 106px); }
+  #storeCategoryTabs { border-radius: 18px; gap: 2px; padding: 3px; }
+  #storeCategoryTabs > button { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 1 auto; min-width: 58px; min-height: 40px; padding: 2px 3px; border-radius: 14px; font-size: 10px; line-height: 1.15; }
+  #storeCategoryTabs .tab-ico { font-size: 15px; }
+  #sceneCloset .face-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #sceneCloset .face-option .face-close { height: 52px; }
+}
+
+/* ---------- making a player ---------- */
+.start-card.start-form { width: min(780px, 100%); }
+.start-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 10px; }
+.start-step { min-height: 36px; padding: 3px 14px; border: 2px solid var(--line-strong); border-radius: 999px; background: #fff; font: 700 14px var(--font-head); color: var(--ink); }
+.start-step i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(61, 44, 41, 0.1); font-style: normal; }
+.start-step.on { border-color: var(--ink); background: var(--pink); color: #fff; }
+.start-step:disabled { opacity: 0.5; }
+.start-stage { min-height: 372px; display: flex; flex-direction: column; justify-content: center; }
+.start-form .f-actions { justify-content: center; }
+.name-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 102px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 22px; background: #fffdf8; text-align: center; }
+.name-text { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; min-height: 60px; }
+.name-block { padding: 0 4px; border: 0; border-radius: 12px; background: transparent; font: 700 44px/1.25 var(--font-head); color: var(--ink); }
+.name-empty { font: 700 16px var(--font-body); color: var(--ink-soft); }
+.name-rom { min-height: 20px; font: italic 700 15px var(--font-body); color: var(--pink); }
+.name-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.name-hear { min-height: 46px; padding: 6px 18px; border: 3px solid var(--ink); border-radius: 999px; background: var(--sky); color: #fff; font: 700 16px var(--font-head); box-shadow: 0 4px 0 #2f8fd6; }
+.name-hear:disabled { background: #e7d8cf; color: var(--ink-soft); box-shadow: none; }
+.name-hear.big { align-self: center; min-height: 58px; margin-top: 16px; padding: 8px 28px; font-size: 20px; }
+.start-alt { min-height: 46px; padding: 4px 16px; border: 2px solid var(--line-strong); border-radius: 999px; background: #fff; font: 700 15px var(--font-head); color: var(--ink); }
+.start-alt:disabled { opacity: 0.45; }
+.kb-row { display: grid; gap: 6px; margin-bottom: 8px; }
+.kb-row.consonants { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.kb-row.vowels { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.kb-key { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; padding: 2px 0; border: 2px solid var(--ink); border-radius: 14px; color: var(--ink); line-height: 1.05; box-shadow: 0 3px 0 rgba(61, 44, 41, 0.2); }
+.kb-key.con { background: #dcf1ff; }
+.kb-key.vow { background: #ffe8c9; }
+.kb-key b { font: 700 24px var(--font-head); }
+.kb-key small { font: 700 11px var(--font-body); color: var(--ink-soft); }
+.kb-key:active { transform: translateY(3px); box-shadow: none; }
+body.rom-off .kb-key small { display: none; }
+.name-confirm { display: flex; flex-direction: column; text-align: center; }
+.name-ask { margin: 0 0 12px; font: 700 24px var(--font-head); }
+.name-ask small { display: block; font: 700 14px var(--font-body); color: var(--ink-soft); }
+.name-confirm .name-block { font-size: 60px; }
+
+/* ---------- choosing a face ---------- */
+.face-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 5px; margin-bottom: 8px; }
+.face-part { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 2px; border: 2px solid var(--line-strong); border-radius: 14px; background: #fff; color: var(--ink); line-height: 1.1; }
+.face-part b { font: 700 15px var(--font-head); white-space: nowrap; }
+.face-part small { font: 700 10px var(--font-body); color: var(--ink-soft); }
+.face-part.on { border-color: var(--ink); background: var(--pink); color: #fff; }
+.face-part.on small { color: #fff; }
+.face-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.face-option { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 2px; border: 3px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); }
+.face-option .face-close { width: 76px; height: 60px; max-width: 100%; overflow: hidden; }
+.face-option span { font: 700 12.5px var(--font-head); }
+.face-option.on { border-color: var(--ink); background: var(--pink-soft); }
+@media (max-width: 640px) {
+  .start-stage { min-height: 0; }
+  .start-steps { gap: 4px; flex-wrap: nowrap; }
+  .start-step { min-height: 34px; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
+  .start-form .form-preview svg { width: 96px; height: 125px; }
+  .face-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .face-part { min-height: 42px; }
+  .name-block { font-size: 34px; }
+  .name-confirm .name-block { font-size: 44px; }
+}
+
 </style>
 </head>
 <body>
@@ -6503,7 +6607,7 @@ body.phone .brand small {
       <button class="equip" id="equipTrampoline" aria-label="Trampoline"></button>
       <div id="butterfliesLayer"></div>
       <div class="actor" id="playChar" data-char-slot data-bw="76" data-bh="100" aria-label="Your character playing"></div>
-      <div class="bubble" id="bubblePlay" data-anchor="#playChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble sky" id="bubblePlay" data-anchor="#playChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
     </section>
 
     <!-- BAKERY -->
@@ -6875,7 +6979,63 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     { key: "luckybottle", name: "Wish Bottle", ko: "행운 병", rom: "haengun byeong", coins: 14, rarity: "Rare", color: "#8fd9c4" }
   ];
 
+  /* The parts of her face the player can choose. The part name is the Korean
+     word for that bit of the face, so picking also teaches it. */
+  var FACE_PARTS = [
+    { id: "eyes", ko: "눈", en: "Eyes", rom: "nun", options: [
+      { id: "round", ko: "동그란 눈", en: "Round eyes", rom: "donggeuran nun" },
+      { id: "big", ko: "큰 눈", en: "Big eyes", rom: "keun nun" },
+      { id: "lashes", ko: "긴 속눈썹", en: "Long lashes", rom: "gin songnunsseop" },
+      { id: "gentle", ko: "순한 눈", en: "Gentle eyes", rom: "sunhan nun" },
+      { id: "smile", ko: "웃는 눈", en: "Smiling eyes", rom: "unneun nun" },
+      { id: "sparkle", ko: "반짝이는 눈", en: "Sparkly eyes", rom: "banjjagineun nun" }
+    ] },
+    { id: "eyeColor", ko: "눈 색깔", en: "Eye color", rom: "nun saekkkal", options: [
+      { id: "dark", ko: "검은색", en: "Black", rom: "geomeunsaek", hex: "#3d2c29" },
+      { id: "brown", ko: "갈색", en: "Brown", rom: "galsaek", hex: "#9a5f2c" },
+      { id: "blue", ko: "파란색", en: "Blue", rom: "paransaek", hex: "#2f86d6" },
+      { id: "green", ko: "초록색", en: "Green", rom: "choroksaek", hex: "#2f9d63" },
+      { id: "purple", ko: "보라색", en: "Purple", rom: "borasaek", hex: "#8257cf" }
+    ] },
+    { id: "brows", ko: "눈썹", en: "Eyebrows", rom: "nunsseop", options: [
+      { id: "soft", ko: "둥근 눈썹", en: "Round brows", rom: "dunggeun nunsseop" },
+      { id: "straight", ko: "일자 눈썹", en: "Straight brows", rom: "ilja nunsseop" },
+      { id: "high", ko: "올라간 눈썹", en: "Raised brows", rom: "ollagan nunsseop" },
+      { id: "thick", ko: "진한 눈썹", en: "Bold brows", rom: "jinhan nunsseop" }
+    ] },
+    { id: "nose", ko: "코", en: "Nose", rom: "ko", options: [
+      { id: "tiny", ko: "작은 코", en: "Tiny nose", rom: "jageun ko" },
+      { id: "button", ko: "동그란 코", en: "Button nose", rom: "donggeuran ko" },
+      { id: "line", ko: "오뚝한 코", en: "Pointy nose", rom: "ottukan ko" }
+    ] },
+    { id: "mouth", ko: "입", en: "Mouth", rom: "ip", options: [
+      { id: "smile", ko: "미소", en: "Smile", rom: "miso" },
+      { id: "grin", ko: "활짝 웃는 입", en: "Big grin", rom: "hwaljjak unneun ip" },
+      { id: "cat", ko: "고양이 입", en: "Kitty mouth", rom: "goyangi ip" },
+      { id: "small", ko: "작은 입", en: "Little O", rom: "jageun ip" },
+      { id: "tongue", ko: "메롱", en: "Tongue out", rom: "merong" }
+    ] },
+    { id: "cheeks", ko: "볼", en: "Cheeks", rom: "bol", options: [
+      { id: "rosy", ko: "분홍 볼", en: "Rosy", rom: "bunhong bol" },
+      { id: "freckles", ko: "주근깨", en: "Freckles", rom: "jugeunkkae" },
+      { id: "hearts", ko: "하트 볼", en: "Hearts", rom: "hateu bol" },
+      { id: "plain", ko: "맨 볼", en: "Plain", rom: "maen bol" }
+    ] }
+  ];
+  var FACE_DEFAULT = { eyes: "round", eyeColor: "dark", brows: "soft", nose: "tiny", mouth: "smile", cheeks: "rosy" };
+  /* a complete, valid face whatever was saved */
+  function cleanFace(face) {
+    var out = {};
+    FACE_PARTS.forEach(function (p) {
+      var v = face && face[p.id];
+      out[p.id] = p.options.some(function (o) { return o.id === v; }) ? v : FACE_DEFAULT[p.id];
+    });
+    return out;
+  }
+
   TT.DATA = {
+    FACE_PARTS: FACE_PARTS,
+    cleanFace: cleanFace,
     SKIN_TONES: SKIN_TONES,
     EXPRESSIONS: EXPRESSIONS,
     OUTFITS: OUTFITS,
@@ -7766,7 +7926,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       id: "discover_15_words",
       title: "Korean Word Collector",
       ko: "단어 수집가",
-      desc: "Discover 15 Korean words in your Word Book.",
+      desc: "Tap around town and hear 15 different Korean words.",
       progressKey: "discover_words",
       target: 15,
       rewardCoins: 15,
@@ -7871,8 +8031,33 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     { id: "superstar", ko: "슈퍼스타", en: "Superstar", rom: "syupeoseuta", desc: "You shine the brightest!" }
   ];
 
+  /* Three queues of missions, easiest first. One mission per category is on
+     offer at a time. */
+  var CATEGORIES = [
+    { id: "town", icon: "🏡", ko: "마을", en: "Town", ids: ["sell_3", "place_2_furniture", "buy_outfit", "bake_cake", "visit_6_places", "earn_50_coins", "bakery_orders", "sell_10"] },
+    { id: "korean", icon: "📚", ko: "한국어", en: "Korean", ids: ["learn_5_letters", "build_3_syllables", "quiz_3", "match_game", "discover_15_words"] },
+    { id: "fun", icon: "🌳", ko: "놀이", en: "Play", ids: ["feed_ducks", "play_playground", "catch_2_fish", "adopt_pet", "beach_treasure", "angler_5", "collect_3_pets", "collect_stickers"] }
+  ];
+  var ordered = [];
+  CATEGORIES.forEach(function (c) {
+    c.ids.forEach(function (id) {
+      QUESTS.forEach(function (q) {
+        if (q.id !== id) return;
+        q.category = c.id;
+        ordered.push(q);
+      });
+    });
+  });
+  QUESTS.forEach(function (q) {
+    /* counts different things, not repeats */
+    if (["visit_places", "playground_rides", "learn_letters", "discover_words"].indexOf(q.progressKey) >= 0) q.distinct = true;
+    /* a collection: what she already has counts */
+    if (q.progressKey === "stickers_count") q.total = true;
+  });
+
   TT.QUESTS = {
-    QUESTS: QUESTS,
+    CATEGORIES: CATEGORIES,
+    QUESTS: ordered,
     STICKERS: STICKERS
   };
 })();
@@ -8649,7 +8834,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   /* ---------- poses ---------- */
   var POSES = {
     stand: { aL: 10, aR: 10, leg: "stand" },
-    sit: { aL: 22, aR: 22, leg: "sit", dy: 20 },
+    sit: { aL: 22, aR: 22, leg: "sit", dy: 20, lap: true },
+    /* sliding: legs out in front (to the left), arms up */
+    slide: { aL: 130, aR: 130, leg: "slide", dy: 20, lap: true },
     lie: { aL: 14, aR: 14, leg: "stand", lie: true },
     sleep: { aL: 12, aR: 12, leg: "stand", lie: true, sleep: true },
     wave: { aL: 10, aR: 150, leg: "stand" },
@@ -8715,14 +8902,19 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   /* ---------- parts ---------- */
-  function legSVG(side, spec, mode) {
+  /* lap: she is sitting, so the leg comes out from the front of her lap */
+  function legSVG(side, spec, mode, lap) {
     var hx = side < 0 ? 89 : 111;
+    var hy = lap ? 202 : 190;
     var ex = hx;
     var ey = 234;
     var rot = 0;
     if (mode === "sit") {
-      ex = hx + side * 24;
-      ey = 218;
+      ex = hx + side * (lap ? 22 : 24);
+      ey = lap ? 224 : 218;
+    } else if (mode === "slide") {
+      ex = hx - 42;
+      ey = side < 0 ? 212 : 224;
     } else if (mode === "tuck") {
       ex = hx + side * 12;
       ey = 224;
@@ -8733,29 +8925,38 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var skin = spec.skin;
     var s = '<g class="leg ' + (side < 0 ? "leg-l" : "leg-r") + '" style="transform-origin:' + hx + 'px 192px">';
     if (!spec.clothesOnly) {
-      s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
-      s += '<line x1="' + hx + '" y1="190" x2="' + ex + '" y2="' + ey + '" stroke="' + skin + '" stroke-width="12" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + ex + '" y2="' + ey + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + ex + '" y2="' + ey + '" stroke="' + skin + '" stroke-width="12" stroke-linecap="round"/>';
     }
     var o = spec.out;
     var sx = mode === "sit" ? ex + side * 5 : ex + side * 2;
     var sy = mode === "sit" ? ey + 4 : ey + 8;
     var sr = mode === "sit" ? side * 25 : 0;
+    if (mode === "slide") {
+      sx = ex - 4;
+      sy = ey + 3;
+      sr = 28;
+    }
     if (o.legC) {
       var cx2 = hx + (ex - hx) * 0.8;
-      var cy2 = 190 + (ey - 190) * 0.8;
-      s += '<line x1="' + hx + '" y1="190" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + OL + '" stroke-width="18.5" stroke-linecap="round"/>';
-      s += '<line x1="' + hx + '" y1="190" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + o.legC + '" stroke-width="14.5" stroke-linecap="round"/>';
-      s += '<line x1="' + f(hx + (ex - hx) * 0.74) + '" y1="' + f(190 + (ey - 190) * 0.74) + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + (o.legCuff || darken(o.legC, 0.15)) + '" stroke-width="15" stroke-linecap="butt" opacity=".9"/>';
+      var cy2 = hy + (ey - hy) * 0.8;
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + OL + '" stroke-width="18.5" stroke-linecap="round"/>';
+      s += '<line x1="' + hx + '" y1="' + hy + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + o.legC + '" stroke-width="14.5" stroke-linecap="round"/>';
+      s += '<line x1="' + f(hx + (ex - hx) * 0.74) + '" y1="' + f(hy + (ey - hy) * 0.74) + '" x2="' + f(cx2) + '" y2="' + f(cy2) + '" stroke="' + (o.legCuff || darken(o.legC, 0.15)) + '" stroke-width="15" stroke-linecap="butt" opacity=".9"/>';
     }
     if (o.sock && !o.boot) {
       var sx1 = hx + (ex - hx) * 0.78;
-      var sy1 = 190 + (ey - 190) * 0.78;
+      var sy1 = hy + (ey - hy) * 0.78;
       s += '<line x1="' + f(sx1) + '" y1="' + f(sy1) + '" x2="' + ex + '" y2="' + ey + '" stroke="' + o.sock + '" stroke-width="12.5" stroke-linecap="round"/>';
     }
     if (o.boot) {
       s += E(sx + side * 1, sy - 2, 12.5, 7.5, o.boot, 3, 'transform="rotate(' + sr + " " + sx + " " + sy + ')"');
       s += R(ex - 9.5, ey - 14, 19, 19, 5, o.boot, 3, 'transform="rotate(' + (mode === "sit" ? side * -35 : 0) + " " + ex + " " + ey + ')"');
       s += L("M" + (ex - 6) + " " + (ey - 8) + " L" + (ex - 6) + " " + (ey - 1), "#fff", 2.2, 0.5);
+    } else if (lap && mode === "sit") {
+      /* the soles point at us, which is what says "sitting down" */
+      s += E(sx, sy, 11, 12, o.shoe || "#d9576f", 3);
+      s += E(sx, sy + 1, 6, 7, "#fff", 0, 'opacity=".55"');
     } else {
       s += E(sx, sy, 12.5, 7.5, o.shoe || "#d9576f", 3, 'transform="rotate(' + sr + " " + sx + " " + sy + ')"');
       s += E(sx - side * 3, sy - 2.5, 4.5, 1.8, "#fff", 0, 'opacity=".45" transform="rotate(' + sr + " " + sx + " " + sy + ')"');
@@ -8770,9 +8971,20 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     return s + "</g>";
   }
 
-  function armSVG(side, ang, spec) {
+  /* an arm above shoulder height has to be drawn over the head and hair, or it
+     disappears behind them */
+  var RAISED = 95;
+
+  function armSVG(side, ang, spec, holding) {
     var sx = side < 0 ? 74 : 126;
     var sy = 148;
+    /* raised arms reach out in a V, a little longer, so the hands clear her
+       face; a hand holding the fishing rod stays exactly where the rod is */
+    var reach = 0;
+    if (ang > RAISED && !holding) {
+      ang = Math.min(ang, 130);
+      reach = 9;
+    }
     var rot = side < 0 ? ang : -ang;
     var o = spec.out;
     var sk = spec.skin;
@@ -8783,12 +8995,12 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     s += '<g transform="translate(' + sx + " " + sy + ") rotate(" + rot + ')">';
     var bareOff = spec.clothesOnly && !h.c;
     if (!bareOff) {
-      s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
-      s += '<line x1="0" y1="0" x2="0" y2="30" stroke="' + sk + '" stroke-width="12" stroke-linecap="round"/>';
-      s += C(0, 33, 8.5, hc, 3);
+      s += '<line x1="0" y1="0" x2="0" y2="' + (30 + reach) + '" stroke="' + OL + '" stroke-width="17" stroke-linecap="round"/>';
+      s += '<line x1="0" y1="0" x2="0" y2="' + (30 + reach) + '" stroke="' + sk + '" stroke-width="12" stroke-linecap="round"/>';
+      s += C(0, 33 + reach, 8.5, hc, 3);
     }
-    if (h.deco === "paw") s += C(0, 34.5, 3.4, "#f6c3b0", 0) + dots([[-3.6, 30.6], [0, 29], [3.6, 30.6]], 1.5, "#f6c3b0");
-    if (h.deco === "glove") s += R(-8, 22, 16, 5, 2, darken(hc, 0.15), 1.8);
+    if (h.deco === "paw") s += C(0, 34.5 + reach, 3.4, "#f6c3b0", 0) + dots([[-3.6, 30.6 + reach], [0, 29 + reach], [3.6, 30.6 + reach]], 1.5, "#f6c3b0");
+    if (h.deco === "glove") s += R(-8, 22 + reach, 16, 5, 2, darken(hc, 0.15), 1.8);
     if (sl.wide) {
       s += P("M-8 0 L8 0 C14 12 18 24 18 32 Q0 38 -18 32 C-18 24 -14 12 -8 0 Z", sl.c, 3);
       s += L("M-17 31 Q0 37 17 31", sl.cuff || "#fff3b0", 5);
@@ -8803,27 +9015,92 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     return s;
   }
 
-  function faceSVG(S, expr, browC, gid) {
+  /* eye colours; the default is the plain dark eye */
+  var IRIS = { dark: OL, brown: "#9a5f2c", blue: "#2f86d6", green: "#2f9d63", purple: "#8257cf" };
+
+  function faceSVG(S, expr, browC, gid, face) {
+    face = face || {};
+    var kind = face.eyes || "round";
+    var iris = IRIS[face.eyeColor] || OL;
     var s = "";
     /* ears */
     s += C(52, 96, 8, S.s, 3) + C(52, 96, 4, S.d, 0, 'opacity=".55"') + C(148, 96, 8, S.s, 3) + C(148, 96, 4, S.d, 0, 'opacity=".55"');
     /* face */
     s += E(100, 90, 49, 45, "url(#" + gid + ")", 3.2);
     /* cheeks */
+    var cheeks = face.cheeks || "rosy";
     var chOp = expr === "sleepy" ? 0.5 : expr === "eating" ? 0.85 : 0.62;
-    s += E(68, 107, 9, 6.5, S.b, 0, 'opacity="' + chOp + '"') + E(132, 107, 9, 6.5, S.b, 0, 'opacity="' + chOp + '"');
+    if (cheeks === "hearts") {
+      s += P(heartPath(68, 108, 6.5), "#ff6f8e", 0, 'opacity=".75"') + P(heartPath(132, 108, 6.5), "#ff6f8e", 0, 'opacity=".75"');
+    } else if (cheeks !== "plain") {
+      var soft = cheeks === "freckles" ? chOp * 0.55 : chOp;
+      s += E(68, 107, 9, 6.5, S.b, 0, 'opacity="' + soft + '"') + E(132, 107, 9, 6.5, S.b, 0, 'opacity="' + soft + '"');
+    }
+    if (cheeks === "freckles") {
+      s += dots([[63, 105], [69, 103], [72, 109], [66, 110], [128, 109], [131, 103], [137, 105], [134, 110]], 1.5, "#a4602f", 0.85);
+    }
     if (expr === "eating") s += E(68, 108, 11.5, 8, "#ff6f8e", 0, 'opacity=".35"') + E(132, 108, 11.5, 8, "#ff6f8e", 0, 'opacity=".35"');
-    s += L("M64 106 L67 110", "#fff", 1.6, 0.6) + L("M69 105 L72 109", "#fff", 1.6, 0.6);
+    if (cheeks === "rosy") s += L("M64 106 L67 110", "#fff", 1.6, 0.6) + L("M69 105 L72 109", "#fff", 1.6, 0.6);
     /* nose */
-    s += E(100, 102, 2.4, 1.5, S.d, 0, 'opacity=".9"');
+    if (face.nose === "button") s += L("M95.5 101 Q100 107 104.5 101", darken(S.d, 0.18), 2.6);
+    else if (face.nose === "line") s += L("M100.5 96 Q105 103 99 104.5", darken(S.d, 0.18), 2.4);
+    else s += E(100, 102, 2.4, 1.5, S.d, 0, 'opacity=".9"');
     /* eyes */
+    function ball(cx, rx, ry, cy) {
+      if (iris === OL) return E(cx, cy, rx, ry, OL, 0);
+      return E(cx, cy, rx, ry, iris, 2.2) + E(cx, cy + 0.8, rx * 0.46, ry * 0.5, OL, 0);
+    }
     function eyeOpen(cx, big) {
-      var rx = big ? 7.4 : 6.4;
-      var ry = big ? 9.4 : 8.2;
-      return E(cx, 94, rx, ry, OL, 0) + C(cx + 2.4, 90.6, big ? 3.2 : 2.8, "#fff", 0) + C(cx - 2.6, 98, 1.5, "#fff", 0, 'opacity=".9"');
+      if (kind === "smile") return L("M" + (cx - 8) + " 97 Q" + cx + " " + (big ? 83 : 86) + " " + (cx + 8) + " 97", iris, 4.2);
+      var out = cx < 100 ? -1 : 1;
+      if (kind === "gentle") {
+        var gx = big ? 8.2 : 7.4;
+        var gy = big ? 7 : 5.8;
+        return ball(cx, gx, gy, 95) + C(cx + 2.4, 93, big ? 2.6 : 2.2, "#fff", 0) + L("M" + (cx - 9) + " 91 Q" + cx + " 85 " + (cx + 9) + " 91", OL, 2.8);
+      }
+      var grow = kind === "big" ? 1.18 : 1;
+      var rx = (big ? 7.4 : 6.4) * grow;
+      var ry = (big ? 9.4 : 8.2) * grow;
+      var e = ball(cx, rx, ry, 94) + C(cx + 2.4, 90.6, (big ? 3.2 : 2.8) * grow, "#fff", 0) + C(cx - 2.6, 98, 1.5 * grow, "#fff", 0, 'opacity=".9"');
+      if (kind === "lashes") {
+        e += L("M" + (cx + out * 3) + " 86.6 L" + (cx + out * 6) + " 81", OL, 2.4) +
+          L("M" + (cx + out * 5.6) + " 89 L" + (cx + out * 11) + " 85", OL, 2.4) +
+          L("M" + (cx + out * 6.4) + " 92.5 L" + (cx + out * 12) + " 91", OL, 2.4);
+      }
+      return e;
     }
     function eyeStar(cx) {
-      return E(cx, 94, 7.6, 9.6, OL, 0) + sparkle(cx + 2.4, 90.4, 4.6, "#fff") + C(cx - 2.6, 98.4, 1.7, "#fff", 0) + C(cx + 3.6, 97.6, 1.1, "#fff", 0);
+      return ball(cx, 7.6, 9.6, 94) + sparkle(cx + 2.4, 90.4, 4.6, "#fff") + C(cx - 2.6, 98.4, 1.7, "#fff", 0) + C(cx + 3.6, 97.6, 1.1, "#fff", 0);
+    }
+    /* the player's own eyes, brows and mouth, used for the everyday expression */
+    function myEye(cx) {
+      return kind === "sparkle" ? eyeStar(cx) : eyeOpen(cx, false);
+    }
+    function myBrows() {
+      switch (face.brows) {
+        case "straight":
+          return L("M74 78 L90 77", bc, 2.8) + L("M110 77 L126 78", bc, 2.8);
+        case "high":
+          return L("M74 78 Q80 68 91 73", bc, 2.8) + L("M109 73 Q120 68 126 78", bc, 2.8);
+        case "thick":
+          return L("M73 79 Q82 73 91 77", bc, 4.8) + L("M109 77 Q118 73 127 79", bc, 4.8);
+        default:
+          return L("M74 79 Q82 75 90 78", bc, 2.6) + L("M110 78 Q118 75 126 79", bc, 2.6);
+      }
+    }
+    function myMouth() {
+      switch (face.mouth) {
+        case "grin":
+          return P("M88 106 Q100 108 112 106 Q108 122 100 122 Q92 122 88 106 Z", "#8f2d3a", 2.8) + E(100, 117.5, 5.4, 2.8, "#ff8fa3", 0) + R(93, 107.4, 14, 3.4, 1.4, "#fff", 0);
+        case "cat":
+          return L("M89 108 Q94.5 116 100 108 Q105.5 116 111 108", OL, 3);
+        case "small":
+          return E(100, 111.5, 4.2, 4.8, "#a8404c", 2.4);
+        case "tongue":
+          return P("M94 111 Q100 126 106 111 Z", "#ff7b95", 2.4) + L("M100 113 L100 118", "#e0566f", 1.4) + L("M90 108 Q100 116 110 108", OL, 3.2);
+        default:
+          return L("M91 108 Q100 118 109 108", OL, 3.2);
+      }
     }
     var eyes = "";
     var mouth = "";
@@ -8837,7 +9114,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         s += sparkle(40, 70, 7, "#ffd23f") + sparkle(160, 76, 6, "#ffd23f");
         break;
       case "wink":
-        eyes = eyeOpen(82, false) + L("M110 95 Q118 86 126 95", OL, 3.8);
+        eyes = myEye(82) + L("M110 95 Q118 86 126 95", OL, 3.8);
         mouth = L("M91 109 Q100 119 109 109", OL, 3.2) + E(104, 114, 3.2, 2, "#ff8fa3", 0, 'opacity=".9"');
         brows = L("M74 79 Q82 75 90 78", bc, 2.6) + L("M111 76 Q118 72 126 76", bc, 2.6);
         break;
@@ -8862,12 +9139,13 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         brows = L("M73 76 Q82 69 91 74", bc, 2.8) + L("M109 74 Q118 69 127 76", bc, 2.8);
         break;
       default:
-        eyes = eyeOpen(82, false) + eyeOpen(118, false);
-        mouth = L("M91 108 Q100 118 109 108", OL, 3.2);
-        brows = L("M74 79 Q82 75 90 78", bc, 2.6) + L("M110 78 Q118 75 126 79", bc, 2.6);
+        eyes = myEye(82) + myEye(118);
+        mouth = myMouth();
+        brows = myBrows();
     }
     /* open eyes blink gently (CSS animates .eyes-blink); closed eyes stay still */
-    if (expr !== "sleepy" && expr !== "eating") eyes = '<g class="eyes-blink" style="transform-origin:100px 94px">' + eyes + "</g>";
+    var shut = expr === "sleepy" || expr === "eating" || (kind === "smile" && expr !== "sparkle");
+    if (!shut) eyes = '<g class="eyes-blink" style="transform-origin:100px 94px">' + eyes + "</g>";
     return s + brows + eyes + mouth;
   }
 
@@ -9065,13 +9343,18 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     upper += out.back || "";
     upper += hp.back;
     if (part !== "head") {
-      upper += legSVG(-1, spec, legMode) + legSVG(1, spec, legMode);
+      var legs = legSVG(-1, spec, legMode, pc.lap) + legSVG(1, spec, legMode, pc.lap);
+      if (!pc.lap) upper += legs;
       /* neck: joins the head to the shoulders so the head never floats */
       if (!o.clothesOnly) upper += R(90, 124, 20, 30, 7, S.s, 3) + E(100, 146, 15, 5, S.d, 0, 'opacity=".5"');
-      upper += out.bottom || "";
+      /* sitting folds the skirt up into a lap, with the legs in front of it */
+      if (pc.lap && out.bottom) upper += '<g transform="translate(0 176) scale(1 .62) translate(0 -176)">' + out.bottom + "</g>";
+      else upper += out.bottom || "";
       upper += out.top || "";
       upper += out.front || "";
-      upper += armSVG(-1, pc.aL, spec) + armSVG(1, pc.aR, spec);
+      if (pc.lap) upper += legs;
+      if (pc.aL <= RAISED) upper += armSVG(-1, pc.aL, spec);
+      if (pc.aR <= RAISED) upper += armSVG(1, pc.aR, spec);
       upper += out.over || "";
       upper += ab.front;
     } else {
@@ -9079,7 +9362,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     }
     upper += hp.mid;
     if (part !== "body") {
-      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid);
+      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid, o.face);
       headG += hp.front;
       if (out.gear) headG += out.gear;
       if (o.npcHat) headG += o.npcHat;
@@ -9090,7 +9373,12 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     } else {
       if (!o.clothesOnly) upper += R(91, 128, 18, 18, 6, S.s, 0);
     }
-    if (part !== "head" && poseKey.indexOf("fish-") === 0 && pc.rod) upper += rodSVG(pc, spec);
+    var fishing = poseKey.indexOf("fish-") === 0 && !!pc.rod;
+    if (part !== "head") {
+      if (pc.aL > RAISED) upper += armSVG(-1, pc.aL, spec);
+      if (pc.aR > RAISED) upper += armSVG(1, pc.aR, spec, fishing);
+    }
+    if (part !== "head" && fishing) upper += rodSVG(pc, spec);
     return { defs: defsAcc.join(""), content: upper, pc: pc, poseKey: poseKey };
   }
 
@@ -9376,6 +9664,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hairColor: opts.hairColor || "#6b3f2a",
       skinTone: opts.skinTone || "peach",
       expression: "happy",
+      face: opts.face,
       accessories: opts.accessories || {}
     };
     if (mode === "walk") {
@@ -9882,7 +10171,20 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   var FURN = {
-    bed: function () {
+    /* o.sleeper is her head and hair: she lies on the pillow, under the quilt */
+    bed: function (o) {
+      var tucked = "";
+      if (o && o.sleeper) {
+        var quilt = "M10 77 Q24 71 40 70 C54 69 60 59 78 59 C96 59 102 70 110 74 L110 94 Q60 100 10 94 Z";
+        tucked =
+          '<g transform="rotate(-14 40 55)"><g transform="translate(2 17) scale(.38)">' + o.sleeper + "</g></g>" +
+          P(quilt, "#ff9ec0", 3) +
+          clip(quilt, R(14, 82, 24, 14, 0, "#ffc6dc", 0) + R(62, 82, 24, 14, 0, "#ffc6dc", 0) + R(38, 68, 24, 14, 0, "#ffb3cf", 0) + R(86, 68, 24, 14, 0, "#ffb3cf", 0)) +
+          P(quilt, "none", 3) +
+          L("M13 78 Q26 73 40 72 C54 71 60 62 78 62 C94 62 101 71 108 75", "#fff", 4) +
+          ST(54, 86, 5, "#fff6b0", 1.2) + ST(84, 74, 5, "#fff6b0", 1.2) + ST(100, 88, 4, "#fff6b0", 1.2) +
+          '<g class="zzz" font-family="Fredoka, Nunito, sans-serif" font-weight="700" fill="#7a8fe0"><text x="66" y="42" font-size="15">Z</text><text x="78" y="30" font-size="12">z</text><text x="88" y="20" font-size="9">z</text></g>';
+      }
       return (
         shadow(60, 112, 54) +
         R(14, 30, 92, 66, 12, WOOD, 3) + R(20, 36, 80, 28, 7, WOOD_L, 2.4) + L("M26 42 Q60 38 94 42", "#fff", 3, 0.4) +
@@ -9891,7 +10193,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         R(22, 52, 40, 22, 11, "#ffe3ee", 3) + L("M30 58 Q42 54 54 58", "#fff", 2.4, 0.8) +
         clip("M10 74 Q60 66 110 74 L110 94 L10 94 Z", R(0, 60, 120, 40, 0, "#ff9ec0", 0) + R(10, 80, 25, 14, 0, "#ffc6dc", 0) + R(60, 80, 25, 14, 0, "#ffc6dc", 0) + R(35, 66, 25, 14, 0, "#ffb3cf", 0) + R(85, 66, 25, 14, 0, "#ffb3cf", 0)) +
         P("M10 74 Q60 64 110 74 L110 94 Q60 100 10 94 Z", "none", 3) + ST(30, 86, 5, "#fff6b0", 1.2) + ST(72, 76, 5, "#fff6b0", 1.2) + ST(96, 88, 4, "#fff6b0", 1.2) +
-        P("M10 76 Q60 68 110 76 L110 84 Q60 76 10 84Z", "#fff", 2.4)
+        P("M10 76 Q60 68 110 76 L110 84 Q60 76 10 84Z", "#fff", 2.4) +
+        tucked
       );
     },
     table: function () {
@@ -12121,6 +12424,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hair: "long",
       hairColor: "#6b3f2a",
       skinTone: "peach",
+      face: { eyes: "round", eyeColor: "dark", brows: "soft", nose: "tiny", mouth: "smile", cheeks: "rosy" },
       expression: "happy",
       accessories: { head: null, face: null, back: null },
       charSize: 1,
@@ -12159,6 +12463,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       discoveredWords: {},
       questProgress: {},
       questClaimed: {},
+      /* progress of the missions on offer right now; others wait their turn */
+      missionRuns: null,
       visitedPlaces: { home: true },
       lastKo: "안녕하세요!",
       lastEn: "Hello! Tap anything to hear Korean.",
@@ -12223,6 +12529,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hair: data.hair,
       hairColor: data.hairColor,
       skinTone: data.skinTone,
+      face: data.face,
       expression: data.expression,
       accessories: data.accessories,
       charSize: data.charSize,
@@ -12254,6 +12561,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       discoveredWords: data.discoveredWords,
       questProgress: data.questProgress,
       questClaimed: data.questClaimed,
+      missionRuns: data.missionRuns,
       visitedPlaces: data.visitedPlaces,
       atPlace: data.atPlace,
       soundMode: data.soundMode,
@@ -12532,7 +12840,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         try {
           var lp = JSON.parse(legacy);
           if (lp && typeof lp === "object") {
-            look = { outfit: lp.outfit, hair: lp.hair, hairColor: lp.hairColor, skinTone: lp.skinTone };
+            look = { outfit: lp.outfit, hair: lp.hair, hairColor: lp.hairColor, skinTone: lp.skinTone, face: lp.face };
             if (lp.gender === "boy" || lp.gender === "girl") gender = lp.gender;
             if (typeof lp.playerName === "string") name = lp.playerName;
           }
@@ -12567,7 +12875,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       outfit: opts.outfit || GENDER_DEFAULTS[g].outfit,
       hair: opts.hair || GENDER_DEFAULTS[g].hair,
       hairColor: opts.hairColor || "#6b3f2a",
-      skinTone: opts.skinTone || "peach"
+      skinTone: opts.skinTone || "peach",
+      face: TT.DATA.cleanFace(opts.face)
     };
   }
 
@@ -12600,6 +12909,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       data.gender = p.gender;
       data.skinTone = p.look.skinTone;
       data.hairColor = p.look.hairColor;
+      data.face = TT.DATA.cleanFace(p.look.face);
       save();
     } else {
       try {
@@ -12610,6 +12920,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
           sd.gender = p.gender;
           sd.skinTone = p.look.skinTone;
           sd.hairColor = p.look.hairColor;
+          sd.face = p.look.face;
           localStorage.setItem(p.key, JSON.stringify(sd));
         }
       } catch (e) {}
@@ -12634,12 +12945,12 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   function syncProfileSnapshot() {
     var p = currentId && findPlayer(currentId);
     if (!p) return;
-    var snap = JSON.stringify([data.playerName || p.name, data.gender, data.outfit, data.hair, data.hairColor, data.skinTone, data.accessories && data.accessories.head]);
+    var snap = JSON.stringify([data.playerName || p.name, data.gender, data.outfit, data.hair, data.hairColor, data.skinTone, data.face, data.accessories && data.accessories.head]);
     if (snap === lastProfileSnap) return;
     lastProfileSnap = snap;
     p.name = data.playerName || p.name;
     p.gender = data.gender === "boy" ? "boy" : "girl";
-    p.look = { outfit: data.outfit, hair: data.hair, hairColor: data.hairColor, skinTone: data.skinTone, head: (data.accessories && data.accessories.head) || null };
+    p.look = { outfit: data.outfit, hair: data.hair, hairColor: data.hairColor, skinTone: data.skinTone, face: TT.DATA.cleanFace(data.face), head: (data.accessories && data.accessories.head) || null };
     writeProfiles();
   }
 
@@ -12658,13 +12969,14 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   function applyProfileDefaults(d, p) {
     if (!p) return;
-    var look = lookFor({ gender: p.gender, outfit: p.look && p.look.outfit, hair: p.look && p.look.hair, hairColor: p.look && p.look.hairColor, skinTone: p.look && p.look.skinTone });
+    var look = lookFor({ gender: p.gender, outfit: p.look && p.look.outfit, hair: p.look && p.look.hair, hairColor: p.look && p.look.hairColor, skinTone: p.look && p.look.skinTone, face: p.look && p.look.face });
     d.playerName = p.name;
     d.gender = p.gender;
     d.outfit = look.outfit;
     d.hair = look.hair;
     d.hairColor = look.hairColor;
     d.skinTone = look.skinTone;
+    d.face = look.face;
     d.ownedOutfits = Object.assign({}, d.ownedOutfits);
     d.ownedOutfits[look.outfit] = true;
     d.ownedHair = Object.assign({}, d.ownedHair);
@@ -12733,9 +13045,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     data.ownedHair = Object.assign({ long: true }, data.ownedHair || {});
     data.ownedPets = Object.assign({ dragon: true }, data.ownedPets || {});
     data.ownedWallpapers = Object.assign({ blossom: true, sky: true }, data.ownedWallpapers || {});
-    if (!Array.isArray(data.activePets) || !data.activePets.length) {
-      data.activePets = ["dragon"];
-    }
+    /* an empty list is a real choice: no pets out */
+    if (!Array.isArray(data.activePets)) data.activePets = ["dragon"];
+    data.face = TT.DATA.cleanFace(data.face);
     if (!Array.isArray(data.placedItems)) data.placedItems = [];
     if (!Array.isArray(data.bakedCakes)) data.bakedCakes = [];
     ["ownedAccessories", "ownedFurniture", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
@@ -12774,6 +13086,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     });
 
     sanitizeWithCatalog();
+    syncMissions();
     save();
   }
 
@@ -12818,6 +13131,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       rom: rom || (existing && existing.rom) || "",
       count: ((existing && existing.count) || 0) + 1
     };
+    missionEvent("discover_words", key);
     if (isNew) {
       setQuestProgress("discover_words", Object.keys(data.discoveredWords).length);
       emit("word-discovered", data.discoveredWords[key]);
@@ -12839,19 +13153,90 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (!key) return;
     var inc = typeof amount === "number" ? amount : 1;
     data.questProgress[key] = (data.questProgress[key] || 0) + inc;
+    activeQuests().forEach(function (q) {
+      if (q.progressKey === key && !q.distinct && !q.total) runOf(q).n += inc;
+    });
     save();
     emit("quests", data.questProgress);
   }
 
-  function claimQuest(id) {
-    if (!TT.QUESTS || !TT.QUESTS.QUESTS) return 0;
-    var q = TT.QUESTS.QUESTS.find(function (item) {
-      return item.id === id;
+  /* ---------- missions ----------
+     Each category is a queue. Only its first unclaimed mission is on offer,
+     and only that one counts what she does. The next one starts from zero
+     after the reward is collected. */
+  function activeQuests() {
+    var Q = TT.QUESTS;
+    if (!Q) return [];
+    var out = [];
+    Q.CATEGORIES.forEach(function (c) {
+      for (var i = 0; i < Q.QUESTS.length; i++) {
+        var q = Q.QUESTS[i];
+        if (q.category === c.id && !data.questClaimed[q.id]) {
+          out.push(q);
+          return;
+        }
+      }
     });
-    if (!q || data.questClaimed[id]) return 0;
-    var prog = data.questProgress[q.progressKey] || 0;
-    if (prog < q.target) return 0;
+    return out;
+  }
+
+  function runOf(q) {
+    if (!data.missionRuns) data.missionRuns = {};
+    var run = data.missionRuns[q.id];
+    if (!run) run = data.missionRuns[q.id] = { n: 0, seen: {} };
+    if (!run.seen) run.seen = {};
+    return run;
+  }
+
+  /* "different things" goals (places, rides, letters, words) */
+  function missionEvent(key, thing) {
+    var changed = false;
+    activeQuests().forEach(function (q) {
+      if (!q.distinct || q.progressKey !== key) return;
+      var run = runOf(q);
+      if (run.seen[thing] || run.n >= q.target) return;
+      run.seen[thing] = true;
+      run.n += 1;
+      changed = true;
+    });
+    if (!changed) return;
+    save();
+    emit("quests", data.questProgress);
+  }
+
+  function questProgressOf(q) {
+    var n;
+    if (q.total) n = data.questProgress[q.progressKey] || 0;
+    else n = (data.missionRuns && data.missionRuns[q.id] && data.missionRuns[q.id].n) || 0;
+    /* nobody left to adopt: don't leave her stuck on a pet mission */
+    if (q.progressKey === "adopt_pet" && TT.DATA && TT.DATA.PETS) {
+      var left = Object.keys(TT.DATA.PETS).some(function (k) { return !data.ownedPets[k]; });
+      if (!left) n = q.target;
+    }
+    return Math.min(n, q.target);
+  }
+
+  function questReady(q) {
+    return !data.questClaimed[q.id] && questProgressOf(q) >= q.target;
+  }
+
+  /* a save from before missions queued up keeps what it had done on the
+     missions she can see */
+  function syncMissions() {
+    if (data.missionRuns && typeof data.missionRuns === "object") return;
+    data.missionRuns = {};
+    activeQuests().forEach(function (q) {
+      runOf(q).n = Math.min(data.questProgress[q.progressKey] || 0, q.target);
+    });
+  }
+
+  function claimQuest(id) {
+    var q = activeQuests().filter(function (item) {
+      return item.id === id;
+    })[0];
+    if (!q || !questReady(q)) return 0;
     data.questClaimed[id] = true;
+    if (data.missionRuns) delete data.missionRuns[id];
     addCoins(q.rewardCoins || 5);
     save();
     emit("quests", data.questProgress);
@@ -12974,6 +13359,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     setQuestProgress: setQuestProgress,
     bumpQuest: bumpQuest,
     claimQuest: claimQuest,
+    activeQuests: activeQuests,
+    questProgressOf: questProgressOf,
+    questReady: questReady,
+    missionEvent: missionEvent,
     getPlacedItems: getPlacedItems,
     isFurniturePlaced: isFurniturePlaced,
     placeFurniture: placeFurniture,
@@ -13604,7 +13993,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   function anchorBubble(el) {
     if (!el) return;
     /* horizontal floor-corridor bubbles are positioned purely by CSS */
-    if (el.classList.contains("side-left") || el.classList.contains("side-right")) {
+    if (el.classList.contains("sky") || el.classList.contains("side-left") || el.classList.contains("side-right")) {
       if (el.style.left || el.style.bottom || el.style.top) {
         el.style.left = "";
         el.style.top = "";
@@ -13790,6 +14179,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         hair: d.hair,
         hairColor: d.hairColor,
         skinTone: d.skinTone,
+        face: d.face,
         expression: d.expression,
         accessories: d.accessories,
         pose: mode || d.pose,
@@ -13797,6 +14187,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         height: h
       });
     });
+    /* asleep in a real bed, she is drawn into the bed instead */
+    if (TT.scenes && TT.scenes.home && TT.scenes.home.syncBed) TT.scenes.home.syncBed();
     renderPlayerChip();
   }
 
@@ -13806,7 +14198,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (!btn || !d || !TT.faceSVG) return;
     btn.innerHTML =
       '<span class="chip-face">' +
-      TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, head: d.accessories && d.accessories.head }, 32) +
+      TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, face: d.face, head: d.accessories && d.accessories.head }, 32) +
       '</span><span class="chip-name"></span>';
     btn.querySelector(".chip-name").textContent = d.playerName || "Player";
     btn.setAttribute("aria-label", "Playing as " + (d.playerName || "Player") + ". Open settings.");
@@ -13839,9 +14231,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   function updateQuestBadge() {
     if (!TT.state || !TT.QUESTS) return;
-    var claimable = TT.QUESTS.QUESTS.filter(function (q) {
-      return !TT.state.data.questClaimed[q.id] && (TT.state.data.questProgress[q.progressKey] || 0) >= q.target;
-    }).length;
+    var claimable = TT.state.activeQuests().filter(TT.state.questReady).length;
     var badge = $("#questBadge");
     if (badge) {
       badge.hidden = !claimable;
@@ -14455,6 +14845,15 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     return $("#homeChar");
   }
 
+  /* keep all of her inside the walls (left is where her middle goes) */
+  function insideX(x) {
+    var el = charEl();
+    var scene = $("#sceneHome");
+    var half = el && scene && scene.clientWidth ? (el.offsetWidth / 2 / scene.clientWidth) * 100 : 6;
+    half = Math.max(6, half);
+    return clamp(x, half, 100 - half);
+  }
+
   function placeChar(xPct, bottomPct, save) {
     var d = D();
     var el = charEl();
@@ -14543,7 +14942,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     ) return;
     var r = scene.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    var x = clamp(((e.clientX - r.left) / r.width) * 100, 6, 94);
+    var x = insideX(((e.clientX - r.left) / r.width) * 100);
     var bottom = clamp((1 - (e.clientY - r.top) / r.height) * 100, FLOOR_MIN, FLOOR_MAX);
     poseToken++;
     var p = D().pose;
@@ -14595,11 +14994,63 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     });
   }
 
+  /* ---------- tucked into bed ---------- */
+  /* On a real bed she is drawn into the bed itself: head on its pillow, under
+     its quilt. (A nap on the floor brings its own pillow and blanket.) */
+  function sleeperSVG() {
+    var d = D();
+    return TT.art
+      .renderCharacter({
+        outfit: d.outfit,
+        hair: d.hair,
+        hairColor: d.hairColor,
+        skinTone: d.skinTone,
+        face: d.face,
+        accessories: { head: null, face: d.accessories && d.accessories.face, back: null },
+        expression: "sleepy",
+        part: "head",
+        pose: "stand",
+        width: 200,
+        height: 260
+      })
+      .replace('class="char-svg pose-stand"', 'class="bed-head"');
+  }
+
+  function syncBed() {
+    var ch = charEl();
+    var layer = $("#homeItemsLayer");
+    var scene = $("#sceneHome");
+    if (!ch || !layer || !scene || !scene.classList.contains("on")) return;
+    var bed = null;
+    if (D().pose === "sleep" && !ch.getAttribute("data-pose-mode")) {
+      var seat = seatUnderChar();
+      if (seat && seat.f.interactive === "bed") bed = seat.el;
+    }
+    Array.prototype.forEach.call(layer.children, function (el) {
+      if (el.dataset.key !== "bed") return;
+      if (el !== bed && !el.classList.contains("occupied")) return;
+      el.classList.toggle("occupied", el === bed);
+      updateItemArt(el, "bed", el === bed ? sleeperSVG() : null);
+    });
+    ch.classList.toggle("in-bed", !!bed);
+  }
+
+  /* she gets up and steps down in front of the bed */
+  function wakeUp() {
+    if (D().pose !== "sleep") return;
+    poseToken++;
+    standUp();
+    var el = charEl();
+    var x = parseFloat(el.style.left) || 50;
+    var b = parseFloat(el.style.bottom) || FLOOR_MIN;
+    walkChar(x, clamp(b - 12, FLOOR_MIN, FLOOR_MAX));
+  }
+
   /* put her feet back on the floor: she drops straight down and lands */
   function landOnFloor(animate) {
     var el = charEl();
     if (!el) return;
-    var cx = clamp(parseFloat(el.style.left) || 50, 5, 95);
+    var cx = insideX(parseFloat(el.style.left) || 50);
     var b = parseFloat(el.style.bottom);
     if (isNaN(b)) b = 5;
     var land = clamp(b, FLOOR_MIN, FLOOR_MAX);
@@ -14685,8 +15136,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   /* ---------- placed furniture ---------- */
-  function itemSvg(key, size) {
-    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel });
+  function itemSvg(key, size, sleeper) {
+    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel, sleeper: sleeper });
   }
 
   function itemCenter(el) {
@@ -14698,12 +15149,12 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     };
   }
 
-  function updateItemArt(el, key) {
+  function updateItemArt(el, key, sleeper) {
     var svg = el.querySelector("svg");
     var size = parseFloat(el.style.width) || itemSize(key);
     if (!svg) return;
     var tmp = document.createElement("div");
-    tmp.innerHTML = itemSvg(key, size);
+    tmp.innerHTML = itemSvg(key, size, sleeper);
     var fresh = tmp.firstChild;
     if (fresh) svg.parentNode.replaceChild(fresh, svg);
   }
@@ -14731,6 +15182,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       layer.appendChild(el);
       wireItem(el, it, f, size);
     });
+    syncBed();
   }
 
   function wireItem(el, it, f, size) {
@@ -14784,17 +15236,22 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (it.key === "cushion") act = "sofa";
     switch (act) {
       case "bed":
+        /* tapping the bed she is asleep in wakes her up */
+        if (el.classList.contains("occupied")) {
+          wakeUp();
+          TT.ui.bubbleSay($("#bubbleHome"), "좋은 아침", "Good morning!", "joeun achim");
+          break;
+        }
         poseToken++;
         var myTok = poseToken;
         D().pose = "sleep";
+        /* speak once she is in bed, so the bubble sits above her and not on her */
         seatCharAt(el, size, 0.78, function () {
-          if (poseToken !== myTok) return;
-          TT.ui.floaty("sceneHome", '<span style="font-size:26px">💤</span>', (parseFloat(charEl().style.left) || 50) + 6, 38);
+          if (poseToken === myTok) TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
         });
         TT.ui.refreshCharacters();
-        TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
         TT.state.later(function () {
-          if (poseToken === myTok && D().pose === "sleep") standUp();
+          if (poseToken === myTok) wakeUp();
         }, 7000);
         break;
       case "sofa":
@@ -15261,6 +15718,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     onLeave: onLeave,
     refresh: refresh,
     renderItems: renderItems,
+    syncBed: syncBed,
     renderBackdrop: renderBackdrop,
     dropFromBag: dropFromBag
   };
@@ -15281,8 +15739,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   var TABS = [
     { id: "outfits", label: '<span class="lbl-full">👗 Outfits</span><span class="lbl-short">👗 Outfits</span>' },
-    { id: "accessories", label: '<span class="lbl-full">👑 Accessories</span><span class="lbl-short">👑 Extras</span>' },
-    { id: "look", label: '<span class="lbl-full">✨ Look &amp; Size</span><span class="lbl-short">✨ Look</span>' },
+    { id: "accessories", label: '<span class="lbl-full">👑 Extras</span><span class="lbl-short">👑 Extras</span>' },
+    { id: "face", label: '<span class="lbl-full">😊 Face</span><span class="lbl-short">😊 Face</span>' },
+    { id: "look", label: '<span class="lbl-full">✨ Look</span><span class="lbl-short">✨ Look</span>' },
     { id: "pets", label: '<span class="lbl-full">🐾 Pets</span><span class="lbl-short">🐾 Pets</span>' }
   ];
   var SIZES = [0.75, 0.9, 1, 1.15, 1.3];
@@ -15293,6 +15752,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   ];
 
   var tab = "outfits";
+  var facePart = null;
   var inited = false;
 
   function save() {
@@ -15380,6 +15840,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     grid.innerHTML = "";
     if (tab === "outfits") gridOutfits(grid);
     else if (tab === "accessories") gridAccessories(grid);
+    else if (tab === "face") gridFace(grid);
     else if (tab === "look") gridLook(grid);
     else gridPets(grid);
   }
@@ -15459,6 +15920,35 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (!keys.length) {
       grid.appendChild(note("No accessories yet! 👑 Crowns, bows, glasses and fairy wings are waiting at the Clothing Shop.", "Visit Clothing Shop", "clothing"));
     }
+  }
+
+  function gridFace(grid) {
+    var host = fullRow("face-picker");
+    grid.appendChild(host);
+    TT.facePicker.render(host, {
+      part: facePart,
+      look: function () {
+        return D();
+      },
+      get: function () {
+        return D().face;
+      },
+      set: function (face) {
+        var d = D();
+        d.face = face;
+        d.expression = "happy"; /* so the new face is the one showing */
+        save();
+        TT.ui.refreshCharacters();
+        TT.ui.bounce($("#closetChar"));
+      },
+      onPart: function (p) {
+        facePart = p;
+      },
+      say: function (ko, en, rom) {
+        TT.audio.playSFX("pop");
+        TT.ui.sayName(ko, en, rom);
+      }
+    });
   }
 
   function gridLook(grid) {
@@ -15556,6 +16046,18 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   function gridPets(grid) {
     var d = D();
     var keys = ownedKeys(d.ownedPets, TT.DATA.PETS);
+    var none = card('<span style="font-size:40px;line-height:62px">🚫</span>', "동물 없음", "No pets out", !d.activePets.length);
+    none.dataset.key = "none";
+    none.addEventListener("click", function () {
+      TT.ui.sayName("동물 없음", "No pets out", "dongmul eopseum");
+      d.activePets = [];
+      TT.audio.playSFX("pop");
+      TT.ui.toast("No pets out. They're all resting.", "good");
+      save();
+      renderGrid();
+      renderDock();
+    });
+    grid.appendChild(none);
     keys.forEach(function (key) {
       var p = TT.DATA.PETS[key];
       var active = d.activePets.indexOf(key) >= 0;
@@ -15564,10 +16066,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       c.addEventListener("click", function () {
         TT.ui.sayName(p.ko, p.name, p.rom);
         if (active) {
-          if (d.activePets.length <= 1) {
-            TT.ui.toast("At least one pet stays home with you!", "warn");
-            return;
-          }
           d.activePets = d.activePets.filter(function (k) {
             return k !== key;
           });
@@ -16372,6 +16870,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         hair: d.hair,
         hairColor: d.hairColor,
         skinTone: d.skinTone,
+        face: d.face,
         accessories: d.accessories,
         width: width
       });
@@ -16745,6 +17244,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hair: pv.hair || d.hair,
       hairColor: d.hairColor,
       skinTone: d.skinTone,
+      face: d.face,
       expression: d.expression,
       accessories: acc,
       pose: d.pose,
@@ -16804,7 +17304,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       b.type = "button";
       b.setAttribute("role", "tab");
       b.dataset.tab = t.id;
-      b.textContent = t.label;
+      /* icon and word apart, so a narrow phone can stack them */
+      var cut = t.label.indexOf(" ");
+      b.innerHTML = '<span class="tab-ico">' + t.label.slice(0, cut) + '</span> <span class="tab-word">' + t.label.slice(cut + 1) + "</span>";
       var on = t.id === tab;
       if (on) b.classList.add("on");
       b.setAttribute("aria-selected", on ? "true" : "false");
@@ -16842,7 +17344,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       }
       var tag;
       if (e.kind === "haircolor") tag = '<span class="owned-tag">Free ✨</span>';
-      else if (owned) tag = '<span class="owned-tag">' + (isEquipped(e) ? "Wearing ✓" : "Owned ✓") + "</span>";
+      else if (owned) tag = '<span class="owned-tag">' + (isEquipped(e) ? (e.kind === "pet" ? "With you ✓" : "Wearing ✓") : "Owned ✓") + "</span>";
       else if (inCart) tag = '<span class="price">In cart ✓</span>';
       else tag = '<span class="price">' + coinIcon() + e.price + "</span>";
       b.innerHTML = icon + '<span class="item-name">' + e.ko + "</span>" + tag;
@@ -16928,9 +17430,19 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         TT.ui.toast("Wallpaper set in your " + roomName + "!", "good");
         break;
       case "pet":
-        if (d.activePets.indexOf(e.key) < 0 && d.activePets.length < 3) d.activePets.push(e.key);
         TT.audio.playSFX("pop");
-        TT.ui.toast(e.name + " is home with you!", "good");
+        if (d.activePets.indexOf(e.key) >= 0) {
+          /* tapping the pet that is out sends it to rest */
+          d.activePets = d.activePets.filter(function (k) {
+            return k !== e.key;
+          });
+          TT.ui.toast(e.name + " is resting.", "good");
+        } else if (d.activePets.length < 3) {
+          d.activePets.push(e.key);
+          TT.ui.toast(e.name + " is home with you!", "good");
+        } else {
+          TT.ui.toast("Up to 3 pets can be out. Tap one to let it rest first!", "warn");
+        }
         break;
       case "furniture":
         TT.audio.playSFX("pop");
@@ -17504,6 +18016,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     }
     markLetterLearned(L);
     if (!again) TT.state.bumpQuest("learn_letters", 1);
+    TT.state.missionEvent("learn_letters", L[0]);
     refreshQuestBadge();
     renderDock();
   }
@@ -18172,6 +18685,21 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   var RIDE_CLASSES = ["at-slide", "slide-down", "at-swing", "at-seesaw", "at-sandbox", "at-tramp", "jumping"];
+  /* how she holds herself on each ride */
+  var RIDE_POSE = { slide: "slide", swing: "sit", seesaw: "sit", sandbox: "sit", tramp: "jump" };
+  /* where she sits on each ride, in the equipment drawing's own 200 x 160 units */
+  var SEATS = {
+    slideTop: { ride: "slide", x: 152, y: 50 },
+    slideLip: { ride: "slide", x: 134, y: 70 },
+    slideEnd: { ride: "slide", x: 64, y: 122 },
+    swing: { ride: "swing", x: 100, y: 111 },
+    seesaw: { ride: "seesaw", x: 38, y: 100 },
+    sandbox: { ride: "sandbox", x: 218, y: 142 },
+    tramp: { ride: "tramp", x: 100, y: 91 }
+  };
+  /* her bottom is this far up her own drawing when sitting (260 units tall) */
+  var HIP = 43 / 260;
+  var FEET = 9 / 260;
   /* ground spots the character walks to before hopping on (percent of stage) */
   var RIDE_SPOTS = {
     slide: { left: 21, bottom: 8 },
@@ -18199,6 +18727,84 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     });
   }
 
+  /* a point on the equipment drawing, as stage percentages (and pixels) */
+  function onRide(name) {
+    var seat = SEATS[name];
+    var el = $(RIDES[seat.ride].id);
+    var scene = $("#scenePlayground");
+    var w = el.offsetWidth;
+    var h = el.offsetHeight;
+    var s = Math.min(w / 200, h / 160);
+    var x = el.offsetLeft + (w - 200 * s) / 2 + seat.x * s;
+    var y = el.offsetTop + h - 160 * s + seat.y * s;
+    return { x: x, y: y, s: s, left: (x / scene.clientWidth) * 100, up: scene.clientHeight - y, stageH: scene.clientHeight };
+  }
+
+  /* the left/bottom that puts the given part of her on that point */
+  function spotFor(ch, p, part) {
+    return { left: p.left, bottom: ((p.up - part * ch.offsetHeight) / p.stageH) * 100 };
+  }
+
+  function setRidden(kind) {
+    RIDE_ORDER.forEach(function (k) {
+      var el = $(RIDES[k].id);
+      if (el) el.classList.toggle("ridden", k === kind);
+    });
+  }
+
+  function dropRideStyles(ch) {
+    ch.style.transformOrigin = "";
+    ["--x0", "--y0", "--x1", "--y1", "--x2", "--y2"].forEach(function (v) {
+      ch.style.removeProperty(v);
+    });
+  }
+
+  /* sit her on the ride; moving rides turn about the same pivot as the drawing */
+  function mount(ch, kind, cls, transition) {
+    ch.setAttribute("data-pose-mode", RIDE_POSE[kind]);
+    if (TT.ui.refreshCharacters) TT.ui.refreshCharacters();
+    ch.classList.remove("char-facing-left");
+    var H = ch.offsetHeight;
+    var p;
+    var at;
+    if (kind === "slide") {
+      p = onRide("slideTop");
+      at = spotFor(ch, p, HIP);
+      var lip = spotFor(ch, onRide("slideLip"), HIP);
+      var end = spotFor(ch, onRide("slideEnd"), HIP);
+      ch.style.transformOrigin = "50% " + (1 - HIP) * 100 + "%";
+      ch.style.setProperty("--x0", at.left + "%");
+      ch.style.setProperty("--y0", at.bottom + "%");
+      ch.style.setProperty("--x1", lip.left + "%");
+      ch.style.setProperty("--y1", lip.bottom + "%");
+      ch.style.setProperty("--x2", end.left + "%");
+      ch.style.setProperty("--y2", end.bottom + "%");
+    } else if (kind === "swing") {
+      p = onRide("swing");
+      at = spotFor(ch, p, HIP);
+      /* the ropes hang from y = 20 */
+      ch.style.transformOrigin = "50% " + ((1 - HIP) * H - (SEATS.swing.y - 20) * p.s) + "px";
+    } else if (kind === "seesaw") {
+      p = onRide("seesaw");
+      at = spotFor(ch, p, HIP);
+      /* the plank turns about (100, 110) */
+      ch.style.transformOrigin = (ch.offsetWidth / 2 + (100 - SEATS.seesaw.x) * p.s) + "px " + ((1 - HIP) * H + (110 - SEATS.seesaw.y) * p.s) + "px";
+    } else if (kind === "sandbox") {
+      p = onRide("sandbox");
+      at = spotFor(ch, p, HIP);
+    } else {
+      p = onRide("tramp");
+      at = spotFor(ch, p, FEET);
+      ch.style.setProperty("--y0", at.bottom + "%");
+      ch.style.setProperty("--y1", (at.bottom + (110 * p.s / p.stageH) * 100) + "%");
+    }
+    ch.style.transition = transition || "none";
+    ch.style.left = at.left + "%";
+    ch.style.bottom = at.bottom + "%";
+    ch.classList.add(cls);
+    setRidden(kind);
+  }
+
   function clearPoseMode(ch) {
     var had = ch.hasAttribute("data-pose-mode") || ch.classList.contains("char-facing-left");
     ch.removeAttribute("data-pose-mode");
@@ -18218,11 +18824,13 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       ch.style.transition = "none";
       ch.style.left = "";
       ch.style.bottom = "";
+      dropRideStyles(ch);
       void ch.offsetWidth;
       ch.style.transition = "";
       clearPoseMode(ch);
     }
     stopEquip();
+    setRidden(null);
   }
 
   /* where the character is right now (percent), even mid-ride/animation */
@@ -18252,6 +18860,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     RIDE_CLASSES.forEach(function (c) {
       ch.classList.remove(c);
     });
+    dropRideStyles(ch);
+    setRidden(null);
     void ch.offsetWidth;
     return p;
   }
@@ -18278,13 +18888,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     }, WALK_MS);
   }
 
-  /* hand the position over from inline styles to a ride class without a jump */
-  function enterRideClass(ch, cls, transition) {
-    ch.style.transition = transition == null ? "" : transition;
-    ch.style.left = "";
-    ch.style.bottom = "";
-    ch.classList.add(cls);
-  }
 
   /* ride over: stroll back to the default spot, then hand back to CSS */
   function finishRide() {
@@ -18320,6 +18923,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var d = TT.state.data;
     if (!d.playgroundPlayed) d.playgroundPlayed = {};
     d.playgroundPlayed[kind] = true;
+    TT.state.missionEvent("playground_rides", kind);
     TT.state.setQuestProgress("playground_rides", Object.keys(d.playgroundPlayed).length);
     TT.state.save();
     if (TT.ui.updateQuestBadge) TT.ui.updateQuestBadge();
@@ -18348,7 +18952,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     /* record the ride right away so quick taps always count */
     markPlayed(kind);
 
-    walkTo(ch, RIDE_SPOTS[kind], function () {
+    /* she sits beside the sandbox, so walk straight to that spot */
+    var to = kind === "sandbox" ? spotFor(ch, onRide("sandbox"), HIP) : RIDE_SPOTS[kind];
+    walkTo(ch, to, function () {
       startRide(kind, r, ch);
     });
   }
@@ -18367,31 +18973,27 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (kind === "slide") {
       say(r);
       /* short climb up the ladder, then whoosh down */
-      enterRideClass(ch, "at-slide", "left 0.2s ease-out, bottom 0.2s ease-out");
+      mount(ch, kind, "at-slide", "left 0.35s ease-out, bottom 0.35s ease-out");
       sched(function () {
-        ch.style.transition = "";
         ch.classList.add("slide-down");
         sfx("whoosh");
-      }, 200);
-      sched(function () {
-        TT.ui.bounce(ch, "bounce");
-      }, 1350);
+      }, 500);
     } else if (kind === "swing") {
       say(r);
-      enterRideClass(ch, "at-swing");
+      mount(ch, kind, "at-swing");
       var sw = $("#equipSwing .swing-move");
       if (sw) sw.classList.add("swinging");
       sfx("whoosh");
     } else if (kind === "seesaw") {
       say(r);
-      enterRideClass(ch, "at-seesaw");
+      mount(ch, kind, "at-seesaw");
       var plank = $("#equipSeesaw .seesaw-plank");
       if (plank) plank.classList.add("tilting");
       sfx("pop");
     } else if (kind === "sandbox") {
       sandboxLevel = (sandboxLevel + 1) % 4;
       renderSandbox();
-      enterRideClass(ch, "at-sandbox");
+      mount(ch, kind, "at-sandbox");
       sfx("pop");
       if (sandboxLevel === 0) {
         r = RIDES.sandbox;
@@ -18411,7 +19013,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       }
     } else if (kind === "tramp") {
       say(r);
-      enterRideClass(ch, "at-tramp");
+      mount(ch, kind, "at-tramp");
       sfx("pop");
       TT.ui.hearts("scenePlayground", 85);
     }
@@ -20703,6 +21305,194 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 })();
 
 
+/* === src/js/modals/hangul-keyboard.js === */
+/* Typing a name with Korean letters. The tapped letters are kept as a list and
+   turned into syllable blocks the way a Korean keyboard does it, so taking one
+   back is just dropping the last letter. */
+(function () {
+  var TT = (window.TT = window.TT || {});
+
+  var CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  var JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+  var JONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  var TENSE = { "ㄱ": "ㄲ", "ㄷ": "ㄸ", "ㅂ": "ㅃ", "ㅅ": "ㅆ", "ㅈ": "ㅉ" };
+  var PAIR_VOWEL = { "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ", "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ", "ㅡㅣ": "ㅢ" };
+
+  var ROM_CHO = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"];
+  var ROM_JUNG = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"];
+  var ROM_JONG = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t"];
+
+  /* the letters on the keys, with the sound each one makes when tapped */
+  var CONSONANT_KEYS = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ".split("");
+  var VOWEL_KEYS = "ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖ".split("");
+
+  function block(c) {
+    if (c.cho && c.jung) {
+      return String.fromCharCode(0xac00 + (CHO.indexOf(c.cho) * 21 + JUNG.indexOf(c.jung)) * 28 + JONG.indexOf(c.jong || ""));
+    }
+    return c.cho || c.jung || "";
+  }
+
+  /* letters -> text */
+  function compose(keys) {
+    var out = "";
+    var cur = null;
+    function push() {
+      if (cur) out += block(cur);
+      cur = null;
+    }
+    keys.forEach(function (k) {
+      if (JUNG.indexOf(k) < 0) {
+        /* a consonant */
+        if (cur && cur.cho && !cur.jung && TENSE[k] && cur.cho === k) {
+          cur.cho = TENSE[k];
+        } else if (cur && cur.cho && cur.jung && !cur.jong && JONG.indexOf(k) > 0) {
+          cur.jong = k;
+        } else {
+          push();
+          cur = { cho: k };
+        }
+        return;
+      }
+      /* a vowel */
+      if (cur && cur.jong) {
+        var moved = cur.jong;
+        cur.jong = "";
+        push();
+        cur = { cho: moved, jung: k };
+      } else if (cur && cur.cho && !cur.jung) {
+        cur.jung = k;
+      } else if (cur && cur.jung && PAIR_VOWEL[cur.jung + k]) {
+        cur.jung = PAIR_VOWEL[cur.jung + k];
+      } else {
+        push();
+        cur = { cho: "ㅇ", jung: k }; /* a vowel on its own is written with ㅇ */
+      }
+    });
+    push();
+    return out;
+  }
+
+  /* every block has a consonant and a vowel */
+  function isComplete(text) {
+    return /^[가-힣]+$/.test(text);
+  }
+
+  function romanize(text) {
+    var out = "";
+    for (var i = 0; i < text.length; i++) {
+      var n = text.charCodeAt(i) - 0xac00;
+      if (n < 0 || n > 11171) continue;
+      out += ROM_CHO[Math.floor(n / 588)] + ROM_JUNG[Math.floor((n % 588) / 28)] + ROM_JONG[n % 28];
+    }
+    return out ? out.charAt(0).toUpperCase() + out.slice(1) : "";
+  }
+
+  /* what a letter sounds like: ㄱ says 그, ㅏ says 아 */
+  function soundOf(k) {
+    var i = JUNG.indexOf(k);
+    if (i >= 0) return String.fromCharCode(0xac00 + (11 * 21 + i) * 28);
+    return String.fromCharCode(0xac00 + (CHO.indexOf(k) * 21 + 18) * 28);
+  }
+
+  TT.hangul = {
+    compose: compose,
+    isComplete: isComplete,
+    romanize: romanize,
+    soundOf: soundOf,
+    CONSONANT_KEYS: CONSONANT_KEYS,
+    VOWEL_KEYS: VOWEL_KEYS,
+    MAX_SYLLABLES: 6
+  };
+})();
+
+
+/* === src/js/modals/face-picker.js === */
+/* Choosing eyes, eyebrows, nose, mouth and cheeks. Used when making a player
+   and in the closet. */
+(function () {
+  var TT = (window.TT = window.TT || {});
+
+  /* a close-up of the face only */
+  function closeUp(look, face) {
+    var svg = TT.art.renderCharacter({
+      outfit: look.outfit,
+      hair: look.hair,
+      hairColor: look.hairColor,
+      skinTone: look.skinTone,
+      face: face,
+      expression: "happy",
+      accessories: { head: null, face: null, back: null },
+      pose: "stand",
+      width: 76,
+      height: 60
+    });
+    return svg.replace('viewBox="0 0 200 260"', 'viewBox="52 58 96 76"').replace('class="char-svg', 'class="face-close char-svg').replace('overflow="visible"', 'overflow="hidden"');
+  }
+
+  /* opts: look() -> outfit/hair/colours, get() -> face, set(face), say(ko, en, rom), part */
+  function render(host, opts) {
+    var parts = TT.DATA.FACE_PARTS;
+    var open = opts.part || parts[0].id;
+
+    function draw() {
+      var face = TT.DATA.cleanFace(opts.get());
+      var look = opts.look();
+      var part = parts.filter(function (p) {
+        return p.id === open;
+      })[0];
+      host.innerHTML = "";
+
+      var tabs = document.createElement("div");
+      tabs.className = "face-parts";
+      parts.forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "face-part" + (p.id === open ? " on" : "");
+        b.dataset.part = p.id;
+        b.innerHTML = "<b>" + p.ko + "</b><small>" + p.en + "</small>";
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          open = p.id;
+          if (opts.onPart) opts.onPart(open);
+          opts.say(p.ko, p.en, p.rom);
+          draw();
+        });
+        tabs.appendChild(b);
+      });
+      host.appendChild(tabs);
+
+      var grid = document.createElement("div");
+      grid.className = "face-options";
+      part.options.forEach(function (o) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "face-option" + (face[part.id] === o.id ? " on" : "");
+        b.dataset.face = o.id;
+        b.setAttribute("aria-label", o.en + " " + o.ko);
+        b.setAttribute("aria-pressed", face[part.id] === o.id ? "true" : "false");
+        var tried = TT.DATA.cleanFace(face);
+        tried[part.id] = o.id;
+        b.innerHTML = closeUp(look, tried) + "<span>" + o.ko + "</span>";
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var next = TT.DATA.cleanFace(opts.get());
+          next[part.id] = o.id;
+          opts.set(next);
+          opts.say(o.ko, o.en, o.rom);
+          draw();
+        });
+        grid.appendChild(b);
+      });
+      host.appendChild(grid);
+    }
+    draw();
+  }
+
+  TT.facePicker = { render: render };
+})();
+
+
 /* === src/js/modals/start-screen.js === */
 (function () {
   var TT = (window.TT = window.TT || {});
@@ -20724,10 +21514,16 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     boy: ["short", "pixie", "curly", "bangs", "bob"]
   };
   var HAIR_COLOR_PICK = ["#6b3f2a", "#2e2a26", "#f2b134", "#b84a27", "#ff7eb6", "#9b72f2", "#4db8ff", "#3ecf8e"];
+  var STEPS = [
+    { id: "name", ko: "이름", en: "Name" },
+    { id: "look", ko: "모습", en: "Look" },
+    { id: "face", ko: "얼굴", en: "Face" }
+  ];
 
   var onPick = null;
   var view = "pick"; /* pick | form */
-  var form = null; /* { id|null, name, gender, hair, hairColor, skinTone, confirmDelete } */
+  /* { id|null, name, keys, step, confirm, gender, hair, hairColor, skinTone, face, outfit, confirmDelete } */
+  var form = null;
   var armTimer = null;
 
   /* a face-only crop of the character (used on cards & in the header chip) */
@@ -20738,6 +21534,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hair: look.hair,
       hairColor: look.hairColor,
       skinTone: look.skinTone,
+      face: look.face,
       accessories: { head: look.head || null, face: null, back: null },
       expression: "happy",
       pose: "stand",
@@ -20756,8 +21553,16 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hair: l.hair || g.hair,
       hairColor: l.hairColor || "#6b3f2a",
       skinTone: l.skinTone || "peach",
+      face: TT.DATA.cleanFace(l.face),
       head: l.head || null
     };
+  }
+
+  function say(text) {
+    if (TT.audio && text) TT.audio.speakKO(text);
+  }
+  function sfx(name) {
+    if (TT.audio) TT.audio.playSFX(name);
   }
 
   /* ---------- pick who is playing ---------- */
@@ -20799,8 +21604,19 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       outfit: form.outfit || TT.state.GENDER_DEFAULTS[form.gender].outfit,
       hair: form.hair,
       hairColor: form.hairColor,
-      skinTone: form.skinTone
+      skinTone: form.skinTone,
+      face: form.face
     };
+  }
+
+  function currentName() {
+    return form.keys ? TT.hangul.compose(form.keys) : form.name;
+  }
+  /* typed names need whole syllables; a name from before is fine as it is */
+  function nameReady() {
+    var n = currentName();
+    if (!n) return false;
+    return form.keys ? TT.hangul.isComplete(n) : true;
   }
 
   function previewHTML() {
@@ -20810,6 +21626,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hair: l.hair,
       hairColor: l.hairColor,
       skinTone: l.skinTone,
+      face: l.face,
       accessories: { head: null, face: null, back: null },
       expression: "happy",
       pose: "stand",
@@ -20818,20 +21635,74 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     });
   }
 
-  function renderForm(keepFocus) {
-    var root = $("#startScreen");
-    var editing = !!form.id;
+  function stepsHTML() {
+    var at = STEPS.map(function (s) { return s.id; }).indexOf(form.step);
+    return (
+      '<div class="start-steps">' +
+      STEPS.map(function (s, i) {
+        var open = !!form.id || i <= at;
+        return (
+          '<button type="button" class="start-step' + (s.id === form.step ? " on" : "") + '" data-step="' + s.id + '"' + (open ? "" : " disabled") + ">" +
+          "<i>" + (i + 1) + "</i> " + s.ko + " · " + s.en + "</button>"
+        );
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  function nameBoxHTML() {
+    var n = currentName();
+    var rom = n ? TT.hangul.romanize(n) : "";
+    var letters = n
+      ? n.split("").map(function (ch) {
+          return '<button type="button" class="name-block" data-block="' + esc(ch) + '">' + esc(ch) + "</button>";
+        }).join("")
+      : '<span class="name-empty">글자를 눌러요 · Tap the letters below</span>';
+    return (
+      '<div class="name-box"><div class="name-text" aria-live="polite">' + letters + "</div>" +
+      '<div class="name-rom">' + esc(rom) + "</div></div>"
+    );
+  }
+
+  function keyHTML(k, kind) {
+    var rom = TT.hangul.romanize(TT.hangul.soundOf(k)).toLowerCase();
+    rom = kind === "con" ? rom.replace(/eu$/, "") || "ng" : rom;
+    return '<button type="button" class="kb-key ' + kind + '" data-jamo="' + k + '" aria-label="' + k + '"><b>' + k + "</b><small>" + rom + "</small></button>";
+  }
+
+  function nameStepHTML() {
+    var ready = nameReady();
+    if (form.confirm) {
+      return (
+        '<div class="name-confirm">' +
+        '<p class="name-ask">이 이름이 맞아요?<small>Is this your name? Listen and check.</small></p>' +
+        nameBoxHTML() +
+        '<button type="button" class="name-hear big" data-hear="1">🔊 들어보기 · Hear it again</button>' +
+        '<div class="f-actions">' +
+        '<button type="button" class="start-alt" data-nope="1">✎ 다시 · Change it</button>' +
+        '<button type="button" class="start-go" data-yes="1">✔ 맞아요 · Yes, that’s me!</button>' +
+        "</div></div>"
+      );
+    }
+    return (
+      nameBoxHTML() +
+      '<div class="name-tools">' +
+      '<button type="button" class="name-hear" data-hear="1"' + (ready ? "" : " disabled") + ">🔊 Hear my name · 들어보기</button>" +
+      '<button type="button" class="start-alt" data-erase="1"' + (currentName() ? "" : " disabled") + ">⌫ 지우기</button>" +
+      '<button type="button" class="start-alt" data-clear="1"' + (currentName() ? "" : " disabled") + ">Start again</button>" +
+      "</div>" +
+      '<div class="kb"><div class="kb-row consonants">' +
+      TT.hangul.CONSONANT_KEYS.map(function (k) { return keyHTML(k, "con"); }).join("") +
+      '</div><div class="kb-row vowels">' +
+      TT.hangul.VOWEL_KEYS.map(function (k) { return keyHTML(k, "vow"); }).join("") +
+      "</div></div>"
+    );
+  }
+
+  function lookStepHTML() {
     var tones = TT.DATA.SKIN_TONES;
-    var hairs = HAIR_CHOICES[form.gender];
     var html =
-      '<div class="start-card start-form">' +
-      (TT.state.listPlayers().length ? '<button type="button" class="start-back" data-back="1">← Back</button>' : "") +
-      '<h1 id="startTitle">' + (editing ? "Edit player · 수정" : "New player · 새 친구") + "</h1>" +
-      '<div class="form-grid">' +
-      '<div class="form-preview" id="startPreview">' + previewHTML() + "</div>" +
-      '<div class="form-fields">' +
-      '<label class="f-label" for="startName">Name · 이름</label>' +
-      '<input id="startName" class="f-input" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type your name" value="' + esc(form.name) + '">' +
+      '<div class="form-grid"><div class="form-preview" id="startPreview">' + previewHTML() + '</div><div class="form-fields">' +
       '<div class="f-label">I am a… · 나는</div>' +
       '<div class="f-row gender-row" role="radiogroup" aria-label="Gender">' +
       '<button type="button" class="gender-btn' + (form.gender === "girl" ? " on" : "") + '" role="radio" aria-checked="' + (form.gender === "girl") + '" data-gender="girl"><span>👧</span><b>Girl</b><small>여자아이</small></button>' +
@@ -20842,9 +21713,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       html += '<button type="button" class="swatch' + (form.skinTone === t.id ? " on" : "") + '" data-skin="' + t.id + '" aria-label="' + esc(t.name) + '" style="background:' + t.hex + '"></button>';
     });
     html += "</div>";
-    if (!editing) {
+    if (!form.id) {
       html += '<div class="f-label">Hair · 머리</div><div class="f-row">';
-      hairs.forEach(function (k) {
+      HAIR_CHOICES[form.gender].forEach(function (k) {
         var h = TT.DATA.HAIR[k];
         html +=
           '<button type="button" class="hair-pick' + (form.hair === k ? " on" : "") + '" data-hair="' + k + '" aria-label="' + esc(h.name) + '">' +
@@ -20856,23 +21727,69 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     HAIR_COLOR_PICK.forEach(function (c) {
       html += '<button type="button" class="swatch' + (form.hairColor === c ? " on" : "") + '" data-hcolor="' + c + '" aria-label="Hair color" style="background:' + c + '"></button>';
     });
-    html +=
+    return html + "</div></div></div>";
+  }
+
+  function faceStepHTML() {
+    return '<div class="form-grid"><div class="form-preview" id="startPreview">' + previewHTML() + '</div><div class="form-fields" id="startFace"></div></div>';
+  }
+
+  function actionsHTML() {
+    if (form.step === "name" && form.confirm) return "";
+    var editing = !!form.id;
+    var html = '<div class="f-actions">';
+    if (editing) {
+      html +=
+        '<button type="button" class="start-del" data-del="1">' + (form.confirmDelete ? "Really delete? Tap again" : "Delete player") + "</button>" +
+        '<button type="button" class="start-go" id="startGo" data-save="1"' + (nameReady() ? "" : " disabled") + ">Save · 저장</button>";
+    } else {
+      if (form.step !== "name") html += '<button type="button" class="start-alt" data-prev="1">← Back</button>';
+      html +=
+        '<button type="button" class="start-go" id="startGo" data-next="1"' + (nameReady() ? "" : " disabled") + ">" +
+        (form.step === "face" ? "Let’s go! · 시작" : "Next · 다음 →") + "</button>";
+    }
+    return html + "</div>";
+  }
+
+  /* the card is built once; steps only swap what is inside it, so it never
+     pops or jumps while she is typing */
+  function renderForm() {
+    var root = $("#startScreen");
+    var body = $("#startBody");
+    if (!body) {
+      root.innerHTML =
+        '<div class="start-card start-form">' +
+        (TT.state.listPlayers().length ? '<button type="button" class="start-back" data-back="1">✕ Close</button>' : "") +
+        '<h1 id="startTitle"></h1><div id="startBody"></div></div>';
+      body = $("#startBody");
+    }
+    var title = form.id ? "Edit player · 수정" : form.step === "name" ? "이름이 뭐예요? What’s your name?" : form.step === "look" ? "내 모습 · My look" : "내 얼굴 · My face";
+    $("#startTitle").textContent = title;
+    body.innerHTML =
+      stepsHTML() +
+      '<div class="start-stage">' +
+      (form.step === "name" ? nameStepHTML() : form.step === "look" ? lookStepHTML() : faceStepHTML()) +
       "</div>" +
-      '<div class="f-actions">' +
-      '<button type="button" class="start-go" id="startGo" data-go="1"' + (form.name.trim() ? "" : " disabled") + ">" +
-      (editing ? "Save · 저장" : "Let's go! · 시작") + "</button>" +
-      (editing ? '<button type="button" class="start-del" data-del="1">' + (form.confirmDelete ? "Really delete? Tap again" : "Delete player") + "</button>" : "") +
-      "</div>" +
-      "</div></div></div>";
-    root.innerHTML = html;
-    if (keepFocus) {
-      var inp = $("#startName");
-      if (inp) {
-        inp.focus();
-        try {
-          inp.setSelectionRange(inp.value.length, inp.value.length);
-        } catch (e) {}
-      }
+      actionsHTML();
+    if (form.step === "face") {
+      TT.facePicker.render($("#startFace"), {
+        part: form.facePart,
+        look: formLook,
+        get: function () {
+          return form.face;
+        },
+        set: function (face) {
+          form.face = face;
+          refreshPreview();
+        },
+        onPart: function (p) {
+          form.facePart = p;
+        },
+        say: function (ko) {
+          sfx("click");
+          say(ko);
+        }
+      });
     }
   }
 
@@ -20882,17 +21799,47 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       var p = TT.state.findPlayer(id);
       if (!p) return;
       var l = lookOf(p);
-      form = { id: id, name: p.name, gender: p.gender, hair: l.hair, hairColor: l.hairColor, skinTone: l.skinTone, outfit: l.outfit, confirmDelete: false };
+      form = { id: id, name: p.name, gender: p.gender, hair: l.hair, hairColor: l.hairColor, skinTone: l.skinTone, face: l.face, outfit: l.outfit };
     } else {
-      form = { id: null, name: "", gender: "girl", hair: base.hair, hairColor: "#6b3f2a", skinTone: "peach", outfit: null, confirmDelete: false };
+      form = { id: null, name: "", gender: "girl", hair: base.hair, hairColor: "#6b3f2a", skinTone: "peach", face: TT.DATA.cleanFace(null), outfit: null };
     }
+    form.keys = null; /* null until she starts typing a new name */
+    form.step = "name";
+    form.confirm = false;
+    form.confirmDelete = false;
     view = "form";
-    renderForm(true);
+    var root = $("#startScreen");
+    root.innerHTML = "";
+    renderForm();
   }
 
   function refreshPreview() {
     var pv = $("#startPreview");
     if (pv) pv.innerHTML = previewHTML();
+  }
+
+  function typeLetter(k) {
+    var keys = (form.keys || []).concat(k);
+    var text = TT.hangul.compose(keys);
+    if (text.length > TT.hangul.MAX_SYLLABLES) {
+      sfx("error");
+      return;
+    }
+    form.keys = keys;
+    sfx("click");
+    var last = text.slice(-1);
+    say(TT.hangul.isComplete(last) ? last : TT.hangul.soundOf(k));
+    renderForm();
+  }
+
+  function erase() {
+    if (form.keys && form.keys.length) form.keys = form.keys.slice(0, -1);
+    else {
+      form.keys = [];
+      form.name = "";
+    }
+    sfx("pop");
+    renderForm();
   }
 
   function finish(id) {
@@ -20909,36 +21856,87 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     }
   }
 
+  function askName() {
+    form.confirm = true;
+    form.step = "name";
+    renderForm();
+    say(currentName());
+  }
+
   function saveForm() {
-    var name = form.name.trim();
-    if (!name) return;
+    var name = currentName();
+    if (!nameReady()) return;
     if (form.id) {
-      TT.state.updatePlayer(form.id, { name: name, gender: form.gender, skinTone: form.skinTone, hairColor: form.hairColor });
+      TT.state.updatePlayer(form.id, { name: name, gender: form.gender, skinTone: form.skinTone, hairColor: form.hairColor, face: form.face });
       view = "pick";
       renderPick();
     } else {
-      var look = { gender: form.gender, hair: form.hair, hairColor: form.hairColor, skinTone: form.skinTone };
-      var p = TT.state.createPlayer(Object.assign({ name: name }, look));
-      if (TT.audio) TT.audio.playSFX("sparkle");
+      var p = TT.state.createPlayer({ name: name, gender: form.gender, hair: form.hair, hairColor: form.hairColor, skinTone: form.skinTone, face: form.face });
+      sfx("sparkle");
       finish(p.id);
     }
   }
 
+  function goStep(step) {
+    form.step = step;
+    form.confirm = false;
+    renderForm();
+  }
+
   function onClick(e) {
     var t = e.target.closest ? e.target.closest("button") : null;
-    if (!t) return;
-    if (TT.audio) TT.audio.playSFX("click");
-    if (t.hasAttribute("data-pick")) {
+    if (!t || t.disabled) return;
+    var has = function (a) {
+      return t.hasAttribute(a);
+    };
+    if (has("data-jamo")) {
+      typeLetter(t.getAttribute("data-jamo"));
+      return;
+    }
+    if (has("data-block")) {
+      say(t.getAttribute("data-block"));
+      return;
+    }
+    if (has("data-hear")) {
+      say(currentName());
+      return;
+    }
+    sfx("click");
+    if (has("data-pick")) {
       finish(t.getAttribute("data-pick"));
-    } else if (t.hasAttribute("data-new")) {
+    } else if (has("data-new")) {
       openForm(null);
-    } else if (t.hasAttribute("data-edit")) {
+    } else if (has("data-edit")) {
       openForm(t.getAttribute("data-edit"));
-    } else if (t.hasAttribute("data-back")) {
+    } else if (has("data-back")) {
       view = "pick";
       if (!TT.state.listPlayers().length) return;
       renderPick();
-    } else if (t.hasAttribute("data-gender")) {
+    } else if (has("data-erase")) {
+      erase();
+    } else if (has("data-clear")) {
+      form.keys = [];
+      form.name = "";
+      renderForm();
+    } else if (has("data-step")) {
+      goStep(t.getAttribute("data-step"));
+    } else if (has("data-prev")) {
+      goStep(form.step === "face" ? "look" : "name");
+    } else if (has("data-next")) {
+      if (form.step === "name") askName();
+      else if (form.step === "look") goStep("face");
+      else saveForm();
+    } else if (has("data-yes")) {
+      form.confirm = false;
+      if (form.id) saveForm();
+      else goStep("look");
+    } else if (has("data-nope")) {
+      goStep("name");
+    } else if (has("data-save")) {
+      /* a changed name gets listened to once before it is saved */
+      if (form.keys && currentName() !== form.name) askName();
+      else saveForm();
+    } else if (has("data-gender")) {
       var g = t.getAttribute("data-gender");
       if (g !== form.gender) {
         form.gender = g;
@@ -20946,34 +21944,26 @@ window.VOICE_CLIPS = VOICE_CLIPS;
           form.hair = TT.state.GENDER_DEFAULTS[g].hair;
           form.outfit = null;
         }
-        renderForm(false);
+        renderForm();
       }
-    } else if (t.hasAttribute("data-skin")) {
+    } else if (has("data-skin")) {
       form.skinTone = t.getAttribute("data-skin");
-      Array.prototype.forEach.call(document.querySelectorAll("[data-skin]"), function (b) {
-        b.classList.toggle("on", b === t);
-      });
-      refreshPreview();
-    } else if (t.hasAttribute("data-hair")) {
+      renderForm();
+    } else if (has("data-hair")) {
       form.hair = t.getAttribute("data-hair");
-      Array.prototype.forEach.call(document.querySelectorAll("[data-hair]"), function (b) {
-        b.classList.toggle("on", b === t);
-      });
-      refreshPreview();
-    } else if (t.hasAttribute("data-hcolor")) {
+      renderForm();
+    } else if (has("data-hcolor")) {
       form.hairColor = t.getAttribute("data-hcolor");
-      renderForm(false);
-    } else if (t.hasAttribute("data-go")) {
-      saveForm();
-    } else if (t.hasAttribute("data-del")) {
+      renderForm();
+    } else if (has("data-del")) {
       if (!form.confirmDelete) {
         form.confirmDelete = true;
-        renderForm(false);
+        renderForm();
         clearTimeout(armTimer);
         armTimer = setTimeout(function () {
           if (form && view === "form") {
             form.confirmDelete = false;
-            renderForm(false);
+            renderForm();
           }
         }, 4000);
       } else {
@@ -20995,17 +21985,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (!root.__wired) {
       root.__wired = true;
       root.addEventListener("click", onClick);
-      root.addEventListener("input", function (e) {
-        if (e.target && e.target.id === "startName" && form) {
-          form.name = e.target.value;
-          var go = $("#startGo");
-          if (go) go.disabled = !form.name.trim();
-        }
-      });
-      root.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && e.target && e.target.id === "startName") {
+      document.addEventListener("keydown", function (e) {
+        if (view !== "form" || !form || form.step !== "name" || !root.classList.contains("show")) return;
+        if (e.key === "Backspace" && !form.confirm) {
           e.preventDefault();
-          saveForm();
+          erase();
         }
       });
     }
@@ -21076,7 +22060,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var d = D();
     var body = $("#settingsBody");
     if (!body) return;
-    var html = '<div class="set-player"><span class="set-face">' + (TT.faceSVG ? TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, head: d.accessories && d.accessories.head }, 56) : "") + "</span>" +
+    var html = '<div class="set-player"><span class="set-face">' + (TT.faceSVG ? TT.faceSVG({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, face: d.face, head: d.accessories && d.accessories.head }, 56) : "") + "</span>" +
       '<div class="set-who"><b>' + esc(d.playerName || "Player") + '</b><small>Playing now · 지금 놀고 있어요</small></div>' +
       '<button type="button" class="set-btn" data-set-act="switch">Switch player</button></div>';
     html += '<div class="set-list">';
@@ -21316,41 +22300,19 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       .replace(/"/g, "&quot;");
   }
 
-  var SHOW = 3;
   var openId = null;
   var inited = false;
 
   function progressOf(q) {
-    var p = (TT.state.data.questProgress || {})[q.progressKey] || 0;
-    return Math.min(p, q.target);
+    return TT.state.questProgressOf(q);
   }
   function isReady(q) {
-    return !TT.state.data.questClaimed[q.id] && progressOf(q) >= q.target;
+    return TT.state.questReady(q);
   }
 
-  /* the 3 missions on offer: finished ones first, then a mix of different goals */
+  /* one mission on offer in each category */
   function active() {
-    var all = TT.QUESTS.QUESTS.filter(function (q) {
-      return !TT.state.data.questClaimed[q.id];
-    });
-    var picked = [];
-    all.forEach(function (q) {
-      if (picked.length < SHOW && isReady(q)) picked.push(q);
-    });
-    var keys = {};
-    picked.forEach(function (q) {
-      keys[q.progressKey] = true;
-    });
-    all.forEach(function (q) {
-      if (picked.length < SHOW && picked.indexOf(q) < 0 && !keys[q.progressKey]) {
-        picked.push(q);
-        keys[q.progressKey] = true;
-      }
-    });
-    all.forEach(function (q) {
-      if (picked.length < SHOW && picked.indexOf(q) < 0) picked.push(q);
-    });
-    return picked;
+    return TT.state.activeQuests();
   }
 
   function render() {
@@ -21476,7 +22438,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     render();
   }
 
-  TT.missions = { init: init, render: render, active: active, closeTip: closeTip, SHOW: SHOW };
+  TT.missions = { init: init, render: render, active: active, closeTip: closeTip };
 })();
 
 
@@ -21539,9 +22501,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   function claimableCount() {
-    return TT.QUESTS.QUESTS.filter(function (q) {
-      return !TT.state.data.questClaimed[q.id] && progressOf(q.progressKey) >= q.target;
-    }).length;
+    return TT.state.activeQuests().filter(TT.state.questReady).length;
   }
 
   /* =====================================================
@@ -21664,6 +22624,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var sorted = TT.missions.active().map(function (q, i) {
       return { q: q, i: i };
     });
+    var catName = {};
+    TT.QUESTS.CATEGORIES.forEach(function (c) {
+      catName[c.id] = c.icon + " " + c.ko + " · " + c.en;
+    });
 
     var html =
       '<div class="modal-summary" style="padding:0"><span>⭐ ' + claimed + " / " + quests.length + " claimed" +
@@ -21676,10 +22640,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
     sorted.forEach(function (item) {
       var q = item.q;
-      var prog = Math.min(progressOf(q.progressKey), q.target);
+      var prog = TT.state.questProgressOf(q);
       var pct = Math.round((prog / q.target) * 100);
       var isClaimed = !!d.questClaimed[q.id];
-      var isReady = !isClaimed && prog >= q.target;
+      var isReady = TT.state.questReady(q);
+      html += '<div style="font:700 13px var(--font-head);color:var(--ink-soft);margin:2px 4px -4px">' + esc(catName[q.category] || "") + "</div>";
       var right;
       if (isClaimed) {
         right = '<button type="button" class="claim-btn off" disabled>✓ Claimed</button>';
@@ -22008,6 +22973,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       data.atPlace = place;
     }
     data.visitedPlaces[place] = true;
+    TT.state.missionEvent("visit_places", place);
     TT.state.setQuestProgress("visit_places", Object.keys(data.visitedPlaces).length);
 
     var tabHome = $("#tabHome");
