@@ -2991,6 +2991,20 @@ body.labels-off #storeShowcase .name {
   width: 100%;
   height: 100%;
 }
+/* the snowy garden paints its own white lawn; the extra veil over the bottom
+   of the screen only washed her out */
+#sceneHome .wx-snowground {
+  display: none;
+}
+/* garden butterflies drift gently in place */
+.garden-flutter {
+  animation: gardenFlutter 5s ease-in-out infinite;
+}
+@keyframes gardenFlutter {
+  0%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(9px, -10px); }
+  70% { transform: translate(-8px, -4px); }
+}
 #parkPond {
   /* invisible hit area aligned to the pond ellipse in parkBackdropSVG (center 540,342 r 238x76 of 840x480) */
   position: absolute;
@@ -3084,10 +3098,21 @@ body.labels-off #storeShowcase .name {
   z-index: 5;
   left: 22%;
   bottom: 4%;
-  width: 20%;
+  width: 26%;
   height: 15%;
   max-height: 80px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent;
+  border: 0;
+  padding: 0 6px 0 0;
+}
+#parkPicnic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
     linear-gradient(90deg, rgba(255, 255, 255, 0.55) 50%, transparent 50%) 0 0 / 24px 24px,
     linear-gradient(0deg, rgba(255, 255, 255, 0.55) 50%, transparent 50%) 0 0 / 24px 24px,
@@ -3097,14 +3122,16 @@ body.labels-off #storeShowcase .name {
   transform: perspective(240px) rotateX(38deg);
   transform-origin: 50% 100%;
   box-shadow: 0 6px 0 rgba(61, 44, 41, 0.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 #parkPicnic > svg {
-  width: 42px;
-  height: 42px;
-  transform: rotateX(-38deg);
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+#parkPicnic > svg + svg {
+  width: 36px;
+  height: 36px;
 }
 #parkBobber {
   position: absolute;
@@ -3604,7 +3631,15 @@ body.labels-off #storeShowcase .name {
   #parkPicnic {
     left: 27%;
     bottom: 3%;
-    width: 24%;
+    width: 40%;
+  }
+  #parkPicnic > svg {
+    width: 36px;
+    height: 36px;
+  }
+  #parkPicnic > svg + svg {
+    width: 28px;
+    height: 28px;
   }
   #parkChar {
     left: 24%;
@@ -11650,6 +11685,180 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   /* =====================================================
+     HOME GARDEN (840 x 480)
+     Everything stands on something: the hedge sits behind the fence, and the
+     tree, posts and cottage reach the lawn. Phones only see the middle (about x 195-645), so the rose
+     arch, path and birdhouse live there.
+     ===================================================== */
+  function gardenInner(time) {
+    var s = "";
+    var i;
+    var night = time === "night";
+    var snow = WX === "snowy";
+    function tone(c) {
+      return night ? mix(c, "#1c2556", 0.46) : time === "sunset" ? mix(c, "#ff9a5a", 0.16) : c;
+    }
+    function land(c) {
+      return tone(snow ? mix(c, "#ffffff", 0.78) : c);
+    }
+    function snowCap(cx, cy, rx, ry) {
+      return snow ? E(cx, cy, rx, ry, tone("#ffffff"), 0) : "";
+    }
+    function bloom(x, y, r, petal, center) {
+      return flower(x, y, r, tone(petal), tone(center || "#ffd23f"));
+    }
+    function tulip(x, y, c, h) {
+      var top = y - (h || 20);
+      return L("M" + x + " " + y + " V" + (top + 6), tone("#3fa465"), 3) +
+        P("M" + x + " " + (y - 2) + " Q" + (x - 11) + " " + (y - 6) + " " + (x - 10) + " " + (y - 15) + " Q" + (x - 2) + " " + (y - 11) + " " + x + " " + (y - 2) + "Z", tone("#69d484"), 1.6) +
+        P("M" + (x - 7) + " " + (top - 6) + " L" + (x - 3) + " " + (top - 1) + " L" + x + " " + (top - 8) + " L" + (x + 3) + " " + (top - 1) + " L" + (x + 7) + " " + (top - 6) + " Q" + (x + 9) + " " + (top + 8) + " " + x + " " + (top + 8) + " Q" + (x - 9) + " " + (top + 8) + " " + (x - 7) + " " + (top - 6) + "Z", tone(c), 2);
+    }
+    function sunflower(x, y, h) {
+      var top = y - h;
+      var out = L("M" + x + " " + y + " Q" + (x - 4) + " " + (y - h / 2) + " " + x + " " + top, tone("#3fa465"), 4.4);
+      out += P("M" + (x - 2) + " " + (y - h * 0.42) + " Q" + (x - 18) + " " + (y - h * 0.62) + " " + (x - 24) + " " + (y - h * 0.42) + " Q" + (x - 12) + " " + (y - h * 0.3) + " " + (x - 2) + " " + (y - h * 0.42) + "Z", tone("#69d484"), 2);
+      out += P("M" + (x - 1) + " " + (y - h * 0.24) + " Q" + (x + 15) + " " + (y - h * 0.46) + " " + (x + 22) + " " + (y - h * 0.26) + " Q" + (x + 10) + " " + (y - h * 0.14) + " " + (x - 1) + " " + (y - h * 0.24) + "Z", tone("#69d484"), 2);
+      for (var k = 0; k < 10; k++) {
+        var a = (k * Math.PI) / 5;
+        out += C(x + Math.cos(a) * 11, top + Math.sin(a) * 11, 5.6, tone("#ffd23f"), 1.6);
+      }
+      return out + C(x, top, 9, tone("#8a5a3c"), 2.2) + C(x - 3, top - 3, 2, tone("#c98a52"), 0);
+    }
+    function clump(x, y, cols) {
+      var out = E(x, y + 8, 30, 7, tone("#4fbf6b"), 2.4);
+      [[-18, 2], [-6, -8], [8, -2], [20, 4], [2, 6]].forEach(function (p, k) {
+        out += bloom(x + p[0], y + p[1], 5.4, cols[k % cols.length], k % 2 ? "#ffd23f" : "#ff9ec0");
+      });
+      return out;
+    }
+    function leafy(x, y, k) {
+      return E(x - 6, y + 3, 8, 6, tone(k % 2 ? "#4fbf6b" : "#69d484"), 1.8) + E(x + 6, y - 2, 8, 6, tone(k % 2 ? "#69d484" : "#4fbf6b"), 1.8);
+    }
+    /* a bunch of circles with one outline around the lot */
+    function puff(list, fill) {
+      var edge = "";
+      var body = "";
+      list.forEach(function (c) {
+        edge += C(c[0], c[1], c[2], fill, 5.6);
+        body += C(c[0], c[1], c[2], fill, 0);
+      });
+      return edge + body;
+    }
+
+    s += skyInner(0, 0, 840, 300, time);
+
+    /* two rolling hills */
+    s += P("M0 232 Q110 174 230 220 Q350 168 480 224 Q620 168 730 214 Q790 190 840 208 V302 H0Z", land("#bde8ae"), 0);
+    s += P("M0 262 Q130 214 280 258 Q420 232 560 262 Q700 220 840 250 V302 H0Z", land("#9dda91"), 0);
+
+    /* hedge behind the fence, then the lawn */
+    for (i = 0; i < 20; i++) s += C(i * 45 - 6, 292 + (i % 2) * 5, 27, land(i % 2 ? "#5cb96d" : "#67c377"), 2.4) + snowCap(i * 45 - 6, 270 + (i % 2) * 5, 15, 5);
+    s += R(0, 300, 840, 180, 0, land("#a9e29c"), 0);
+    s += E(180, 392, 190, 22, land("#b6e8a8"), 0) + E(650, 372, 210, 20, land("#b6e8a8"), 0) + E(300, 468, 250, 22, land("#9cd990"), 0) + E(690, 452, 190, 24, land("#9cd990"), 0);
+
+    /* white picket fence */
+    s += R(0, 281, 840, 8, 2, tone("#f2e8d8"), 2.4) + R(0, 305, 840, 8, 2, tone("#f2e8d8"), 2.4);
+    for (i = 0; i < 25; i++) {
+      var px = i * 34 + 4;
+      if (px > 350 && px < 470) continue;
+      s += P("M" + px + " 322 V274 L" + (px + 10) + " 264 L" + (px + 20) + " 274 V322Z", tone("#fffaf0"), 2.6) + snowCap(px + 10, 268, 9, 4);
+    }
+    s += R(0, 322, 840, 5, 2, "#3d2c29", 0, 'opacity=".12"');
+
+    /* rose arch with a little double gate */
+    s += E(420, 325, 66, 7, "#3d2c29", 0, 'opacity=".14"');
+    [[376, 0], [421, 1]].forEach(function (g) {
+      var x = g[0];
+      s += P("M" + x + " 322 V" + (g[1] ? 270 : 284) + " Q" + (x + 21) + " " + (g[1] ? 276 : 276) + " " + (x + 43) + " " + (g[1] ? 284 : 270) + " V322Z", tone("#fffaf0"), 2.8);
+      s += L("M" + (x + 11) + " 286 V318 M" + (x + 22) + " 282 V318 M" + (x + 33) + " 286 V318", tone("#d8c8b4"), 2);
+    });
+    s += P(heartPath(420, 296, 7), tone("#ff7aa8"), 2) + C(412, 306, 2.6, tone("#ffd23f"), 1.4) + C(428, 306, 2.6, tone("#ffd23f"), 1.4);
+    var arch = "M372 324 V214 Q374 172 420 170 Q466 172 468 214 V324";
+    s += L(arch, OL, 15) + L(arch, tone("#fffaf0"), 9.4);
+    var vine = [[372, 300], [366, 274], [376, 252], [367, 230], [374, 208], [385, 189], [402, 175], [420, 168], [440, 175], [456, 188], [466, 208], [473, 232], [464, 254], [474, 278], [468, 302]];
+    for (i = 0; i < vine.length; i++) s += leafy(vine[i][0], vine[i][1], i);
+    for (i = 0; i < vine.length; i += 2) s += bloom(vine[i][0] + (i % 4 ? 3 : -3), vine[i][1] - 3, 6.4, i % 4 ? "#ff7aa8" : "#ffb3cf", "#fff0a0");
+    s += snowCap(420, 163, 26, 6);
+
+    /* stepping stones from the gate */
+    [[420, 338, 21, 6], [408, 358, 26, 8], [428, 385, 32, 10], [411, 419, 40, 12], [434, 460, 50, 15]].forEach(function (st) {
+      s += E(st[0], st[1] + 3, st[2], st[3], tone("#b9975f"), 0, 'opacity=".55"') + E(st[0], st[1], st[2], st[3], land("#f0dcae"), 2.4) + E(st[0] - st[2] * 0.25, st[1] - st[3] * 0.3, st[2] * 0.35, st[3] * 0.25, "#fff", 0, 'opacity=".4"');
+    });
+
+    /* flower borders along the foot of the fence */
+    var tc = ["#ff6b8a", "#ffd23f", "#b388ff", "#ff9ec0", "#ff9a5b"];
+    for (i = 0; i < 5; i++) s += tulip(214 + i * 21 + (i > 2 ? 62 : 0), 336 + (i % 2) * 3, tc[i], 20 + (i % 2) * 5);
+    for (i = 0; i < 5; i++) s += tulip(496 + i * 23, 336 + ((i + 1) % 2) * 3, tc[(i + 2) % 5], 20 + ((i + 1) % 2) * 5);
+    for (i = 0; i < 7; i++) s += bloom(222 + i * 19, 340 + (i % 3) * 3, 4.6, i % 2 ? "#fff" : "#fff0a0") + bloom(494 + i * 20, 340 + ((i + 1) % 3) * 3, 4.6, i % 2 ? "#fff0a0" : "#fff");
+    s += sunflower(196, 334, 66) + sunflower(612, 334, 74) + sunflower(640, 336, 52);
+
+    /* birdhouse on its post */
+    s += E(292, 342, 20, 5, "#3d2c29", 0, 'opacity=".18"') + R(288, 238, 8, 104, 2, tone("#a8794a"), 2.4);
+    s += R(272, 208, 40, 34, 4, tone("#8fd9c4"), 3) + P("M265 212 L292 186 L319 212Z", tone("#ff7d6b"), 3) + C(292, 222, 7, tone("#4a3a38"), 2) + R(284, 233, 16, 4, 2, tone("#c98a52"), 1.6) + snowCap(292, 192, 14, 5);
+    s += E(307, 188, 9, 7, tone("#4db8ff"), 2) + C(313, 183, 5.4, tone("#4db8ff"), 2) + P("M317 182 L325 184 L317 187Z", tone("#ffb25b"), 1.4) + C(314, 182, 1.3, OL, 0);
+
+    /* the corner of her cottage */
+    s += R(-12, 166, 156, 170, 4, tone("#fff0d2"), 3.2);
+    s += R(-12, 318, 160, 20, 5, tone("#d9b48a"), 3) + L("M24 320 V336 M66 320 V336 M108 320 V336", tone("#b98f66"), 2);
+    s += P("M-16 96 L64 92 L168 172 Q170 184 158 184 L-16 184Z", tone("#ff8f7d"), 3.4);
+    s += L("M-10 126 H96 M-10 154 H134", tone("#e0705f"), 3) + L("M6 108 H60", "#fff", 3, 0.35);
+    s += P("M-14 96 L64 92 L112 130 Q96 122 74 128 Q50 112 -14 120Z", tone("#ffffff"), 0, snow ? "" : 'opacity="0"');
+    var glass = night ? "#ffe08a" : tone("#bfe6ff");
+    if (night) s += halo(62, 238, 58, "#ffdf8a", 0.75);
+    s += C(62, 238, 34, tone("#fffaf0"), 3.2) + C(62, 238, 26, glass, 2.4) + L("M62 212 V264 M36 238 H88", tone("#fffaf0"), 5) + L("M46 228 Q50 220 58 219", "#fff", 3, 0.8);
+    s += R(28, 272, 68, 15, 4, tone("#c96a4a"), 2.6);
+    [40, 55, 70, 85].forEach(function (fx, k) {
+      s += bloom(fx, 270, 5.6, ["#ff9ec0", "#ffd23f", "#fff", "#b388ff"][k]);
+    });
+    for (i = 0; i < 7; i++) s += leafy(140 + (i % 2) * 5, 316 - i * 19, i);
+    s += bloom(144, 300, 5, "#b388ff") + bloom(139, 258, 5, "#b388ff") + bloom(145, 220, 5, "#b388ff");
+    /* watering can by the wall */
+    s += E(134, 360, 28, 5, "#3d2c29", 0, 'opacity=".16"') + L("M118 340 Q106 322 128 326", tone("#4db8ff"), 5) + R(114, 336, 32, 24, 6, tone("#4db8ff"), 2.8) + P("M144 346 L164 332 L168 340 L146 356Z", tone("#4db8ff"), 2.4) + E(167, 335, 4, 7, tone("#2f8fd6"), 2) + P(heartPath(130, 348, 5), tone("#fff"), 0);
+
+    /* blossom tree standing on the lawn */
+    s += E(752, 356, 62, 10, "#3d2c29", 0, 'opacity=".18"');
+    s += P("M736 356 Q748 330 744 292 Q742 270 724 252 L736 244 Q750 260 754 268 Q760 250 776 240 L786 250 Q766 268 764 292 Q762 332 772 356 Q754 350 736 356Z", tone("#9a6a44"), 3.2);
+    s += puff([[708, 222, 38], [746, 182, 50], [798, 208, 46], [726, 250, 30], [786, 252, 34], [756, 226, 42]], tone("#ffb3cf"));
+    s += puff([[734, 192, 22], [780, 196, 18], [714, 218, 14]], tone("#ffcade")).replace(/stroke-width="5.6"/g, 'stroke-width="0"');
+    [[724, 196], [768, 172], [806, 214], [750, 232], [716, 246], [790, 250], [742, 160]].forEach(function (b) {
+      s += bloom(b[0], b[1], 4.6, "#fff", "#ff9ec0");
+    });
+    s += snowCap(746, 138, 30, 8) + snowCap(804, 166, 18, 6);
+    s += clump(712, 352, ["#fff", "#b388ff", "#ffd23f"]) + clump(806, 358, ["#ff9ec0", "#fff", "#ffd23f"]);
+
+    /* low planting in the corners, leaving the middle of the lawn free */
+    s += clump(38, 392, ["#ffd23f", "#ff9ec0", "#fff"]) + clump(188, 458, ["#b388ff", "#fff", "#ff9ec0"]) + clump(662, 462, ["#ff9ec0", "#ffd23f", "#b388ff"]) + clump(806, 446, ["#fff", "#ff7aa8", "#ffd23f"]);
+    s += R(786, 394, 9, 16, 3, tone("#fff6e8"), 2) + P("M772 398 Q790 370 810 398Z", tone("#ff6b6b"), 2.4) + C(784, 388, 3, "#fff", 0) + C(796, 392, 2.4, "#fff", 0);
+    [[96, 418], [264, 404], [318, 448], [556, 414], [598, 380], [248, 372], [530, 466]].forEach(function (d, k) {
+      s += L("M" + (d[0] - 14) + " " + (d[1] + 8) + " l4 -10 l4 10 l4 -8", land("#6fcf7e"), 2.6) + (snow ? "" : bloom(d[0] + 6, d[1], 3.4, k % 2 ? "#fff" : "#ffe1ec"));
+    });
+
+    if (!night && WX === "sunny") {
+      [[322, 252, "#b388ff", 0], [566, 238, "#ff9ec0", 1.4]].forEach(function (b) {
+        var x = b[0];
+        var y = b[1];
+        s += '<g class="garden-flutter" style="animation-delay:-' + b[3] + 's">' +
+          P("M" + x + " " + y + " C" + (x - 16) + " " + (y - 18) + " " + (x - 22) + " " + (y - 2) + " " + (x - 10) + " " + (y + 1) + " C" + (x - 18) + " " + (y + 12) + " " + (x - 6) + " " + (y + 14) + " " + x + " " + (y + 4) + "Z", tone(b[2]), 2) +
+          P("M" + x + " " + y + " C" + (x + 16) + " " + (y - 18) + " " + (x + 22) + " " + (y - 2) + " " + (x + 10) + " " + (y + 1) + " C" + (x + 18) + " " + (y + 12) + " " + (x + 6) + " " + (y + 14) + " " + x + " " + (y + 4) + "Z", tone(lighten(b[2], 0.2)), 2) +
+          E(x, y + 3, 2.2, 7, OL, 0) + L("M" + (x - 1) + " " + (y - 3) + " l-4 -6 M" + (x + 1) + " " + (y - 3) + " l4 -6", OL, 1.4) + "</g>";
+      });
+    }
+
+    if (night) {
+      /* fairy lights from the eave to the arch to the tree, plus fireflies */
+      var bulbs = ["#fff0a0", "#ffb3cf", "#b8f0d8", "#cfe4ff"];
+      s += fairyString(158, 176, 372, 206, 22, 8, bulbs, true) + fairyString(468, 206, 706, 206, 24, 9, bulbs, true);
+      var flies = [[196, 262], [172, 400], [246, 214], [330, 300], [96, 372], [372, 262], [498, 292], [556, 204], [618, 392], [668, 292], [734, 402], [300, 408], [536, 436]];
+      for (i = 0; i < flies.length; i++) {
+        s += '<g class="firefly twinkle" style="animation-delay:' + ((i * 0.41) % 2.2).toFixed(2) + 's">' + halo(flies[i][0], flies[i][1], 10 + (i % 3) * 2, "#f4ff9a", 0.8) + C(flies[i][0], flies[i][1], 2.2, "#fffbd0", 0) + "</g>";
+      }
+    }
+    if (time === "sunset") s += '<ellipse cx="420" cy="262" rx="440" ry="150" fill="' + rg("#ffd98a", "#ffb46a", 0.3, 0) + '"/>';
+    if (WX === "cloudy" || WX === "rainy") s += R(0, 0, 840, 480, 0, "#52677a", 0, 'opacity="' + (WX === "rainy" ? 0.2 : 0.1) + '"');
+    return s;
+  }
+
+  /* =====================================================
      ROOM BACKDROPS (840 x 480)
      ===================================================== */
   function roomBackdropSVG(roomId, wallpaperKey, timeOfDay) {
@@ -11659,35 +11868,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var wallFill = TT.art._wall;
     var i;
     if (roomId === "garden") {
-      s += skyInner(0, 0, 840, 300, time);
-      s += P("M0 260 Q120 200 260 250 Q380 190 520 245 Q680 190 840 250 L840 330 L0 330Z", time === "night" ? "#2f6a58" : time === "sunset" ? "#c5b86a" : "#8dd186", 0);
-      s += R(0, 300, 840, 180, 0, time === "night" ? "#3d7e62" : time === "sunset" ? "#b4c26a" : "#a8e6a0", 0);
-      for (i = 0; i < 12; i++) s += R(i * 74 - 10, 330, 44, 150, 0, time === "night" ? "#378059" : "#98d890", 0, 'opacity=".55"');
-      /* fence */
-      s += R(0, 292, 840, 8, 2, "#fff", 2.6) + R(0, 318, 840, 8, 2, "#fff", 2.6);
-      for (i = 0; i < 17; i++) s += P("M" + (i * 52 + 6) + " 332 L" + (i * 52 + 6) + " 280 L" + (i * 52 + 17) + " 268 L" + (i * 52 + 28) + " 280 L" + (i * 52 + 28) + " 332Z", "#fffaf0", 2.8);
-      /* trees */
-      s += cherry(70, 300, 2) + pine(776, 304, 1.9) + bush(190, 330, 1.4) + bush(660, 332, 1.5) + bush(420, 332, 1.2);
-      /* flower beds */
-      s += R(80, 410, 150, 44, 22, "#b88458", 3) + R(610, 410, 150, 44, 22, "#b88458", 3);
-      for (i = 0; i < 6; i++) s += L("M" + (100 + i * 22) + " 424 V412", "#4fbf6b", 3) + flower(100 + i * 22, 408, 8, ["#ff9ec0", "#ffd23f", "#fff", "#b388ff"][i % 4], "#ffd23f") + L("M" + (630 + i * 22) + " 424 V412", "#4fbf6b", 3) + flower(630 + i * 22, 408, 8, ["#ffd23f", "#ff7aa8", "#fff", "#ff9ec0"][i % 4], "#ff9ec0");
-      s += R(360, 340, 120, 140, 0, "#f3d7a0", 0, 'opacity=".55"');
-      for (i = 0; i < 8; i++) s += E(380 + (i % 2) * 40, 360 + i * 16, 14, 5, "#e6c18a", 0, 'opacity=".8"');
-      if (time === "night") s += '<rect width="840" height="480" fill="#1c2556" opacity=".12"/>';
-      if (time === "sunset") s += '<ellipse cx="420" cy="262" rx="440" ry="150" fill="' + rg("#ffd98a", "#ffb46a", 0.42, 0) + '"/>';
-      if (time === "night") {
-        /* string fairy lights + fireflies, drawn above the night tint so they glow */
-        var bulbs = ["#fff0a0", "#ffb3cf", "#b8f0d8", "#cfe4ff"];
-        s += L("M18 332 V196 M822 332 V196 M420 268 V204", "#8a5a3c", 6);
-        s += fairyString(18, 198, 420, 206, 26, 11, bulbs, true) + fairyString(420, 206, 822, 198, 26, 11, bulbs, true);
-        var flies = [[120, 250], [172, 372], [246, 230], [310, 300], [96, 396], [378, 258], [498, 300], [556, 228], [618, 372], [676, 262], [734, 388], [790, 292], [280, 398], [536, 396]];
-        for (i = 0; i < flies.length; i++) {
-          s += '<g class="firefly twinkle" style="animation-delay:' + ((i * 0.41) % 2.2).toFixed(2) + 's">' + halo(flies[i][0], flies[i][1], 10 + (i % 3) * 2, "#f4ff9a", 0.8) + C(flies[i][0], flies[i][1], 2.2, "#fffbd0", 0) + "</g>";
-        }
-      }
-      if (WX === "snowy") s += R(0, 250, 840, 230, 0, "#f6f9ff", 0, 'opacity=".55"') + R(0, 292, 840, 8, 2, "#fff", 2.6);
-      else if (WX !== "sunny") s += R(0, 0, 840, 480, 0, "#52677a", 0, 'opacity="' + (WX === "rainy" ? 0.22 : 0.12) + '"');
-      return svgWrap("0 0 840 480", s, "room-svg room-garden time-" + time);
+      return svgWrap("0 0 840 480", gardenInner(time), "room-svg room-garden time-" + time);
     }
     /* indoor */
     var wp = roomId === "kitchen" && !wallpaperKey ? "mint" : wallpaperKey || "blossom";
@@ -19807,8 +19988,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     sfx("eat");
     if (ch && !sitting) {
       sitting = true;
-      /* walk over first, then sit down on the blanket */
-      var spot = TT.walk.feet($("#scenePark"), $("#parkPicnic"));
+      /* walk over first, then sit on the empty end of the blanket; the food
+         is laid out on the other end */
+      var mat = $("#parkPicnic").getBoundingClientRect();
+      var spot = TT.walk.fromTap($("#scenePark"), { clientX: mat.left + mat.width * 0.28, clientY: mat.bottom });
       walkTo({ x: spot.x, y: spot.y - 20 }, function () {
         ch.setAttribute("data-pose-mode", "sit");
         refreshChars();
@@ -19830,10 +20013,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       btn.classList.toggle("ready", fishState === "bite");
       btn.setAttribute("aria-label", label.replace(/[^\w\s·!.가-힣]/g, ""));
     }
-    $$("#actionDock [data-fish]").forEach(function (b) {
-      b.textContent = label;
-      b.classList.toggle("good", fishState === "bite");
-    });
     var bob = $("#parkBobber");
     if (bob) {
       if (fishState === "idle") bob.hidden = true;
@@ -20199,7 +20378,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       '<div class="panel"><h3 class="panel-title">🦆 공원 · Park <small>Fish caught: ' + (d.fishCaught || 0) + " · Ducks fed: " + (d.ducksFed || 0) + "</small></h3>" +
       "<p>Feed the ducks, water the flowers, relax on the picnic mat, or go fishing!</p>" +
       '<div class="btn-row">' +
-      '<button type="button" class="btn sky" data-fish="1">' + FISH_LABEL[fishState] + "</button>" +
       '<button type="button" class="btn" data-park="ducks">🦆 <span class="en">Feed ducks · </span>오리</button>' +
       '<button type="button" class="btn" data-park="flowers">🌸 <span class="en">Flowers · </span>꽃</button>' +
       '<button type="button" class="btn" data-park="picnic">🧺 <span class="en">Picnic · </span>소풍</button>' +
@@ -20210,9 +20388,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var fb = $("#fishBookBtn", dock);
     if (fb) fb.addEventListener("click", function () { openFishBook(); });
 
-    $$("[data-fish]", dock).forEach(function (b) {
-      b.addEventListener("click", fishAction);
-    });
     $$("[data-park]", dock).forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-park");
@@ -20280,7 +20455,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
     var pic = $("#parkPicnic");
     if (pic) {
-      pic.innerHTML = TT.art.foodSVG("gimbap", 38);
+      pic.innerHTML = TT.art.foodSVG("gimbap", 38) + TT.art.foodSVG("strawberry", 30);
       pic.addEventListener("click", picnic);
     }
 

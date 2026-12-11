@@ -196,8 +196,10 @@
     sfx("eat");
     if (ch && !sitting) {
       sitting = true;
-      /* walk over first, then sit down on the blanket */
-      var spot = TT.walk.feet($("#scenePark"), $("#parkPicnic"));
+      /* walk over first, then sit on the empty end of the blanket; the food
+         is laid out on the other end */
+      var mat = $("#parkPicnic").getBoundingClientRect();
+      var spot = TT.walk.fromTap($("#scenePark"), { clientX: mat.left + mat.width * 0.28, clientY: mat.bottom });
       walkTo({ x: spot.x, y: spot.y - 20 }, function () {
         ch.setAttribute("data-pose-mode", "sit");
         refreshChars();
@@ -219,10 +221,6 @@
       btn.classList.toggle("ready", fishState === "bite");
       btn.setAttribute("aria-label", label.replace(/[^\w\s·!.가-힣]/g, ""));
     }
-    $$("#actionDock [data-fish]").forEach(function (b) {
-      b.textContent = label;
-      b.classList.toggle("good", fishState === "bite");
-    });
     var bob = $("#parkBobber");
     if (bob) {
       if (fishState === "idle") bob.hidden = true;
@@ -588,7 +586,6 @@
       '<div class="panel"><h3 class="panel-title">🦆 공원 · Park <small>Fish caught: ' + (d.fishCaught || 0) + " · Ducks fed: " + (d.ducksFed || 0) + "</small></h3>" +
       "<p>Feed the ducks, water the flowers, relax on the picnic mat, or go fishing!</p>" +
       '<div class="btn-row">' +
-      '<button type="button" class="btn sky" data-fish="1">' + FISH_LABEL[fishState] + "</button>" +
       '<button type="button" class="btn" data-park="ducks">🦆 <span class="en">Feed ducks · </span>오리</button>' +
       '<button type="button" class="btn" data-park="flowers">🌸 <span class="en">Flowers · </span>꽃</button>' +
       '<button type="button" class="btn" data-park="picnic">🧺 <span class="en">Picnic · </span>소풍</button>' +
@@ -599,9 +596,6 @@
     var fb = $("#fishBookBtn", dock);
     if (fb) fb.addEventListener("click", function () { openFishBook(); });
 
-    $$("[data-fish]", dock).forEach(function (b) {
-      b.addEventListener("click", fishAction);
-    });
     $$("[data-park]", dock).forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-park");
@@ -669,7 +663,7 @@
 
     var pic = $("#parkPicnic");
     if (pic) {
-      pic.innerHTML = TT.art.foodSVG("gimbap", 38);
+      pic.innerHTML = TT.art.foodSVG("gimbap", 38) + TT.art.foodSVG("strawberry", 30);
       pic.addEventListener("click", picnic);
     }
 
