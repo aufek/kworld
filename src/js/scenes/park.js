@@ -116,7 +116,7 @@
 
   /* tap the grass / dock to stroll there */
   function onSceneTap(e) {
-    if (!sceneActive() || fishState !== "idle" || sitting) return;
+    if (!sceneActive() || fishState !== "idle") return;
     var t = e.target;
     if (
       t && t.closest &&
@@ -125,7 +125,9 @@
     var p = TT.walk.fromTap($("#scenePark"), e);
     if (onDock(p)) p = { x: clamp(p.x, 215, 372), y: 350 };
     else p = { x: clamp(p.x, 45, 800), y: clamp(p.y, 288, 458) };
-    if (!inWater(p)) walkTo(p);
+    if (inWater(p)) return;
+    sitting = false; /* walking off gets her up from the picnic */
+    walkTo(p);
   }
   /* =====================================================
      DUCKS + POND
@@ -178,16 +180,6 @@
   /* =====================================================
      PICNIC
      ===================================================== */
-  function standUp() {
-    var ch = $("#parkChar");
-    if (!ch || !sitting) return;
-    sitting = false;
-    ch.removeAttribute("data-pose-mode");
-    refreshChars();
-    /* stroll back to the dock instead of snapping */
-    walkTo(HOME);
-  }
-
   function picnic() {
     var ch = $("#parkChar");
     if (fishState !== "idle") resetFishing();
@@ -203,9 +195,6 @@
       walkTo({ x: spot.x, y: spot.y - 20 }, function () {
         ch.setAttribute("data-pose-mode", "sit");
         refreshChars();
-        TT.state.later(function () {
-          if (sitting && sceneActive()) standUp();
-        }, 4200);
       });
     }    TT.ui.hearts("scenePark", 30);
   }

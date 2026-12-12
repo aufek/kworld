@@ -14967,6 +14967,13 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       return x.id === id;
     })[0];
     if (!r) return;
+    /* she can't take the bed or sofa with her into the next room */
+    if (id !== d.homeRoom && (d.pose === "sit" || d.pose === "sleep")) {
+      stopWalk();
+      poseToken++;
+      standUp();
+      landOnFloor(false);
+    }
     d.homeRoom = id;
     TT.state.save();
     renderTabs();
@@ -15430,10 +15437,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         seatCharAt(el, size, 0.78, function () {
           if (poseToken === myTok) TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
         });
+        /* she stays tucked in until a tap sends her somewhere else */
         TT.ui.refreshCharacters();
-        TT.state.later(function () {
-          if (poseToken === myTok) wakeUp();
-        }, 7000);
         break;
       case "sofa":
         poseToken++;
@@ -15712,15 +15717,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   function doPose(p) {
     stopWalk();
     poseToken++;
-    var tok = poseToken;
     TT.ui.sayName(p.voiceKo, p.name, p.rom);
     setPose(p.key);
     TT.ui.bounce(charEl());
-    if (p.key !== "sit" && p.key !== "sleep") {
-      TT.state.later(function () {
-        if (poseToken === tok && D().pose === p.key) standUp();
-      }, 3400);
-    }
   }
 
   function eatFood(f) {
@@ -15878,6 +15877,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   function onLeave() {
     wanderToken++;
     poseToken++;
+    D().pose = "stand";
     closePiano();
     if (TT.modals && TT.modals.bag && TT.modals.bag.close) TT.modals.bag.close();
     var plate = $("#homePlate");
@@ -19908,7 +19908,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   /* tap the grass / dock to stroll there */
   function onSceneTap(e) {
-    if (!sceneActive() || fishState !== "idle" || sitting) return;
+    if (!sceneActive() || fishState !== "idle") return;
     var t = e.target;
     if (
       t && t.closest &&
@@ -19917,7 +19917,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var p = TT.walk.fromTap($("#scenePark"), e);
     if (onDock(p)) p = { x: clamp(p.x, 215, 372), y: 350 };
     else p = { x: clamp(p.x, 45, 800), y: clamp(p.y, 288, 458) };
-    if (!inWater(p)) walkTo(p);
+    if (inWater(p)) return;
+    sitting = false; /* walking off gets her up from the picnic */
+    walkTo(p);
   }
   /* =====================================================
      DUCKS + POND
@@ -19970,16 +19972,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   /* =====================================================
      PICNIC
      ===================================================== */
-  function standUp() {
-    var ch = $("#parkChar");
-    if (!ch || !sitting) return;
-    sitting = false;
-    ch.removeAttribute("data-pose-mode");
-    refreshChars();
-    /* stroll back to the dock instead of snapping */
-    walkTo(HOME);
-  }
-
   function picnic() {
     var ch = $("#parkChar");
     if (fishState !== "idle") resetFishing();
@@ -19995,9 +19987,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       walkTo({ x: spot.x, y: spot.y - 20 }, function () {
         ch.setAttribute("data-pose-mode", "sit");
         refreshChars();
-        TT.state.later(function () {
-          if (sitting && sceneActive()) standUp();
-        }, 4200);
       });
     }    TT.ui.hearts("scenePark", 30);
   }
@@ -20590,7 +20579,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   /* tap the sand or the pier to stroll there */
   function onSceneTap(e) {
-    if (!sceneActive() || fishState !== "idle" || sitting) return;
+    if (!sceneActive() || fishState !== "idle") return;
     var t = e.target;
     if (t && t.closest && t.closest("button, #beachSea, #beachChar, .bubble, #beachCatchPop, .stage-btn")) return;
     var p = TT.walk.fromTap($("#sceneBeach"), e);
@@ -20601,6 +20590,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       if (p.y < 350) return; /* the sea: no wading */
       p = { x: clamp(p.x, 50, 790), y: clamp(p.y, 362, 456) };
     }
+    sitting = false; /* walking off gets her up from the towel */
     walkTo(p);
   }
   /* ---------- sandcastle + towel ---------- */
@@ -20617,14 +20607,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     TT.ui.hearts("sceneBeach", 44);
     renderDock();
   }
-  function standUp() {
-    var ch = $("#beachChar");
-    if (!ch || !sitting) return;
-    sitting = false;
-    ch.removeAttribute("data-pose-mode");
-    refreshChars();
-    walkTo(HOME);
-  }
   function towel() {
     var ch = $("#beachChar");
     if (fishState !== "idle") resetFishing();
@@ -20638,9 +20620,6 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       walkTo({ x: spot.x, y: spot.y - 26 }, function () {
         ch.setAttribute("data-pose-mode", "sit");
         refreshChars();
-        TT.state.later(function () {
-          if (sitting && sceneActive()) standUp();
-        }, 4200);
       });
     }
     TT.ui.hearts("sceneBeach", 66);

@@ -98,7 +98,7 @@
 
   /* tap the sand or the pier to stroll there */
   function onSceneTap(e) {
-    if (!sceneActive() || fishState !== "idle" || sitting) return;
+    if (!sceneActive() || fishState !== "idle") return;
     var t = e.target;
     if (t && t.closest && t.closest("button, #beachSea, #beachChar, .bubble, #beachCatchPop, .stage-btn")) return;
     var p = TT.walk.fromTap($("#sceneBeach"), e);
@@ -109,6 +109,7 @@
       if (p.y < 350) return; /* the sea: no wading */
       p = { x: clamp(p.x, 50, 790), y: clamp(p.y, 362, 456) };
     }
+    sitting = false; /* walking off gets her up from the towel */
     walkTo(p);
   }
   /* ---------- sandcastle + towel ---------- */
@@ -125,14 +126,6 @@
     TT.ui.hearts("sceneBeach", 44);
     renderDock();
   }
-  function standUp() {
-    var ch = $("#beachChar");
-    if (!ch || !sitting) return;
-    sitting = false;
-    ch.removeAttribute("data-pose-mode");
-    refreshChars();
-    walkTo(HOME);
-  }
   function towel() {
     var ch = $("#beachChar");
     if (fishState !== "idle") resetFishing();
@@ -146,9 +139,6 @@
       walkTo({ x: spot.x, y: spot.y - 26 }, function () {
         ch.setAttribute("data-pose-mode", "sit");
         refreshChars();
-        TT.state.later(function () {
-          if (sitting && sceneActive()) standUp();
-        }, 4200);
       });
     }
     TT.ui.hearts("sceneBeach", 66);

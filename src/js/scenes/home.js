@@ -206,6 +206,13 @@
       return x.id === id;
     })[0];
     if (!r) return;
+    /* she can't take the bed or sofa with her into the next room */
+    if (id !== d.homeRoom && (d.pose === "sit" || d.pose === "sleep")) {
+      stopWalk();
+      poseToken++;
+      standUp();
+      landOnFloor(false);
+    }
     d.homeRoom = id;
     TT.state.save();
     renderTabs();
@@ -669,10 +676,8 @@
         seatCharAt(el, size, 0.78, function () {
           if (poseToken === myTok) TT.ui.bubbleSay($("#bubbleHome"), "잘 자요", "Sweet dreams!", "jal jayo");
         });
+        /* she stays tucked in until a tap sends her somewhere else */
         TT.ui.refreshCharacters();
-        TT.state.later(function () {
-          if (poseToken === myTok) wakeUp();
-        }, 7000);
         break;
       case "sofa":
         poseToken++;
@@ -951,15 +956,9 @@
   function doPose(p) {
     stopWalk();
     poseToken++;
-    var tok = poseToken;
     TT.ui.sayName(p.voiceKo, p.name, p.rom);
     setPose(p.key);
     TT.ui.bounce(charEl());
-    if (p.key !== "sit" && p.key !== "sleep") {
-      TT.state.later(function () {
-        if (poseToken === tok && D().pose === p.key) standUp();
-      }, 3400);
-    }
   }
 
   function eatFood(f) {
@@ -1117,6 +1116,7 @@
   function onLeave() {
     wanderToken++;
     poseToken++;
+    D().pose = "stand";
     closePiano();
     if (TT.modals && TT.modals.bag && TT.modals.bag.close) TT.modals.bag.close();
     var plate = $("#homePlate");
