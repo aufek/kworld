@@ -119,7 +119,9 @@
 
   function gridOutfits(grid) {
     var d = D();
-    var keys = ownedKeys(d.ownedOutfits, TT.DATA.OUTFITS);
+    var keys = ownedKeys(d.ownedOutfits, TT.DATA.OUTFITS).filter(function (k) {
+      return TT.DATA.outfitFits(k, d.gender);
+    });
     keys.forEach(function (key) {
       var o = TT.DATA.OUTFITS[key];
       var c = card(TT.art.outfitIconSVG(key, 62), o.ko, o.name, d.outfit === key);

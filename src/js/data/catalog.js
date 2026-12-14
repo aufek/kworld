@@ -44,6 +44,32 @@
     bunnypj: { key: "bunnypj", name: "Bunny Pajamas", ko: "토끼 잠옷", rom: "tokki jamot", price: 16, body: "#ffd9e8", accent: "#fff", category: "casual" }
   };
 
+  /* boys' outfits: trousers or shorts, no skirts */
+  [
+    { key: "suit", name: "Little Suit", ko: "정장", rom: "jeongjang", price: 20, body: "#33415f", accent: "#e8454f", category: "boys" },
+    { key: "soccer", name: "Soccer Kit", ko: "축구복", rom: "chukgubok", price: 14, body: "#e8454f", accent: "#ffffff", category: "boys" },
+    { key: "navy", name: "Navy Uniform", ko: "해군복", rom: "haegunbok", price: 15, body: "#2d4a8a", accent: "#ffd23f", category: "boys" },
+    { key: "dino", name: "Dino Hoodie", ko: "공룡 후드티", rom: "gongnyong hudeuti", price: 17, body: "#6fc46a", accent: "#ffb347", category: "casual" },
+    { key: "moonpj", name: "Moon Pajamas", ko: "달 잠옷", rom: "dal jamot", price: 15, body: "#3b3f86", accent: "#ffe066", category: "casual" },
+    { key: "hero", name: "Hero Cape", ko: "영웅 망토", rom: "yeongung mangto", price: 22, body: "#2f6fd6", accent: "#e8454f", category: "special" },
+    { key: "pirate", name: "Pirate Outfit", ko: "해적복", rom: "haejeokbok", price: 22, body: "#fffaf0", accent: "#e8454f", category: "special" },
+    { key: "cook", name: "Chef Whites", ko: "요리사복", rom: "yorisabok", price: 18, body: "#fffdf8", accent: "#e8454f", category: "special" },
+    { key: "boyhanbok", name: "Boy's Hanbok", ko: "남자 한복", rom: "namja hanbok", price: 24, body: "#8fc4ff", accent: "#2d4a8a", category: "special" }
+  ].forEach(function (o) {
+    o.for = "boy";
+    OUTFITS[o.key] = o;
+  });
+  /* the dresses and skirts stay in the girls' shop */
+  ["dress", "party", "rainbow", "red", "cat", "lemon", "berry", "ballet", "picnic", "princess", "mermaid", "fairy", "hanbok", "star", "sailor", "baker", "unicorn", "bunnypj"].forEach(function (k) {
+    if (OUTFITS[k]) OUTFITS[k].for = "girl";
+  });
+  /* can this player wear it? (no "for" means anyone) */
+  function outfitFits(key, gender) {
+    var o = OUTFITS[key];
+    if (!o) return false;
+    return !o.for || o.for === (gender === "boy" ? "boy" : "girl");
+  }
+
   var HAIR = {
     long: { key: "long", name: "Long Hair", ko: "긴 머리", rom: "gin meori", price: 0 },
     short: { key: "short", name: "Short Hair", ko: "짧은 머리", rom: "jjalbeun meori", price: 0 },
@@ -312,6 +338,7 @@
     SKIN_TONES: SKIN_TONES,
     EXPRESSIONS: EXPRESSIONS,
     OUTFITS: OUTFITS,
+    outfitFits: outfitFits,
     HAIR: HAIR,
     HAIR_COLORS: HAIR_COLORS,
     ACCESSORIES: ACCESSORIES,

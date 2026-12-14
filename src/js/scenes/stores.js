@@ -15,7 +15,8 @@
       { id: "colors", label: "🎨 Colors" }
     ],
     clothing: [
-      { id: "dresses", label: "👗 Dresses" },
+      { id: "dresses", label: "👗 Dresses", only: "girl" },
+      { id: "boys", label: "🧢 Outfits", only: "boy" },
       { id: "casual", label: "👕 Casual" },
       { id: "special", label: "✨ Special" },
       { id: "accessories", label: "👑 Accessories" }
@@ -30,6 +31,14 @@
     car: [{ id: "rides", label: "🚗 Cars & Vans" }],
     petshop: [{ id: "pets", label: "🐾 Adopt Pets" }]
   };
+
+  /* a boy never sees the dresses tab, a girl never sees the boys' one */
+  function tabsFor(p) {
+    var g = D().gender === "boy" ? "boy" : "girl";
+    return (STORE_TABS[p] || []).filter(function (t) {
+      return !t.only || t.only === g;
+    });
+  }
 
   var place = null;
   var tab = null;
@@ -66,7 +75,7 @@
   var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor" };
 
   function tabCategory(p, cat) {
-    var tabs = STORE_TABS[p] || [];
+    var tabs = tabsFor(p);
     for (var i = 0; i < tabs.length; i++) {
       if (tabs[i].id === cat) return cat;
     }
@@ -98,7 +107,7 @@
         });
       } else {
         Object.keys(C.OUTFITS).forEach(function (key) {
-          if (tabCategory("clothing", C.OUTFITS[key].category) === t) out.push(entry("outfit", key, C.OUTFITS[key]));
+          if (C.outfitFits(key, D().gender) && tabCategory("clothing", C.OUTFITS[key].category) === t) out.push(entry("outfit", key, C.OUTFITS[key]));
         });
       }
     } else if (p === "furniture") {
@@ -276,11 +285,11 @@
     if (!host) return;
     host.innerHTML = "";
     /* a shop with only one kind of thing has nothing to switch between */
-    var single = (STORE_TABS[place] || []).length < 2;
+    var single = tabsFor(place).length < 2;
     host.hidden = single;
     $("#sceneStore").classList.toggle("no-tabs", single);
     if (single) return;
-    (STORE_TABS[place] || []).forEach(function (t) {
+    tabsFor(place).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "tab");
@@ -659,7 +668,7 @@
     if (!STORE_TABS[place]) place = "clothing";
     TT.state.clearCart();
     active = true;
-    tab = STORE_TABS[place][0].id;
+    tab = tabsFor(place)[0].id;
     D().pose = "stand";
 
     var scene = $("#sceneStore");

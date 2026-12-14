@@ -232,7 +232,7 @@ try {
     stickers: (TT.QUESTS.STICKERS || []).length,
     clipsCount: Object.keys(window.VOICE_CLIPS || {}).length
   })`);
-  assert(counts.outfits === 24, `Expected 24 outfits, got ${counts.outfits}`);
+  assert(counts.outfits === 33, `Expected 33 outfits, got ${counts.outfits}`);
   assert(counts.accessories === 12, `Expected 12 accessories, got ${counts.accessories}`);
   assert(counts.pets === 8, `Expected 8 pets, got ${counts.pets}`);
   assert(counts.furniture === 23, `Expected 23 furniture items, got ${counts.furniture}`);

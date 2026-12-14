@@ -646,6 +646,11 @@
 
     data.coins = typeof data.coins === "number" && isFinite(data.coins) ? Math.max(0, Math.floor(data.coins)) : 15;
     data.ownedOutfits = Object.assign({ dress: true }, data.ownedOutfits || {});
+    /* clothes that don't suit this player (a dress on a boy) give way to the starter outfit */
+    if (TT.DATA.outfitFits && !TT.DATA.outfitFits(data.outfit, data.gender)) {
+      data.outfit = GENDER_DEFAULTS[data.gender].outfit;
+      data.ownedOutfits[data.outfit] = true;
+    }
     data.ownedHair = Object.assign({ long: true }, data.ownedHair || {});
     data.ownedPets = Object.assign({ dragon: true }, data.ownedPets || {});
     data.ownedWallpapers = Object.assign({ blossom: true, sky: true }, data.ownedWallpapers || {});

@@ -6806,6 +6806,32 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     bunnypj: { key: "bunnypj", name: "Bunny Pajamas", ko: "토끼 잠옷", rom: "tokki jamot", price: 16, body: "#ffd9e8", accent: "#fff", category: "casual" }
   };
 
+  /* boys' outfits: trousers or shorts, no skirts */
+  [
+    { key: "suit", name: "Little Suit", ko: "정장", rom: "jeongjang", price: 20, body: "#33415f", accent: "#e8454f", category: "boys" },
+    { key: "soccer", name: "Soccer Kit", ko: "축구복", rom: "chukgubok", price: 14, body: "#e8454f", accent: "#ffffff", category: "boys" },
+    { key: "navy", name: "Navy Uniform", ko: "해군복", rom: "haegunbok", price: 15, body: "#2d4a8a", accent: "#ffd23f", category: "boys" },
+    { key: "dino", name: "Dino Hoodie", ko: "공룡 후드티", rom: "gongnyong hudeuti", price: 17, body: "#6fc46a", accent: "#ffb347", category: "casual" },
+    { key: "moonpj", name: "Moon Pajamas", ko: "달 잠옷", rom: "dal jamot", price: 15, body: "#3b3f86", accent: "#ffe066", category: "casual" },
+    { key: "hero", name: "Hero Cape", ko: "영웅 망토", rom: "yeongung mangto", price: 22, body: "#2f6fd6", accent: "#e8454f", category: "special" },
+    { key: "pirate", name: "Pirate Outfit", ko: "해적복", rom: "haejeokbok", price: 22, body: "#fffaf0", accent: "#e8454f", category: "special" },
+    { key: "cook", name: "Chef Whites", ko: "요리사복", rom: "yorisabok", price: 18, body: "#fffdf8", accent: "#e8454f", category: "special" },
+    { key: "boyhanbok", name: "Boy's Hanbok", ko: "남자 한복", rom: "namja hanbok", price: 24, body: "#8fc4ff", accent: "#2d4a8a", category: "special" }
+  ].forEach(function (o) {
+    o.for = "boy";
+    OUTFITS[o.key] = o;
+  });
+  /* the dresses and skirts stay in the girls' shop */
+  ["dress", "party", "rainbow", "red", "cat", "lemon", "berry", "ballet", "picnic", "princess", "mermaid", "fairy", "hanbok", "star", "sailor", "baker", "unicorn", "bunnypj"].forEach(function (k) {
+    if (OUTFITS[k]) OUTFITS[k].for = "girl";
+  });
+  /* can this player wear it? (no "for" means anyone) */
+  function outfitFits(key, gender) {
+    var o = OUTFITS[key];
+    if (!o) return false;
+    return !o.for || o.for === (gender === "boy" ? "boy" : "girl");
+  }
+
   var HAIR = {
     long: { key: "long", name: "Long Hair", ko: "긴 머리", rom: "gin meori", price: 0 },
     short: { key: "short", name: "Short Hair", ko: "짧은 머리", rom: "jjalbeun meori", price: 0 },
@@ -7074,6 +7100,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     SKIN_TONES: SKIN_TONES,
     EXPRESSIONS: EXPRESSIONS,
     OUTFITS: OUTFITS,
+    outfitFits: outfitFits,
     HAIR: HAIR,
     HAIR_COLORS: HAIR_COLORS,
     ACCESSORIES: ACCESSORIES,
@@ -8845,7 +8872,148 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       };
     }
   };
-  var OUTFIT_KEYS = ["dress", "overalls", "sweater", "party", "rainbow", "red", "hoodie", "star", "cat", "lemon", "hanbok", "bear", "astro", "sailor", "berry", "baker", "raincoat", "princess", "mermaid", "fairy", "unicorn", "ballet", "picnic", "bunnypj"];
+  /* boys' outfits: trousers or shorts, never a skirt */
+  Object.assign(OUTFITS, {
+    suit: function () {
+      var nv = "#33415f";
+      return {
+        sleeve: { c: nv, len: 28, cuff: "#fff" },
+        legC: nv,
+        legCuff: "#232e47",
+        shoe: "#2d2320",
+        top:
+          P(T, "#fff", 3) +
+          P("M76 144 Q86 141 94 146 L100 196 L72 198 Z", nv, 2.8) + P("M124 144 Q114 141 106 146 L100 196 L128 198 Z", nv, 2.8) +
+          P("M84 143 L98 168 L90 146 Z", lighten(nv, 0.25), 2) + P("M116 143 L102 168 L110 146 Z", lighten(nv, 0.25), 2) +
+          C(90, 186, 2.2, "#ffd23f", 1.4) + C(110, 186, 2.2, "#ffd23f", 1.4) + R(78, 160, 9, 7, 2, "#fff", 1.6),
+        over: P("M97 152 L103 152 L105 158 L100 164 L95 158 Z", "#e8454f", 2.2) + P("M98 164 L102 164 L105 192 L100 198 L95 192 Z", "#e8454f", 2.2)
+      };
+    },
+    soccer: function () {
+      var red = "#e8454f";
+      var shorts = "M74 190 L126 190 L132 220 L103 222 L100 207 L97 222 L68 220 Z";
+      return {
+        sleeve: { c: red, len: 14, cuff: "#fff" },
+        sock: "#e8454f",
+        shoe: "#2d2320",
+        bottom: P(shorts, "#fff", 3) + L("M70 214 L98 215 M102 215 L130 214", red, 2.2),
+        top:
+          P(T, red, 3) + clip(T, R(86, 136, 8, 70, 0, "#fff", 0, 'opacity=".9"') + R(106, 136, 8, 70, 0, "#fff", 0, 'opacity=".9"')) +
+          P("M84 142 Q100 158 116 142 L110 138 Q100 144 90 138 Z", "#fff", 2.4) +
+          C(100, 178, 8, "#fff", 2.2) + P("M100 172 L105 176 L103 182 L97 182 L95 176 Z", "#3d2c29", 1.2),
+        over: ""
+      };
+    },
+    navy: function () {
+      var navy = "#2d4a8a";
+      return {
+        sleeve: { c: "#fffdf6", len: 14, cuff: navy },
+        legC: navy,
+        legCuff: "#1d3266",
+        shoe: "#fff",
+        top:
+          P(T, "#fffdf6", 3) +
+          P("M74 146 Q100 132 126 146 L121 168 L100 150 L79 168 Z", navy, 2.8) +
+          L("M80 158 L100 143", "#fff", 1.8, 0.9) + L("M120 158 L100 143", "#fff", 1.8, 0.9) + L("M84 164 L100 150", "#fff", 1.8, 0.9) + L("M116 164 L100 150", "#fff", 1.8, 0.9) +
+          R(72, 188, 56, 8, 3, navy, 2.4) + C(100, 192, 3, "#ffd23f", 1.6),
+        over: P("M100 156 L88 150 L89 164 Z", "#ffd23f", 2.4) + P("M100 156 L112 150 L111 164 Z", "#ffd23f", 2.4) + C(100, 157, 3, "#e0a800", 1.8)
+      };
+    },
+    dino: function () {
+      var g = "#6fc46a";
+      var dk = darken(g, 0.22);
+      var spike = function (x, y) {
+        return P("M" + (x - 7) + " " + y + " L" + x + " " + (y - 15) + " L" + (x + 7) + " " + y + " Z", "#ffb347", 2.4);
+      };
+      return {
+        sleeve: { c: g, len: 28, cuff: dk },
+        legC: "#59a85a",
+        legCuff: "#3f7f40",
+        shoe: "#ffd23f",
+        back:
+          spike(150, 160) + spike(158, 178) + spike(160, 198) + L("M126 206 C160 214 176 190 168 168", g, 12) + L("M126 206 C160 214 176 190 168 168", "#3d2c29", 1.4, 0.35),
+        top: P(T2, g, 3) + E(100, 186, 17, 21, "#d5f2b5", 2.4) + L("M86 176 L114 176 M86 186 L114 186 M88 196 L112 196", "#a9d98a", 1.8, 0.8) + R(70, 204, 60, 8, 4, dk, 2.4),
+        over: P("M66 148 Q100 172 134 148 C138 132 122 126 100 126 C78 126 62 132 66 148 Z", dk, 3) + L("M92 150 L90 172", "#fff", 3) + L("M108 150 L110 172", "#fff", 3),
+        gear: spike(76, 54) + spike(100, 44) + spike(124, 54) + C(84, 60, 2.2, "#fff", 0, 'opacity=".5"') + C(116, 60, 2.2, "#fff", 0, 'opacity=".5"')
+      };
+    },
+    moonpj: function () {
+      var nv = "#3b3f86";
+      return {
+        sleeve: { c: nv, len: 30, cuff: "#ffe066" },
+        legC: "#4d52a8",
+        legCuff: "#ffe066",
+        shoe: "#ffe066",
+        top:
+          P(T2, nv, 3) + C(100, 172, 12, "#ffe066", 2.2) + C(106, 167, 10, nv, 0) + ST(84, 160, 5, 2.2, "#fff6b0", 1.2) + ST(118, 188, 5, 2.2, "#fff6b0", 1.2) +
+          ST(116, 158, 3.5, 1.6, "#fff6b0", 1) + sparkle(84, 192, 4, "#fff") + R(70, 204, 60, 8, 4, "#ffe066", 2.4) + collarRound("#ffe066"),
+        over: ""
+      };
+    },
+    hero: function () {
+      var bl = "#2f6fd6";
+      return {
+        sleeve: { c: bl, len: 28, cuff: "#ffd23f" },
+        legC: bl,
+        legCuff: "#e8454f",
+        shoe: "#e8454f",
+        back: P("M72 142 L128 142 L150 238 Q100 252 50 238 Z", "#e8454f", 3) + L("M100 150 L100 240", "#b72d37", 2, 0.4),
+        top:
+          P(T, bl, 3) + ST(100, 170, 13, 5.5, "#ffd23f", 2.4) + R(72, 188, 56, 9, 3, "#ffd23f", 2.4) + C(100, 192.5, 3.2, "#e8454f", 1.6),
+        over: L("M78 146 Q100 156 122 146", "#e8454f", 5) + C(79, 146, 3, "#ffd23f", 1.6) + C(121, 146, 3, "#ffd23f", 1.6),
+        gear: L("M50 74 Q100 54 150 74", "#e8454f", 8) + ST(100, 62, 8, 3.6, "#ffd23f", 2)
+      };
+    },
+    pirate: function () {
+      var nv = "#2f3b63";
+      return {
+        sleeve: { c: "#fffaf0", len: 28, cuff: "#2d2a35" },
+        legC: "#2d2a35",
+        legCuff: "#1a1822",
+        boot: "#5a3b26",
+        top:
+          P(T2, "#fffaf0", 3) + clip(T2, L("M60 156 L140 156", nv, 5) + L("M60 170 L140 170", nv, 5) + L("M60 184 L140 184", nv, 5) + L("M60 198 L140 198", nv, 5)) + collarRound("#fffaf0"),
+        over: R(70, 196, 60, 10, 3, "#e8454f", 2.6) + P("M112 204 L108 222 L114 218 L120 224 L118 204 Z", "#e8454f", 2.2) + R(95, 196, 10, 10, 2, "#ffd23f", 1.8),
+        gear:
+          P("M52 80 Q100 48 148 80 L146 90 Q100 62 54 90 Z", "#e8454f", 3) + dots([[72, 70], [92, 62], [112, 62], [130, 70]], 2, "#fff", 0.9) +
+          P("M142 82 L162 74 L158 92 Z", "#e8454f", 2.6) + P("M142 84 L160 96 L148 98 Z", "#c43540", 2.4)
+      };
+    },
+    cook: function () {
+      var hat =
+        P("M64 54 C42 50 40 22 66 20 C70 4 98 2 104 14 C120 2 148 8 142 24 C164 28 156 54 136 54 Z", "#fffdf8", 3) +
+        R(62, 50, 76, 15, 4, "#fffdf8", 3) + L("M74 52 L74 62", "#e8dcc8", 2) + L("M100 52 L100 62", "#e8dcc8", 2) + L("M126 52 L126 62", "#e8dcc8", 2);
+      return {
+        sleeve: { c: "#fffdf8", len: 28, cuff: "#e8dcc8" },
+        legC: "#5b6b8a",
+        legCuff: "#43506b",
+        shoe: "#2d2320",
+        top:
+          P(T2, "#fffdf8", 3) + L("M100 148 L100 210", "#e8dcc8", 2.2) + C(90, 170, 2.6, "#c9b99a", 1.4) + C(90, 186, 2.6, "#c9b99a", 1.4) + C(110, 170, 2.6, "#c9b99a", 1.4) + C(110, 186, 2.6, "#c9b99a", 1.4) +
+          P("M72 160 L84 160 L84 168 L72 168 Z", "#e8dcc8", 1.6),
+        over: P("M84 143 Q100 158 116 143 L112 139 Q100 148 88 139 Z", "#e8454f", 2.4),
+        gear: hat
+      };
+    },
+    boyhanbok: function () {
+      var top = "#8fc4ff";
+      var pant = "#f4efe2";
+      var vest = "#2d4a8a";
+      return {
+        sleeve: { c: top, len: 24, wide: true, cuff: "#fff" },
+        sock: "#fff",
+        shoe: "#fff",
+        bottom: P("M72 178 L128 178 C138 196 144 218 148 236 L112 240 L100 212 L88 240 L52 236 C56 218 62 196 72 178 Z", pant, 3) + L("M54 232 L90 236 M110 236 L146 232", "#4a7bd6", 4),
+        top:
+          P("M76 144 Q100 136 124 144 L128 184 Q100 192 72 184 Z", top, 3) +
+          P("M86 141 L100 172 L114 141 L108 139 L100 158 L92 139 Z", "#fff", 2.4) + R(73, 178, 54, 7, 3, "#e8454f", 2.2),
+        over:
+          P("M80 146 L96 150 L96 190 L76 188 Z", vest, 2.6) + P("M120 146 L104 150 L104 190 L124 188 Z", vest, 2.6) +
+          dots([[86, 166], [114, 166], [86, 178], [114, 178]], 1.8, "#ffd23f", 0.95) + P("M100 166 L96 200 L100 196 L104 202 Z", "#e8454f", 2)
+      };
+    }
+  });
+  var OUTFIT_KEYS = ["dress", "overalls", "sweater", "party", "rainbow", "red", "hoodie", "star", "cat", "lemon", "hanbok", "bear", "astro", "sailor", "berry", "baker", "raincoat", "princess", "mermaid", "fairy", "unicorn", "ballet", "picnic", "bunnypj", "suit", "soccer", "navy", "dino", "moonpj", "hero", "pirate", "cook", "boyhanbok"];
 
   function genericOutfit(color, gender, role) {
     var c = color && color.charAt && color.charAt(0) === "#" ? color : "#7fb8e8";
@@ -13223,6 +13391,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
     data.coins = typeof data.coins === "number" && isFinite(data.coins) ? Math.max(0, Math.floor(data.coins)) : 15;
     data.ownedOutfits = Object.assign({ dress: true }, data.ownedOutfits || {});
+    /* clothes that don't suit this player (a dress on a boy) give way to the starter outfit */
+    if (TT.DATA.outfitFits && !TT.DATA.outfitFits(data.outfit, data.gender)) {
+      data.outfit = GENDER_DEFAULTS[data.gender].outfit;
+      data.ownedOutfits[data.outfit] = true;
+    }
     data.ownedHair = Object.assign({ long: true }, data.ownedHair || {});
     data.ownedPets = Object.assign({ dragon: true }, data.ownedPets || {});
     data.ownedWallpapers = Object.assign({ blossom: true, sky: true }, data.ownedWallpapers || {});
@@ -16028,7 +16201,9 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   function gridOutfits(grid) {
     var d = D();
-    var keys = ownedKeys(d.ownedOutfits, TT.DATA.OUTFITS);
+    var keys = ownedKeys(d.ownedOutfits, TT.DATA.OUTFITS).filter(function (k) {
+      return TT.DATA.outfitFits(k, d.gender);
+    });
     keys.forEach(function (key) {
       var o = TT.DATA.OUTFITS[key];
       var c = card(TT.art.outfitIconSVG(key, 62), o.ko, o.name, d.outfit === key);
@@ -17215,7 +17390,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       { id: "colors", label: "🎨 Colors" }
     ],
     clothing: [
-      { id: "dresses", label: "👗 Dresses" },
+      { id: "dresses", label: "👗 Dresses", only: "girl" },
+      { id: "boys", label: "🧢 Outfits", only: "boy" },
       { id: "casual", label: "👕 Casual" },
       { id: "special", label: "✨ Special" },
       { id: "accessories", label: "👑 Accessories" }
@@ -17230,6 +17406,14 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     car: [{ id: "rides", label: "🚗 Cars & Vans" }],
     petshop: [{ id: "pets", label: "🐾 Adopt Pets" }]
   };
+
+  /* a boy never sees the dresses tab, a girl never sees the boys' one */
+  function tabsFor(p) {
+    var g = D().gender === "boy" ? "boy" : "girl";
+    return (STORE_TABS[p] || []).filter(function (t) {
+      return !t.only || t.only === g;
+    });
+  }
 
   var place = null;
   var tab = null;
@@ -17266,7 +17450,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor" };
 
   function tabCategory(p, cat) {
-    var tabs = STORE_TABS[p] || [];
+    var tabs = tabsFor(p);
     for (var i = 0; i < tabs.length; i++) {
       if (tabs[i].id === cat) return cat;
     }
@@ -17298,7 +17482,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         });
       } else {
         Object.keys(C.OUTFITS).forEach(function (key) {
-          if (tabCategory("clothing", C.OUTFITS[key].category) === t) out.push(entry("outfit", key, C.OUTFITS[key]));
+          if (C.outfitFits(key, D().gender) && tabCategory("clothing", C.OUTFITS[key].category) === t) out.push(entry("outfit", key, C.OUTFITS[key]));
         });
       }
     } else if (p === "furniture") {
@@ -17476,11 +17660,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (!host) return;
     host.innerHTML = "";
     /* a shop with only one kind of thing has nothing to switch between */
-    var single = (STORE_TABS[place] || []).length < 2;
+    var single = tabsFor(place).length < 2;
     host.hidden = single;
     $("#sceneStore").classList.toggle("no-tabs", single);
     if (single) return;
-    (STORE_TABS[place] || []).forEach(function (t) {
+    tabsFor(place).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("role", "tab");
@@ -17859,7 +18043,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (!STORE_TABS[place]) place = "clothing";
     TT.state.clearCart();
     active = true;
-    tab = STORE_TABS[place][0].id;
+    tab = tabsFor(place)[0].id;
     D().pose = "stand";
 
     var scene = $("#sceneStore");
