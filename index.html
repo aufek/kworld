@@ -16483,32 +16483,32 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       var seat = seatUnderChar();
       if (seat && seat.f.interactive === "bed") bed = seat.el;
     }
-    var tucked = bed ? tuckedPlush() : [];
+    var tucked = bed ? plushOnBed(bed) : [];
     Array.prototype.forEach.call(layer.children, function (el) {
-      /* a stuffed animal that climbed into bed is not also left on the floor */
+      /* a stuffed animal she put on the bed snuggles in with her */
       if (TT.DATA.PLUSH_KEYS.indexOf(el.dataset.key) >= 0) el.classList.toggle("tucked-in", tucked.indexOf(el.dataset.key) >= 0);
       if (el.dataset.key !== "bed") return;
       if (el !== bed && !el.classList.contains("occupied")) return;
       el.classList.toggle("occupied", el === bed);
-      updateItemArt(el, "bed", el === bed ? sleeperSVG() : null);
+      updateItemArt(el, "bed", el === bed ? sleeperSVG() : null, el === bed ? tucked : null);
     });
     ch.classList.toggle("in-bed", !!bed);
   }
 
-  /* the (up to three) stuffed animals she owns come to bed with her */
-  function tuckedPlush() {
-    var owned = D().ownedFurniture || {};
-    var here = (TT.state.getPlacedItems(D().homeRoom) || []).map(function (it) {
-      return it.key;
+  /* the (up to three) stuffed animals that were put on this bed: dragged so
+     their middle rests on it. Nothing goes to bed unless it was put there. */
+  function plushOnBed(bedEl) {
+    var layer = $("#homeItemsLayer");
+    var br = bedEl.getBoundingClientRect();
+    var out = [];
+    Array.prototype.forEach.call(layer.children, function (el) {
+      if (TT.DATA.PLUSH_KEYS.indexOf(el.dataset.key) < 0 || el.classList.contains("dragging")) return;
+      var r = el.getBoundingClientRect();
+      var cx = r.left + r.width / 2;
+      var cy = r.top + r.height / 2;
+      if (cx >= br.left && cx <= br.right && cy >= br.top && cy <= br.bottom && out.length < 3) out.push(el.dataset.key);
     });
-    var mine = TT.DATA.PLUSH_KEYS.filter(function (k) {
-      return owned[k];
-    });
-    /* the ones already sitting in this room go first */
-    mine.sort(function (a, b) {
-      return (here.indexOf(b) >= 0 ? 1 : 0) - (here.indexOf(a) >= 0 ? 1 : 0);
-    });
-    return mine.slice(0, 3);
+    return out;
   }
 
   /* she gets up and steps down in front of the bed */
@@ -16612,8 +16612,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   }
 
   /* ---------- placed furniture ---------- */
-  function itemSvg(key, size, sleeper) {
-    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel, sleeper: sleeper, plushies: sleeper ? tuckedPlush() : null });
+  function itemSvg(key, size, sleeper, plushies) {
+    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel, sleeper: sleeper, plushies: plushies || null });
   }
 
   function itemCenter(el) {
@@ -16625,12 +16625,12 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     };
   }
 
-  function updateItemArt(el, key, sleeper) {
+  function updateItemArt(el, key, sleeper, plushies) {
     var svg = el.querySelector("svg");
     var size = parseFloat(el.style.width) || itemSize(key);
     if (!svg) return;
     var tmp = document.createElement("div");
-    tmp.innerHTML = itemSvg(key, size, sleeper);
+    tmp.innerHTML = itemSvg(key, size, sleeper, plushies);
     var fresh = tmp.firstChild;
     if (fresh) svg.parentNode.replaceChild(fresh, svg);
   }
@@ -16686,6 +16686,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         TT.state.save();
         /* if she was sitting on this and it moved away, she falls to the floor */
         groundChar(true);
+        /* a stuffed animal dropped on (or lifted off) the bed she sleeps in */
+        syncBed();
       },
       tap: function () {
         TT.ui.sayName(f.ko, f.name, f.rom);

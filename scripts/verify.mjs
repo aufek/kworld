@@ -320,7 +320,31 @@ try {
   })()`);
   assert(plushCheck.n === 10 && plushCheck.bad.length === 0, "Every stuffed animal needs catalog data and art: " + JSON.stringify(plushCheck));
   assert(plushCheck.tucked === 2 && plushCheck.plainTucked === 0, "Owned stuffed animals must be tucked into the occupied bed only: " + JSON.stringify(plushCheck));
-  console.log("  [OK] Upstairs & Basement rooms and 10 stuffed animals (tucked into bed) verified");
+  // only a stuffed animal that was put on the bed goes to sleep with her
+  const bedPlush = await cdp.eval(`(async () => {
+    const d = TT.state.data;
+    ['plushpanda', 'plushcat'].forEach(k => { d.ownedFurniture[k] = true; });
+    d.ownedFurniture.bed = true;
+    document.querySelector('#homeRoomTabs [data-room="bedroom"]').click();
+    TT.state.placeFurniture('bed', 'bedroom', 30, 50);
+    TT.state.placeFurniture('plushpanda', 'bedroom', 36, 52);
+    TT.state.placeFurniture('plushcat', 'bedroom', 72, 60);
+    TT.scenes.home.refresh();
+    await new Promise(r => setTimeout(r, 300));
+    const el = document.querySelector('#homeItemsLayer .item-bed');
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, clientX: r.left + 20, clientY: r.top + r.height * 0.8, pointerId: 11, pointerType: 'mouse', button: 0, isPrimary: true };
+    el.dispatchEvent(new PointerEvent('pointerdown', o));
+    el.dispatchEvent(new PointerEvent('pointerup', o));
+    await new Promise(r => setTimeout(r, 2600));
+    const out = { pose: d.pose, tucked: Array.from(document.querySelectorAll('.tucked-in')).map(e => e.dataset.key), inBed: document.querySelectorAll('.bed-plush').length };
+    TT.state.removePlacedFurniture('bed'); TT.state.removePlacedFurniture('plushpanda'); TT.state.removePlacedFurniture('plushcat');
+    d.pose = 'stand';
+    document.querySelector('#homeRoomTabs [data-room="living"]').click();
+    return out;
+  })()`);
+  assert(bedPlush.pose === "sleep" && bedPlush.inBed === 1 && bedPlush.tucked.join() === "plushpanda", "Only the stuffed animal put on the bed may sleep in it: " + JSON.stringify(bedPlush));
+  console.log("  [OK] Upstairs & Basement rooms and 10 stuffed animals (only ones put on the bed sleep in it) verified");
 
   // every piece of furniture has its own art, and the piano is big
   const furnArt = await cdp.eval(`(() => ({
