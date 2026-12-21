@@ -7,7 +7,7 @@
       ko: "우리 집",
       en: "Our Home",
       rom: "uri jip",
-      hint: "Your 4-room house! <b>Drag furniture &amp; pets</b>, tap furniture to interact, or tap foods below to eat together.",
+      hint: "Your 6-room house with an upstairs and a basement! <b>Drag furniture &amp; pets</b>, tap furniture to interact, or tap foods below to eat together.",
       isStore: false
     },
     closet: {
@@ -71,7 +71,7 @@
       ko: "가구 가게",
       en: "Furniture Shop",
       rom: "gagu gage",
-      hint: "Welcome to Aunt Mi's Home Shop! Buy furniture, interactive toys, and wallpapers for your 4 rooms.",
+      hint: "Welcome to Aunt Mi's Home Shop! Buy furniture, interactive toys, and wallpapers for your 6 rooms.",
       isStore: true
     },
     petshop: {
@@ -80,6 +80,14 @@
       en: "Pet Shop",
       rom: "dongmul gage",
       hint: "Welcome to Suji's Pet Corner! Adopt cute companions and pet accessories for your home.",
+      isStore: true
+    },
+    grocery: {
+      key: "grocery",
+      ko: "식료품점",
+      en: "Grocery Store",
+      rom: "singnyopumjeom",
+      hint: "Welcome to Mrs Gu's Market! Buy fruit, vegetables and tasty things, then <b>eat them together</b> at home.",
       isStore: true
     },
     school: {
@@ -121,6 +129,14 @@
       rom: "badatga",
       hint: "Sunny Beach! Fish for sea creatures from the pier, build a sandcastle, or relax on the towel.",
       isStore: false
+    },
+    ballet: {
+      key: "ballet",
+      ko: "발레 교실",
+      en: "Ballet Studio",
+      rom: "balle gyosil",
+      hint: "Ms Bora's Ballet Class! Press <b>Start class</b>, listen to the Korean call and tap the matching move, or try each move for fun.",
+      isStore: false
     }
   };
 
@@ -143,7 +159,8 @@
     bike: { sign: "자전거 가게 · Bike Shop", wall: "#dff1ff", floor: "#c9d3e0" },
     car: { sign: "자동차 가게 · Car Shop", wall: "#e4e8f0", floor: "#b8c0cf" },
     furniture: { sign: "가구 가게 · Furniture Shop", wall: "#fff0d0", floor: "#e0b07a" },
-    petshop: { sign: "동물 가게 · Pet Shop", wall: "#dff7e8", floor: "#f4e4c4" }
+    petshop: { sign: "동물 가게 · Pet Shop", wall: "#dff7e8", floor: "#f4e4c4" },
+    grocery: { sign: "식료품점 · Grocery Store", wall: "#e8f8d6", floor: "#f0dcb4" }
   };
 
   var MAP_VIEW = { w: 840, h: 480 };
@@ -165,7 +182,9 @@
     { k: "beach", x: 724, row: 1 },
     { k: "bakery", x: 110, row: 2 },
     { k: "shop", x: 258, row: 2 },
-    { k: "park", x: 410, row: 2 }
+    { k: "park", x: 410, row: 2 },
+    { k: "ballet", x: 564, row: 2 },
+    { k: "grocery", x: 724, row: 0 }
   ];
   /* how far a building's centre sits above its street */
   var MAP_LIFT = 48;
@@ -327,6 +346,28 @@
       leaveEn: "Thank you! Come again!",
       leaveRom: "gamsahamnida! tto oseyo!"
     },
+    grocery: {
+      tag: "구 아주머니 · Mrs Gu",
+      gender: "female",
+      skin: "#ffd9bf",
+      hairC: "#3a3230",
+      hair: "bun",
+      outfit: "farmer",
+      h: 120,
+      glasses: false,
+      greetKo: "어서 오세요! 신선한 과일이 있어요.",
+      greetEn: "Welcome! We have fresh fruit. (Mrs Gu)",
+      greetRom: "eoseo oseyo! sinseonhan gwail isseoyo.",
+      girlKo: "네! 맛있는 걸 사고 싶어요.",
+      girlEn: "Yes! I'd like to buy something tasty.",
+      girlRom: "ne! masinneun geol sago sipeoyo.",
+      browseKo: "아주 신선해요!",
+      browseEn: "That's very fresh! (Mrs Gu)",
+      browseRom: "aju sinseonhaeyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
     bakery: {
       tag: "민호 셰프 · Chef Minho",
       gender: "male",
@@ -362,6 +403,35 @@
     girlRom: "ne! hangeureul baeugo sipeoyo."
   };
 
+  var BALLET_TEACHER = {
+    tag: "보라 선생님 · Ms Bora",
+    gender: "female",
+    skin: "#ffe9d2",
+    hairC: "#3a3230",
+    hair: "bun",
+    outfit: "ballet",
+    h: 124,
+    glasses: false,
+    greetKo: "어서 오세요! 발레를 해요.",
+    greetEn: "Welcome! Let's do ballet. (Ms Bora)",
+    greetRom: "eoseo oseyo! ballereul haeyo.",
+    girlKo: "네! 발레를 배우고 싶어요.",
+    girlEn: "Yes! I want to learn ballet.",
+    girlRom: "ne! ballereul baeugo sipeoyo.",
+    startKo: "수업 시작!",
+    startEn: "Class begins!",
+    startRom: "sueop sijak!",
+    goodKo: "잘했어요!",
+    goodEn: "Well done!",
+    goodRom: "jal haesseoyo!",
+    retryKo: "다시 해요!",
+    retryEn: "Try again!",
+    retryRom: "dasi haeyo!",
+    doneKo: "최고예요!",
+    doneEn: "You're the best!",
+    doneRom: "choegoyeyo!"
+  };
+
   var SHOPPERS = [
     { id: "mina", label: "Mina", gender: "female", skin: "#ffd9bf", hairC: "#6b3f2a", hair: "pigtails", outfit: "dress", h: 108, glasses: false },
     { id: "juno", label: "Juno", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "cap", capC: "#3ecf8e", outfit: "overalls", h: 108, glasses: false },
@@ -391,6 +461,7 @@
     PLACE_POS: PLACE_POS,
     SHOPKEEPERS: SHOPKEEPERS,
     TEACHER: TEACHER,
+    BALLET_TEACHER: BALLET_TEACHER,
     SHOPPERS: SHOPPERS
   };
 })();

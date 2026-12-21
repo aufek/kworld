@@ -1,0 +1,179 @@
+/* ==========================================================
+   BALLET STUDIO
+   ========================================================== */
+#sceneBallet {
+  background: #ffeaf3;
+}
+#balletBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#balletBg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#balletBg .lamp-glow {
+  animation: balletGlow 3.6s ease-in-out infinite;
+}
+@keyframes balletGlow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+#balletClassBtn {
+  top: 10px;
+  right: 10px;
+  background: #ffd9ec;
+}
+#balletClassBtn.on {
+  background: #ffe9a8;
+}
+
+/* the routine's stars */
+#balletStars {
+  position: absolute;
+  z-index: 24;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 2px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 24px;
+  line-height: 1.3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(-6px);
+  transition: opacity 0.2s, transform 0.25s;
+}
+#balletStars.show {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+#balletStars .bs.now {
+  animation: balletStarPulse 0.9s ease-in-out infinite;
+}
+@keyframes balletStarPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+#balletTeacher,
+#balletChar {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: max-content;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#balletTeacher > svg,
+#balletChar > svg {
+  flex: none;
+  filter: drop-shadow(0 3px 0 rgba(61, 44, 41, 0.06));
+}
+#balletTeacher {
+  z-index: 6;
+  left: 12%;
+  bottom: 5%;
+}
+#balletChar {
+  z-index: 8;
+  left: 40%;
+  bottom: 5%;
+}
+
+/* the music box on the floor */
+#balletMusic {
+  position: absolute;
+  z-index: 5;
+  right: 9%;
+  bottom: 7%;
+  width: 11%;
+  min-width: 70px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+#balletMusic > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+#balletMusic:hover {
+  transform: translateY(-3px);
+}
+#balletMusic.playing {
+  animation: balletMusicWiggle 0.6s ease-in-out 4;
+}
+@keyframes balletMusicWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg) translateY(-2px); }
+  75% { transform: rotate(4deg) translateY(-2px); }
+}
+
+/* the dock's move buttons carry a Korean label first */
+#actionDock .btn .ko {
+  font-weight: 800;
+}
+#actionDock .btn .en {
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+@media (max-width: 600px) {
+  #balletClassBtn {
+    top: 8px;
+    right: 8px;
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+  #balletStars {
+    top: 56px;
+    left: 8px;
+    font-size: 20px;
+    transform: translateY(-6px);
+  }
+  #balletStars.show {
+    transform: none;
+  }
+  #balletTeacher {
+    left: 22px;
+    bottom: 14px;
+    --base-tf: scale(0.66);
+    transform: var(--base-tf);
+    transform-origin: bottom left;
+  }
+  #balletTeacher .drag-label {
+    bottom: -16px;
+    font-size: 12px;
+  }
+  #balletChar {
+    left: 110px;
+    bottom: 14px;
+    --base-tf: scale(0.72);
+    transform: var(--base-tf);
+    transform-origin: bottom left;
+  }
+  #balletMusic {
+    right: 8px;
+    bottom: 18px;
+    width: 22%;
+  }
+}

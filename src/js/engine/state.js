@@ -37,13 +37,15 @@
       ownedHair: { long: true },
       ownedAccessories: {},
       ownedFurniture: {},
+      ownedGroceries: {},
       placedItems: [],
       ownedWallpapers: { blossom: true, sky: true },
       roomWallpapers: {
         living: "blossom",
         bedroom: "blossom",
         kitchen: "blossom",
-        garden: "sky"
+        garden: "sky",
+        upstairs: "sky"
       },
       ownedVehicles: {},
       vehicle: null,
@@ -141,6 +143,7 @@
       ownedHair: data.ownedHair,
       ownedAccessories: data.ownedAccessories,
       ownedFurniture: data.ownedFurniture,
+      ownedGroceries: data.ownedGroceries,
       placedItems: data.placedItems,
       ownedWallpapers: data.ownedWallpapers,
       roomWallpapers: data.roomWallpapers,
@@ -274,6 +277,7 @@
     bungeoppang: function (d) { return num(d.bakeryOrdersDone) >= 1 || !!(d.visitedPlaces && d.visitedPlaces.bakery); },
     teaparty: function (d) { return !!d.ownedFurniture.teatable || (d.placedItems || []).length >= 3; },
     words: function (d) { return Object.keys(d.discoveredWords || {}).length >= 12; },
+    ballet: function (d) { return num(d.questProgress.ballet_routines) >= 1; },
     superstar: function () { return stickerCount() >= 12; }
   };
 
@@ -659,7 +663,7 @@
     data.face = TT.DATA.cleanFace(data.face);
     if (!Array.isArray(data.placedItems)) data.placedItems = [];
     if (!Array.isArray(data.bakedCakes)) data.bakedCakes = [];
-    ["ownedAccessories", "ownedFurniture", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
+    ["ownedAccessories", "ownedFurniture", "ownedGroceries", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
       if (!data[k] || typeof data[k] !== "object" || Array.isArray(data[k])) data[k] = {};
     });
     /* newer persisted fields (backward-compatible with older saves) */

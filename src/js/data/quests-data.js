@@ -203,6 +203,16 @@
       icon: "🏖️"
     },
     {
+      id: "ballet_class",
+      title: "Little Ballerina",
+      ko: "꼬마 발레리나",
+      desc: "Finish 2 ballet routines in the Ballet Studio.",
+      progressKey: "ballet_routines",
+      target: 2,
+      rewardCoins: 12,
+      icon: "🩰"
+    },
+    {
       id: "collect_3_pets",
       title: "Pet Family",
       ko: "동물 가족",
@@ -238,6 +248,7 @@
     { id: "bungeoppang", ko: "붕어빵", en: "Fish Pastry", rom: "bungeoppang", desc: "A warm and tasty winter snack." },
     { id: "teaparty", ko: "다과회", en: "Tea Party", rom: "dagwahoe", desc: "Tea and treats with friends." },
     { id: "words", ko: "단어", en: "Words", rom: "daneo", desc: "Your Word Book is growing." },
+    { id: "ballet", ko: "발레", en: "Ballet", rom: "balle", desc: "Twirl and bow in the Ballet Studio." },
     { id: "superstar", ko: "슈퍼스타", en: "Superstar", rom: "syupeoseuta", desc: "You shine the brightest!" }
   ];
 
@@ -246,7 +257,7 @@
   var CATEGORIES = [
     { id: "town", icon: "🏡", ko: "마을", en: "Town", ids: ["sell_3", "place_2_furniture", "buy_outfit", "bake_cake", "visit_6_places", "earn_50_coins", "bakery_orders", "sell_10"] },
     { id: "korean", icon: "📚", ko: "한국어", en: "Korean", ids: ["learn_5_letters", "build_3_syllables", "quiz_3", "match_game", "discover_15_words"] },
-    { id: "fun", icon: "🌳", ko: "놀이", en: "Play", ids: ["feed_ducks", "play_playground", "catch_2_fish", "adopt_pet", "beach_treasure", "angler_5", "collect_3_pets", "collect_stickers"] }
+    { id: "fun", icon: "🌳", ko: "놀이", en: "Play", ids: ["feed_ducks", "play_playground", "catch_2_fish", "adopt_pet", "beach_treasure", "ballet_class", "angler_5", "collect_3_pets", "collect_stickers"] }
   ];
   var ordered = [];
   CATEGORIES.forEach(function (c) {

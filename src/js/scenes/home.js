@@ -198,6 +198,9 @@
       });
       host.appendChild(b);
     });
+    /* on a narrow phone the tab row scrolls: keep the current room in view */
+    var cur = host.querySelector(".on");
+    if (cur && host.scrollWidth > host.clientWidth) host.scrollLeft = Math.max(0, cur.offsetLeft - host.clientWidth / 2 + cur.offsetWidth / 2);
   }
 
   function setRoom(id, speak) {
@@ -453,13 +456,32 @@
       var seat = seatUnderChar();
       if (seat && seat.f.interactive === "bed") bed = seat.el;
     }
+    var tucked = bed ? tuckedPlush() : [];
     Array.prototype.forEach.call(layer.children, function (el) {
+      /* a stuffed animal that climbed into bed is not also left on the floor */
+      if (TT.DATA.PLUSH_KEYS.indexOf(el.dataset.key) >= 0) el.classList.toggle("tucked-in", tucked.indexOf(el.dataset.key) >= 0);
       if (el.dataset.key !== "bed") return;
       if (el !== bed && !el.classList.contains("occupied")) return;
       el.classList.toggle("occupied", el === bed);
       updateItemArt(el, "bed", el === bed ? sleeperSVG() : null);
     });
     ch.classList.toggle("in-bed", !!bed);
+  }
+
+  /* the (up to three) stuffed animals she owns come to bed with her */
+  function tuckedPlush() {
+    var owned = D().ownedFurniture || {};
+    var here = (TT.state.getPlacedItems(D().homeRoom) || []).map(function (it) {
+      return it.key;
+    });
+    var mine = TT.DATA.PLUSH_KEYS.filter(function (k) {
+      return owned[k];
+    });
+    /* the ones already sitting in this room go first */
+    mine.sort(function (a, b) {
+      return (here.indexOf(b) >= 0 ? 1 : 0) - (here.indexOf(a) >= 0 ? 1 : 0);
+    });
+    return mine.slice(0, 3);
   }
 
   /* she gets up and steps down in front of the bed */
@@ -564,7 +586,7 @@
 
   /* ---------- placed furniture ---------- */
   function itemSvg(key, size, sleeper) {
-    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel, sleeper: sleeper });
+    return TT.art.furnitureSVG(key, { width: size, height: size, lampOn: lampOn, tvChannel: tvChannel, sleeper: sleeper, plushies: sleeper ? tuckedPlush() : null });
   }
 
   function itemCenter(el) {
@@ -685,6 +707,13 @@
         seatCharAt(el, size, it.key === "cushion" ? 0.85 : 0.78);
         TT.ui.refreshCharacters();
         TT.audio.playSFX("pop");
+        break;
+      case "plush":
+        c = itemCenter(el);
+        TT.audio.playSFX("pop");
+        TT.ui.hearts("sceneHome", c.x);
+        TT.ui.bounce(el, "wiggle");
+        TT.ui.bubbleSay($("#bubbleHome"), "포근해요", "So soft and cuddly!", "pogeunhaeyo");
         break;
       case "musicbox":
         c = itemCenter(el);
@@ -920,9 +949,20 @@
   var POSE_ICON = { wave: "👋", dance: "💃", sit: "🧘", spin: "🌀", jump: "🤸", sleep: "😴", cheer: "🙌" };
 
   function openFoodPicker() {
+    /* the usual foods, then whatever she bought at the grocery store */
+    var owned = D().ownedGroceries || {};
+    var foods = TT.DATA.FOODS.concat(
+      Object.keys(TT.DATA.GROCERIES)
+        .filter(function (k) {
+          return owned[k];
+        })
+        .map(function (k) {
+          return TT.DATA.GROCERIES[k];
+        })
+    );
     TT.modals.picker.open({
       title: "🍽️ Eat Together · 같이 먹어요",
-      items: TT.DATA.FOODS.map(function (f) {
+      items: foods.map(function (f) {
         return { html: TT.art.foodSVG(f.key, 52), ko: f.ko, en: f.name, onPick: function () { eatFood(f); } };
       })
     });

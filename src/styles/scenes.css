@@ -219,6 +219,18 @@
   padding: 3px 9px;
   font-size: 12.5px;
 }
+/* the home rooms are drawn a little brighter and warmer */
+#sceneHome > #homeBackdrop > svg {
+  filter: brightness(1.07) saturate(1.06);
+}
+/* stuffed animals that went to bed with her */
+#sceneHome .home-item.tucked-in {
+  opacity: 0;
+  pointer-events: none;
+}
+#sceneHome .home-item {
+  transition: opacity 0.3s ease;
+}
 #schoolTabs > button {
   padding: 4px 10px;
   font-size: 13px;
@@ -983,6 +995,8 @@ body.labels-off .map-building > span {
 #sceneStore.place-bike { --wall-a: #dff1ff; --wall-b: #c3e5ff; --floor-a: #c9d3e0; --floor-b: #b4c0d2; }
 #sceneStore[data-place="petshop"],
 #sceneStore.place-petshop { --wall-a: #dff7e8; --wall-b: #c3efd5; --floor-a: #f4e4c4; --floor-b: #ead3a8; }
+#sceneStore[data-place="grocery"],
+#sceneStore.place-grocery { --wall-a: #e8f8d6; --wall-b: #cfeeb0; --floor-a: #f0dcb4; --floor-b: #e4c898; }
 #sceneStore[data-place="car"],
 #sceneStore.place-car { --wall-a: #e4e8f0; --wall-b: #cdd4e2; --floor-a: #b8c0cf; --floor-b: #a6afc1; }
 #sceneStore[data-place="furniture"],
@@ -2118,7 +2132,7 @@ body.labels-off #storeShowcase .name {
     gap: 3px;
   }
   #sceneHome .room-tabs > button {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 34px;
     padding: 3px 6px;
     font-size: 11px;

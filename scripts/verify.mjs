@@ -232,16 +232,20 @@ try {
     stickers: (TT.QUESTS.STICKERS || []).length,
     clipsCount: Object.keys(window.VOICE_CLIPS || {}).length
   })`);
-  assert(counts.outfits === 33, `Expected 33 outfits, got ${counts.outfits}`);
+  assert(counts.outfits === 37, `Expected 37 outfits, got ${counts.outfits}`);
   assert(counts.accessories === 12, `Expected 12 accessories, got ${counts.accessories}`);
   assert(counts.pets === 8, `Expected 8 pets, got ${counts.pets}`);
-  assert(counts.furniture === 23, `Expected 23 furniture items, got ${counts.furniture}`);
+  assert(counts.furniture === 31, `Expected 31 furniture items, got ${counts.furniture}`);
   assert(counts.wallpapers === 8, `Expected 8 wallpapers, got ${counts.wallpapers}`);
   assert(counts.fish === 7, `Expected 7 pond fish, got ${counts.fish}`);
-  assert(counts.quests === 21, `Expected 21 quests, got ${counts.quests}`);
-  assert(counts.stickers === 24, `Expected 24 stickers, got ${counts.stickers}`);
+  assert(counts.quests === 22, `Expected 22 quests, got ${counts.quests}`);
+  assert(counts.stickers === 25, `Expected 25 stickers, got ${counts.stickers}`);
   assert(counts.clipsCount === 141, `Expected 141 clips, got ${counts.clipsCount}`);
-  console.log("  [OK] Catalog, Quest & Sticker counts (24/12/8/23/8/12/20/24) verified");
+  const beachArt = await cdp.eval(`({ n: TT.DATA.BEACH_FISH.length, missing: TT.DATA.BEACH_FISH.filter(f => TT.art.parkCatchSVG(f.key, 40).indexOf('catch-' + f.key) < 0).map(f => f.key), noOutfitArt: Object.keys(TT.DATA.OUTFITS).filter(k => !TT.art.outfitIconSVG(k, 40)) })`);
+  assert(beachArt.n === 22, `Expected 22 beach finds, got ${beachArt.n}`);
+  assert(beachArt.missing.length === 0, "Beach finds without their own art: " + beachArt.missing.join(", "));
+  assert(beachArt.noOutfitArt.length === 0, "Outfits without icon art: " + beachArt.noOutfitArt.join(", "));
+  console.log("  [OK] Catalog, Quest & Sticker counts (37/12/8/31/8/7/22/25) and 22 beach finds verified");
 
   // 1. HOME + NO-JUMP BOUNCE
   await checkPageClean("home");
@@ -267,7 +271,7 @@ try {
   })()`);
   assert(Math.abs(homeXAfter - homeXBefore) <= 4, `#homeChar jumped horizontally on bounce: before=${homeXBefore}, after=${homeXAfter}`);
 
-  // Switch all 4 rooms, time of day, eat food, pose
+  // Switch all 6 rooms, time of day, eat food, pose
   await cdp.eval(`(() => {
     document.querySelectorAll('#homeRoomTabs [data-room]').forEach(b => b.click());
     document.querySelector('#homeRoomTabs [data-room="living"]').click();
@@ -284,6 +288,39 @@ try {
   await sleep(300);
   await cdp.screenshot("desk-home-living.png");
   console.log("  [OK] Home rooms, time toggle, food, poses & no-jump bounce passed");
+
+  // New rooms: upstairs + basement exist, paint, and are kept in the save
+  const roomsInfo = await cdp.eval(`(() => {
+    const out = { ids: TT.DATA.ROOMS.map(r => r.id), tabs: document.querySelectorAll('#homeRoomTabs [data-room]').length, painted: {} };
+    ['upstairs', 'basement'].forEach(id => {
+      document.querySelector('#homeRoomTabs [data-room="' + id + '"]').click();
+      out.painted[id] = !!document.querySelector('#homeBackdrop svg.room-' + id) && TT.state.data.homeRoom === id;
+    });
+    return out;
+  })()`);
+  assert(roomsInfo.ids.length === 6 && roomsInfo.tabs === 6, "The house must have 6 rooms with 6 tabs, got " + JSON.stringify(roomsInfo));
+  assert(roomsInfo.painted.upstairs && roomsInfo.painted.basement, "Upstairs and Basement must paint their own backdrop: " + JSON.stringify(roomsInfo.painted));
+  await cdp.eval(`document.querySelector('#homeRoomTabs [data-room="upstairs"]').click()`);
+  await sleep(200);
+  await cdp.screenshot("desk-home-upstairs.png");
+  await cdp.eval(`document.querySelector('#homeRoomTabs [data-room="basement"]').click()`);
+  await sleep(200);
+  await cdp.screenshot("desk-home-basement.png");
+  await cdp.eval(`document.querySelector('#homeRoomTabs [data-room="living"]').click()`);
+
+  // every stuffed animal has its own art, and the ones she owns get into bed with her
+  const plushCheck = await cdp.eval(`(() => {
+    const keys = TT.DATA.PLUSH_KEYS;
+    const bad = keys.filter(k => !TT.DATA.FURNITURE[k] || TT.art.furnitureSVG(k, { width: 40 }).indexOf('furn-' + k) < 0);
+    const d = TT.state.data;
+    d.ownedFurniture.plush = true; d.ownedFurniture.plushbunny = true;
+    const bed = TT.art.furnitureSVG('bed', { width: 120, sleeper: '<g></g>', plushies: ['plush', 'plushbunny'] });
+    const plain = TT.art.furnitureSVG('bed', { width: 120 });
+    return { n: keys.length, bad, tucked: (bed.match(/class="bed-plush"/g) || []).length, plainTucked: (plain.match(/bed-plush/g) || []).length };
+  })()`);
+  assert(plushCheck.n === 10 && plushCheck.bad.length === 0, "Every stuffed animal needs catalog data and art: " + JSON.stringify(plushCheck));
+  assert(plushCheck.tucked === 2 && plushCheck.plainTucked === 0, "Owned stuffed animals must be tucked into the occupied bed only: " + JSON.stringify(plushCheck));
+  console.log("  [OK] Upstairs & Basement rooms and 10 stuffed animals (tucked into bed) verified");
 
   // 2. CLOSET
   await cdp.eval(`document.getElementById('closetBtnHome').click()`);
@@ -465,7 +502,7 @@ try {
   await cdp.eval(`document.getElementById('cartToggleBtn').click()`);
   await sleep(150);
 
-  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop"]) {
+  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop", "grocery"]) {
     await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
     await sleep(220);
     await checkPageClean("desk-store-" + st);
@@ -659,6 +696,47 @@ try {
   await cdp.screenshot("desk-playground.png");
   console.log("  [OK] Playground all 5 rides passed");
 
+  // 7b. BALLET STUDIO (try a move and hold it, then a full 4-move class: +3 coins and a routine)
+  await cdp.eval(`TT.router.goPlace('ballet')`);
+  await sleep(300);
+  await checkPageClean("ballet");
+  const tryRes = await cdp.eval(`(() => {
+    document.querySelector('#actionDock [data-move="spin"]').click();
+    return { mode: document.getElementById('balletChar').getAttribute('data-pose-mode'), svgSpin: !!document.querySelector('#balletChar .pose-spin') };
+  })()`);
+  assert(tryRes.mode === "spin" && tryRes.svgSpin, "Trying a ballet move outside class should hold the pose");
+  const coinsBeforeBallet = await cdp.eval(`TT.state.data.coins`);
+  await cdp.eval(`document.getElementById('balletClassBtn').click()`);
+  const CALLS = { "발끝으로 서요!": "tiptoe", "돌아요!": "spin", "뛰어요!": "jump", "춤춰요!": "dance", "인사해요!": "bow" };
+  const answered = [];
+  for (let i = 0; i < 4; i++) {
+    let move = null;
+    for (let t = 0; t < 40 && !move; t++) {
+      await sleep(150);
+      move = await cdp.eval(`(${JSON.stringify(CALLS)})[TT.state.data.lastKo] || null`);
+    }
+    assert(move, "Ms Bora should call out a ballet move (step " + (i + 1) + ")");
+    if (i === 0) {
+      /* a wrong tap is gently corrected and the same move is called again */
+      const wrong = Object.values(CALLS).find((m) => m !== move);
+      await cdp.eval(`document.querySelector('#actionDock [data-move="${wrong}"]').click()`);
+      await sleep(250);
+      assert((await cdp.eval(`TT.state.data.lastKo`)) === "다시 해요!", "A wrong move should get 다시 해요!");
+      await sleep(1700);
+      assert((await cdp.eval(`TT.state.data.lastKo`)) === Object.keys(CALLS).find((k) => CALLS[k] === move), "The same move should be called again after a wrong tap");
+    }
+    answered.push(move);
+    await cdp.eval(`document.querySelector('#actionDock [data-move="${move}"]').click()`);
+    await sleep(250);
+  }
+  await sleep(2400);
+  const balletDone = await cdp.eval(`({ routines: TT.state.data.questProgress.ballet_routines || 0, coins: TT.state.data.coins, sticker: !!TT.state.data.unlockedStickers.ballet, stars: document.getElementById('balletStars').children.length })`);
+  assert(balletDone.routines === 1, "Finishing a ballet class should count one routine, got " + balletDone.routines);
+  assert(balletDone.coins >= coinsBeforeBallet + 3, "A finished ballet routine should award +3 coins");
+  assert(balletDone.sticker, "The Ballet sticker should unlock after the first routine");
+  await cdp.screenshot("desk-ballet.png");
+  console.log("  [OK] Ballet Studio (hold a move, wrong-tap retry, 4-move class, +3 coins, sticker) passed");
+
   // 8. BAKERY (order ticket in dock, one-screen cake studio, +8 coins for a matching order)
   await cdp.eval(`TT.router.goPlace('bakery')`);
   await sleep(300);
@@ -797,7 +875,7 @@ try {
   await sleep(250);
   const stickerCheck = await cdp.eval(`(() => {
     const cards = Array.from(document.querySelectorAll('#modalBody .sticker-card'));
-    const allHaveSvg = cards.length === 24 && cards.every(c => !!c.querySelector('svg'));
+    const allHaveSvg = cards.length === 25 && cards.every(c => !!c.querySelector('svg'));
     const unlocked = cards.filter(c => c.classList.contains('unlocked'));
     const locked = cards.filter(c => c.classList.contains('locked'));
     if (unlocked[0]) unlocked[0].click();
@@ -810,7 +888,7 @@ try {
       tipShown: !!(tip && tip.style.display !== 'none' && tip.textContent.length > 0)
     };
   })()`);
-  assert(stickerCheck.cardCount === 24, `Expected 24 sticker cards, got ${stickerCheck.cardCount}`);
+  assert(stickerCheck.cardCount === 25, `Expected 25 sticker cards, got ${stickerCheck.cardCount}`);
   assert(stickerCheck.allHaveSvg, "Every sticker card must contain an SVG illustration");
   assert(stickerCheck.unlockedCount >= 1, "At least 1 starter/earned sticker should be unlocked");
   assert(stickerCheck.tipShown, "Clicking a locked sticker should display unlock hint in #stickerTip");
@@ -867,7 +945,7 @@ try {
   await cdp.screenshot("mob-map.png");
 
   // Mobile All-6 Stores Keeper Speech vs Cart & Showcase Zero-Overlap + Store Bubbles
-  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop"]) {
+  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop", "grocery"]) {
     await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
     await sleep(240);
     await checkPageClean("mobile-store-" + st);
@@ -1042,6 +1120,20 @@ try {
   await sleep(250);
   await checkPageClean("mobile-playground");
   await cdp.screenshot("mob-playground.png");
+
+  await cdp.eval(`TT.router.goPlace('ballet')`);
+  await sleep(250);
+  await checkPageClean("mobile-ballet");
+  const mobBallet = await cdp.eval(`({
+    btn: document.getElementById('balletClassBtn').getBoundingClientRect().toJSON(),
+    teacher: document.getElementById('balletTeacher').getBoundingClientRect().toJSON(),
+    char: document.getElementById('balletChar').getBoundingClientRect().toJSON(),
+    music: document.getElementById('balletMusic').getBoundingClientRect().toJSON()
+  })`);
+  assert(!rectsOverlap(mobBallet.char, mobBallet.teacher, 4), "Mobile #balletChar must not overlap #balletTeacher");
+  assert(!rectsOverlap(mobBallet.btn, mobBallet.teacher, 1), "Mobile #balletClassBtn must not overlap #balletTeacher");
+  assert(!rectsOverlap(mobBallet.char, mobBallet.music, 1), "Mobile #balletChar must not overlap #balletMusic");
+  await cdp.screenshot("mob-ballet.png");
 
   console.log("  [OK] Mobile 390x844 layout, all 6 stores, overlap & clipping checks passed across all scenes");
 

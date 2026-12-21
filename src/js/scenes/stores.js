@@ -29,7 +29,12 @@
     ],
     bike: [{ id: "rides", label: "🚲 Bikes & Scooters" }],
     car: [{ id: "rides", label: "🚗 Cars & Vans" }],
-    petshop: [{ id: "pets", label: "🐾 Adopt Pets" }]
+    petshop: [{ id: "pets", label: "🐾 Adopt Pets" }],
+    grocery: [
+      { id: "produce", label: "🍎 Fruit & Veg" },
+      { id: "fresh", label: "🥖 Fresh" },
+      { id: "pantry", label: "🍜 Pantry" }
+    ]
   };
 
   /* a boy never sees the dresses tab, a girl never sees the boys' one */
@@ -128,6 +133,10 @@
       Object.keys(C.PETS).forEach(function (key) {
         out.push(entry("pet", key, C.PETS[key]));
       });
+    } else if (p === "grocery") {
+      Object.keys(C.GROCERIES).forEach(function (key) {
+        if (C.GROCERIES[key].aisle === t) out.push(entry("grocery", key, C.GROCERIES[key]));
+      });
     }
     return out;
   }
@@ -149,6 +158,8 @@
         return !!d.ownedVehicles[e.key];
       case "pet":
         return !!d.ownedPets[e.key];
+      case "grocery":
+        return !!d.ownedGroceries[e.key];
     }
     return false;
   }
@@ -199,6 +210,8 @@
         return TT.art.vehicleSVG(key, size);
       case "pet":
         return TT.art.petIconSVG(key, size);
+      case "grocery":
+        return TT.art.foodSVG(key, size);
     }
     return "";
   }
@@ -438,6 +451,10 @@
         TT.audio.playSFX("pop");
         TT.ui.toast("Already owned! Open Bag at Home to place more or rearrange!", "good");
         break;
+      case "grocery":
+        TT.audio.playSFX("eat");
+        TT.ui.toast("In your pantry! Eat it together at Home.", "good");
+        break;
     }
     TT.state.save();
     refreshLook();
@@ -527,6 +544,9 @@
         if (d.activePets.indexOf(c.key) < 0 && d.activePets.length < 3) d.activePets.push(c.key);
         TT.state.bumpQuest("adopt_pet", 1);
         break;
+      case "grocery":
+        d.ownedGroceries[c.key] = true;
+        break;
     }
   }
 
@@ -565,6 +585,11 @@
         if (!active || place !== tok) return;
         TT.ui.bubbleSay($("#bubbleKeeper"), k.leaveKo, k.leaveEn, k.leaveRom, k.gender, { priority: "queue" });
       }, 1200);
+    }
+    if (items.some(function (c) { return c.kind === "grocery"; })) {
+      TT.state.later(function () {
+        TT.ui.toast("Open \"Eat Together\" at Home to taste what you bought!", "good");
+      }, 1800);
     }
     if (hasFurniture || hasWallpaper) {
       TT.state.later(function () {

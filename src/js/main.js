@@ -26,7 +26,8 @@
       playground: "scenePlayground",
       bakery: "sceneBakery",
       park: "scenePark",
-      beach: "sceneBeach"
+      beach: "sceneBeach",
+      ballet: "sceneBallet"
     };
     return map[place] || "sceneHome";
   }
@@ -267,7 +268,8 @@
       TT.scenes && TT.scenes.playground,
       TT.scenes && TT.scenes.bakery,
       TT.scenes && TT.scenes.park,
-      TT.scenes && TT.scenes.beach
+      TT.scenes && TT.scenes.beach,
+      TT.scenes && TT.scenes.ballet
     ];
 
     var seen = [];

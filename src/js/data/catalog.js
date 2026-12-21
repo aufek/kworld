@@ -41,7 +41,11 @@
     unicorn: { key: "unicorn", name: "Unicorn Hoodie", ko: "유니콘 후드티", rom: "yunikon hudeuti", price: 18, body: "#e8c4ff", accent: "#ffd23f", category: "casual" },
     ballet: { key: "ballet", name: "Ballet Tutu", ko: "발레 드레스", rom: "balle deureseu", price: 20, body: "#ffb6d9", accent: "#fff", category: "dresses" },
     picnic: { key: "picnic", name: "Picnic Dress", ko: "소풍 원피스", rom: "sopung wonpiseu", price: 15, body: "#ff9aa2", accent: "#fff3b0", category: "dresses" },
-    bunnypj: { key: "bunnypj", name: "Bunny Pajamas", ko: "토끼 잠옷", rom: "tokki jamot", price: 16, body: "#ffd9e8", accent: "#fff", category: "casual" }
+    bunnypj: { key: "bunnypj", name: "Bunny Pajamas", ko: "토끼 잠옷", rom: "tokki jamot", price: 16, body: "#ffd9e8", accent: "#fff", category: "casual" },
+    swimsuit: { key: "swimsuit", name: "Swimsuit", ko: "수영복", rom: "suyeongbok", price: 16, body: "#3fc1d9", accent: "#ffffff", category: "special", for: "girl" },
+    swimtrunks: { key: "swimtrunks", name: "Swim Shorts", ko: "수영 반바지", rom: "suyeong banbaji", price: 16, body: "#4db8ff", accent: "#ff8a5b", category: "special", for: "boy" },
+    santa: { key: "santa", name: "Santa Suit", ko: "산타 옷", rom: "santa ot", price: 22, body: "#e8454f", accent: "#fffdf8", category: "special" },
+    santadress: { key: "santadress", name: "Santa Dress", ko: "산타 드레스", rom: "santa deureseu", price: 22, body: "#e8454f", accent: "#fffdf8", category: "special", for: "girl" }
   };
 
   /* boys' outfits: trousers or shorts, no skirts */
@@ -137,8 +141,19 @@
     musicbox: { key: "musicbox", name: "Music Box", ko: "오르골", rom: "oreugol", price: 14, category: "interactive", defaultRoom: "bedroom", interactive: "musicbox", w: 68, h: 68 },
     vanity: { key: "vanity", name: "Vanity Table", ko: "화장대", rom: "hwajangdae", price: 18, category: "interactive", defaultRoom: "bedroom", interactive: "vanity", w: 94, h: 98 },
     fairylights: { key: "fairylights", name: "Fairy Lights", ko: "요정 조명", rom: "yojeong jomyeong", price: 10, category: "decor", defaultRoom: "bedroom", interactive: "lamp", w: 120, h: 58 },
-    plushunicorn: { key: "plushunicorn", name: "Unicorn Plush", ko: "유니콘 인형", rom: "yunikon inhyeong", price: 12, category: "decor", defaultRoom: "living", interactive: "toy", w: 74, h: 78 }
+    plushunicorn: { key: "plushunicorn", name: "Unicorn Plush", ko: "유니콘 인형", rom: "yunikon inhyeong", price: 12, category: "decor", defaultRoom: "living", interactive: "toy", w: 74, h: 78 },
+    plushbunny: { key: "plushbunny", name: "Bunny Plush", ko: "토끼 인형", rom: "tokki inhyeong", price: 10, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 70 },
+    plushcat: { key: "plushcat", name: "Kitty Plush", ko: "고양이 인형", rom: "goyangi inhyeong", price: 10, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
+    plushpanda: { key: "plushpanda", name: "Panda Plush", ko: "판다 인형", rom: "panda inhyeong", price: 12, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
+    plushpuppy: { key: "plushpuppy", name: "Puppy Plush", ko: "강아지 인형", rom: "gangaji inhyeong", price: 10, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
+    plushsheep: { key: "plushsheep", name: "Lamb Plush", ko: "양 인형", rom: "yang inhyeong", price: 11, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
+    plushpenguin: { key: "plushpenguin", name: "Penguin Plush", ko: "펭귄 인형", rom: "pengwin inhyeong", price: 12, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
+    plushfrog: { key: "plushfrog", name: "Frog Plush", ko: "개구리 인형", rom: "gaeguri inhyeong", price: 9, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
+    plushdino: { key: "plushdino", name: "Dino Plush", ko: "공룡 인형", rom: "gongnyong inhyeong", price: 12, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 60, h: 64 }
   };
+
+  /* every stuffed animal; the ones she owns climb into bed with her */
+  var PLUSH_KEYS = ["plush", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino"];
 
   var WALLPAPERS = {
     blossom: { key: "blossom", name: "Blossom Pink", ko: "벚꽃 벽지", rom: "beotkkot byeokji", price: 0 },
@@ -181,6 +196,22 @@
     { key: "mandu", name: "Dumpling", ko: "만두", rom: "mandu" }
   ];
 
+  /* sold at the grocery store; once bought they join the foods to eat at home */
+  var GROCERIES = {
+    apple: { key: "apple", name: "Apple", ko: "사과", rom: "sagwa", price: 3, aisle: "produce" },
+    banana: { key: "banana", name: "Banana", ko: "바나나", rom: "banana", price: 3, aisle: "produce" },
+    grapes: { key: "grapes", name: "Grapes", ko: "포도", rom: "podo", price: 4, aisle: "produce" },
+    carrot: { key: "carrot", name: "Carrot", ko: "당근", rom: "danggeun", price: 3, aisle: "produce" },
+    tomato: { key: "tomato", name: "Tomato", ko: "토마토", rom: "tomato", price: 3, aisle: "produce" },
+    corn: { key: "corn", name: "Corn", ko: "옥수수", rom: "oksusu", price: 4, aisle: "produce" },
+    bread: { key: "bread", name: "Bread", ko: "빵", rom: "ppang", price: 4, aisle: "fresh" },
+    egg: { key: "egg", name: "Eggs", ko: "달걀", rom: "dalgyal", price: 3, aisle: "fresh" },
+    cheese: { key: "cheese", name: "Cheese", ko: "치즈", rom: "chijeu", price: 4, aisle: "fresh" },
+    tofu: { key: "tofu", name: "Tofu", ko: "두부", rom: "dubu", price: 3, aisle: "fresh" },
+    kimchi: { key: "kimchi", name: "Kimchi", ko: "김치", rom: "gimchi", price: 5, aisle: "pantry" },
+    ramyeon: { key: "ramyeon", name: "Ramyeon", ko: "라면", rom: "ramyeon", price: 5, aisle: "pantry" }
+  };
+
   var SELL_GOODS = {
     cake: { key: "cake", name: "Cake", ko: "케이크", rom: "keikeu", price: 10, tier: 1 },
     flower: { key: "flower", name: "Flowers", ko: "꽃", rom: "kkot", price: 6, tier: 1 },
@@ -211,7 +242,9 @@
     { id: "living", name: "Living Room", ko: "거실", rom: "geosil" },
     { id: "bedroom", name: "Bedroom", ko: "침실", rom: "chimsil" },
     { id: "kitchen", name: "Kitchen", ko: "부엌", rom: "bueok" },
-    { id: "garden", name: "Garden", ko: "정원", rom: "jeongwon" }
+    { id: "garden", name: "Garden", ko: "정원", rom: "jeongwon" },
+    { id: "upstairs", name: "Upstairs", ko: "위층", rom: "wicheung" },
+    { id: "basement", name: "Basement", ko: "지하실", rom: "jihasil" }
   ];
 
   var POSES = [
@@ -275,7 +308,20 @@
     { key: "seahorse", name: "Seahorse", ko: "해마", rom: "haema", coins: 8, rarity: "Uncommon", color: "#ffb3cf" },
     { key: "crystalstar", name: "Crystal Starfish", ko: "수정 불가사리", rom: "sujeong bulgasari", coins: 11, rarity: "Rare", color: "#b388ff" },
     { key: "pearl", name: "Shiny Pearl", ko: "진주", rom: "jinju", coins: 12, rarity: "Rare", color: "#f8f9fa" },
-    { key: "luckybottle", name: "Wish Bottle", ko: "행운 병", rom: "haengun byeong", coins: 14, rarity: "Rare", color: "#8fd9c4" }
+    { key: "luckybottle", name: "Wish Bottle", ko: "행운 병", rom: "haengun byeong", coins: 14, rarity: "Rare", color: "#8fd9c4" },
+    { key: "clownfish", name: "Clownfish", ko: "흰동가리", rom: "huindonggari", coins: 8, rarity: "Uncommon", color: "#ff8a2a" },
+    { key: "bluetang", name: "Blue Tang", ko: "블루탱", rom: "beulutaeng", coins: 8, rarity: "Uncommon", color: "#3d8bff" },
+    { key: "moonjelly", name: "Moon Jellyfish", ko: "달 해파리", rom: "dal haepari", coins: 9, rarity: "Uncommon", color: "#e8f4ff" },
+    { key: "bluejelly", name: "Blue Jellyfish", ko: "파란 해파리", rom: "paran haepari", coins: 9, rarity: "Uncommon", color: "#7fd0ff" },
+    { key: "octopus", name: "Octopus", ko: "문어", rom: "muneo", coins: 9, rarity: "Uncommon", color: "#ff8fb0" },
+    { key: "seaturtle", name: "Sea Turtle", ko: "바다거북", rom: "badageobuk", coins: 10, rarity: "Uncommon", color: "#4fbf6b" },
+    { key: "stingray", name: "Stingray", ko: "가오리", rom: "gaori", coins: 10, rarity: "Uncommon", color: "#8fa8e8" },
+    { key: "dolphin", name: "Dolphin", ko: "돌고래", rom: "dolgorae", coins: 12, rarity: "Rare", color: "#6ab7f0" },
+    { key: "swordfish", name: "Swordfish", ko: "황새치", rom: "hwangsaechi", coins: 12, rarity: "Rare", color: "#5aa0e6" },
+    { key: "shark", name: "Baby Shark", ko: "아기 상어", rom: "agi sangeo", coins: 12, rarity: "Rare", color: "#8fb2cf" },
+    { key: "glowjelly", name: "Glow Jellyfish", ko: "빛나는 해파리", rom: "binnaneun haepari", coins: 13, rarity: "Rare", color: "#6ff7ff" },
+    { key: "anglerfish", name: "Anglerfish", ko: "아귀", rom: "agwi", coins: 14, rarity: "Rare", color: "#6a5aa8" },
+    { key: "whale", name: "Little Whale", ko: "고래", rom: "gorae", coins: 15, rarity: "Rare", color: "#5aa8e8" }
   ];
 
   /* The parts of her face the player can choose. The part name is the Korean
@@ -346,9 +392,11 @@
     WALLPAPERS: WALLPAPERS,
     VEHICLES: VEHICLES,
     FOODS: FOODS,
+    GROCERIES: GROCERIES,
     SELL_GOODS: SELL_GOODS,
     PETS: PETS,
     ROOMS: ROOMS,
+    PLUSH_KEYS: PLUSH_KEYS,
     POSES: POSES,
     BAKERY: BAKERY,
     PARK_FISH: PARK_FISH,

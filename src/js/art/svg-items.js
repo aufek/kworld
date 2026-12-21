@@ -443,6 +443,75 @@
     return s;
   }
 
+  /* a sitting stuffed animal on the shared teddy layout: s.b body colour, s.belly,
+     s.limb (paws), s.behind (tail etc.), s.ears (drawn behind the head),
+     s.face (replaces the head colour patch), s.extra (on top of the face) */
+  function critter(s) {
+    var b = s.b;
+    var limb = s.limb || b;
+    var eyes = s.eyes === false ? "" : C(49, 42, 3.2, OL, 0) + C(71, 42, 3.2, OL, 0) + C(50, 41, 1, "#fff", 0) + C(72, 41, 1, "#fff", 0);
+    return (
+      shadow(60, 112, 38) + (s.behind || "") +
+      E(38, 100, 11, 9, limb, 3) + E(82, 100, 11, 9, limb, 3) + E(38, 102, 6, 4, s.pad || "#f6c3b0", 0) + E(82, 102, 6, 4, s.pad || "#f6c3b0", 0) +
+      E(60, 84, 30, 28, b, 3) + E(60, 90, 18, 19, s.belly, 2.4) +
+      E(32, 80, 9, 13, limb, 3, 'transform="rotate(20 32 80)"') + E(88, 80, 9, 13, limb, 3, 'transform="rotate(-20 88 80)"') +
+      (s.ears || "") + C(60, 44, 28, b, 3) + L("M42 28 Q50 22 60 22", "#fff", 3, 0.3) +
+      (s.face || "") + (s.muzzle === false ? "" : E(60, 54, 12, 9, s.muzzleColor || s.belly, 2.2)) +
+      (s.nose === false ? "" : E(60, 50, 4.4, 3.2, s.noseColor || OL, 0)) +
+      (s.mouth === false ? "" : L("M60 53 L60 57 M60 57 Q56 60 53 57 M60 57 Q64 60 67 57", OL, 1.8)) +
+      eyes + (s.cheeks === false ? "" : E(40, 52, 5, 3.4, "#ff9ec0", 0, 'opacity=".7"') + E(80, 52, 5, 3.4, "#ff9ec0", 0, 'opacity=".7"')) +
+      (s.extra || "")
+    );
+  }
+  function plushSpec(key) {
+    switch (key) {
+      case "plushbunny":
+        return { b: "#fff3f6", belly: "#ffe3ee", behind: C(86, 108, 7, "#fff", 2.6),
+          ears: E(42, 12, 8, 24, "#fff3f6", 3, 'transform="rotate(-8 42 12)"') + E(78, 12, 8, 24, "#fff3f6", 3, 'transform="rotate(8 78 12)"') + E(42, 14, 4, 16, "#ffb3cf", 0, 'transform="rotate(-8 42 14)"') + E(78, 14, 4, 16, "#ffb3cf", 0, 'transform="rotate(8 78 14)"'),
+          noseColor: "#ff7aa8", mouth: false, muzzleColor: "#ffe3ee",
+          extra: L("M60 54 L60 58 M60 58 Q56 61 53 58 M60 58 Q64 61 67 58", "#d9708f", 1.6) + P("M60 70 L47 64 L47 76Z", "#8fd0f5", 2.2) + P("M60 70 L73 64 L73 76Z", "#8fd0f5", 2.2) + C(60, 70, 3.4, "#4db8ff", 1.8) };
+      case "plushcat":
+        return { b: "#ffbd7a", belly: "#fff0d8", pad: "#ffc6dc", behind: L("M88 104 Q112 104 108 82", "#ffbd7a", 8) + L("M88 104 Q112 104 108 82", OL, 2.4, 0.3),
+          ears: P("M34 34 L32 8 L54 22Z", "#ffbd7a", 3) + P("M86 34 L88 8 L66 22Z", "#ffbd7a", 3) + P("M37 29 L36 15 L48 23Z", "#ffb3c1", 0) + P("M83 29 L84 15 L72 23Z", "#ffb3c1", 0),
+          noseColor: "#ff7aa8", muzzleColor: "#fff0d8",
+          extra: L("M54 18 L56 28 M60 16 L60 28 M66 18 L64 28", "#e08a3c", 2.4) + L("M42 56 L30 54 M42 60 L30 62 M78 56 L90 54 M78 60 L90 62", OL, 1.4, 0.55) + P("M60 70 L50 66 L50 76Z", "#b9a0ff", 2.2) + P("M60 70 L70 66 L70 76Z", "#b9a0ff", 2.2) + C(60, 70, 3, "#8a6bd8", 1.8) };
+      case "plushpanda":
+        return { b: "#fffefe", belly: "#fffefe", limb: "#3b3b48", pad: "#6b6b7a", muzzleColor: "#fffefe",
+          ears: C(38, 24, 11, "#3b3b48", 3) + C(82, 24, 11, "#3b3b48", 3),
+          face: E(48, 42, 8, 10, "#3b3b48", 0, 'transform="rotate(25 48 42)"') + E(72, 42, 8, 10, "#3b3b48", 0, 'transform="rotate(-25 72 42)"'),
+          eyes: false, noseColor: "#3b3b48", cheeks: true,
+          extra: C(49, 42, 3.2, "#fff", 0) + C(71, 42, 3.2, "#fff", 0) + C(49.4, 42.4, 1.7, OL, 0) + C(71.4, 42.4, 1.7, OL, 0) + P(heartPath(60, 72, 6), "#ff7aa8", 1.6) };
+      case "plushpuppy":
+        return { b: "#f1d3a8", belly: "#fff3dc", limb: "#f1d3a8", behind: L("M88 104 Q104 100 102 88", "#f1d3a8", 8) + L("M88 104 Q104 100 102 88", OL, 2.2, 0.3),
+          ears: E(30, 38, 9, 19, "#a8794a", 3, 'transform="rotate(14 30 38)"') + E(90, 38, 9, 19, "#a8794a", 3, 'transform="rotate(-14 90 38)"'),
+          face: E(74, 40, 10, 11, "#c99a6a", 0),
+          noseColor: OL, muzzleColor: "#fff3dc",
+          extra: P("M56 58 Q60 70 64 58Z", "#ff7aa8", 1.8) + L("M60 58 V64", "#d9708f", 1.4) + P("M60 76 L52 80 L52 90 L68 90 L68 80Z", "#ff6b6b", 2.2) + C(60, 90, 3.4, "#ffd23f", 1.8) };
+      case "plushsheep":
+        return { b: "#fffaf0", belly: "#fffaf0", limb: "#5a4a48", pad: "#8a7a76", muzzleColor: "#f3dcc3", behind: "",
+          ears: E(28, 38, 11, 6, "#f3dcc3", 3, 'transform="rotate(20 28 38)"') + E(92, 38, 11, 6, "#f3dcc3", 3, 'transform="rotate(-20 92 38)"') + C(36, 26, 11, "#fffaf0", 3) + C(60, 18, 12, "#fffaf0", 3) + C(84, 26, 11, "#fffaf0", 3) + C(46, 20, 9, "#fffaf0", 2.6) + C(74, 20, 9, "#fffaf0", 2.6),
+          face: E(60, 50, 22, 22, "#f3dcc3", 3), eyes: true, nose: true, noseColor: "#c9806a", muzzle: false,
+          extra: C(60, 28, 9, "#fffaf0", 2.6) + P("M60 70 L49 64 L49 76Z", "#ffd23f", 2.2) + P("M60 70 L71 64 L71 76Z", "#ffd23f", 2.2) + C(60, 70, 3.2, "#ff9a3c", 1.8) };
+      case "plushpenguin":
+        return { b: "#3f4d78", belly: "#fffefe", limb: "#3f4d78", pad: "#ffb02e", muzzle: false,
+          face: E(60, 50, 21, 18, "#fffefe", 0) + E(46, 41, 9, 9, "#fffefe", 0) + E(74, 41, 9, 9, "#fffefe", 0),
+          eyes: true, nose: false, mouth: false,
+          extra: P("M52 52 Q60 47 68 52 Q60 62 52 52Z", "#ffb02e", 2.4) + L("M54 54 Q60 56 66 54", "#e08a1e", 1.4) + P("M60 70 L49 64 L49 76Z", "#ff7aa8", 2.2) + P("M60 70 L71 64 L71 76Z", "#ff7aa8", 2.2) + C(60, 70, 3, "#ff4f86", 1.8) };
+      case "plushfrog":
+        return { b: "#79d98a", belly: "#e2f9c8", limb: "#79d98a", pad: "#bff0a8", muzzle: false,
+          ears: C(40, 20, 12, "#79d98a", 3) + C(80, 20, 12, "#79d98a", 3) + C(40, 20, 7.4, "#fff", 1.8) + C(80, 20, 7.4, "#fff", 1.8) + C(41, 21, 3.6, OL, 0) + C(81, 21, 3.6, OL, 0) + C(42, 19.6, 1.2, "#fff", 0) + C(82, 19.6, 1.2, "#fff", 0),
+          eyes: false, nose: false, mouth: false,
+          extra: C(54, 50, 1.4, "#3f9a52", 0) + C(66, 50, 1.4, "#3f9a52", 0) + L("M44 56 Q60 70 76 56", OL, 2.4) + C(32, 36, 3, "#4db86a", 0, 'opacity=".6"') + C(88, 34, 3.4, "#4db86a", 0, 'opacity=".6"') + C(76, 32, 2.4, "#4db86a", 0, 'opacity=".6"') + P("M52 66 L60 72 L68 66 Q60 62 52 66Z", "#ff6b9d", 1.8) };
+      case "plushdino":
+        return { b: "#79d9b8", belly: "#fff1b8", limb: "#79d9b8", pad: "#bff0dc",
+          behind: P("M86 100 Q112 102 114 82 Q106 88 98 88Z", "#79d9b8", 3) + P("M96 86 L102 78 L106 88Z", "#ff9ec0", 2),
+          ears: P("M40 20 L48 4 L56 18Z", "#ff9ec0", 2.6) + P("M52 18 L60 0 L68 18Z", "#ffd23f", 2.6) + P("M64 18 L72 4 L80 20Z", "#ff9ec0", 2.6),
+          muzzleColor: "#bff0dc", noseColor: "#3f9a7a", mouth: false,
+          extra: C(55, 50, 1.4, "#3f9a7a", 0) + C(65, 50, 1.4, "#3f9a7a", 0) + L("M52 58 Q60 64 68 58", OL, 2) + dots([[36, 74], [84, 70], [62, 88]], 3, "#ff9ec0", 0.7) };
+    }
+    return { b: "#fff", belly: "#fff" };
+  }
+
   var FURN = {
     /* o.sleeper is her head and hair: she lies on the pillow, under the quilt */
     bed: function (o) {
@@ -456,6 +525,7 @@
           P(quilt, "none", 3) +
           L("M13 78 Q26 73 40 72 C54 71 60 62 78 62 C94 62 101 71 108 75", "#fff", 4) +
           ST(54, 86, 5, "#fff6b0", 1.2) + ST(84, 74, 5, "#fff6b0", 1.2) + ST(100, 88, 4, "#fff6b0", 1.2) +
+          bedPlushies(o.plushies) +
           '<g class="zzz" font-family="Fredoka, Nunito, sans-serif" font-weight="700" fill="#7a8fe0"><text x="66" y="42" font-size="15">Z</text><text x="78" y="30" font-size="12">z</text><text x="88" y="20" font-size="9">z</text></g>';
       }
       return (
@@ -780,7 +850,27 @@
       );
     }
   };
-  var FURN_KEYS = ["bed", "table", "shelf", "tv", "sofa", "flowers", "toy", "lamp", "piano", "aquarium", "rug", "stove", "fridge", "plant", "plush", "clock", "painting", "cushion", "teatable", "musicbox", "vanity", "fairylights", "plushunicorn"];
+  ["plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino"].forEach(function (k) {
+    FURN[k] = function () {
+      return critter(plushSpec(k));
+    };
+  });
+  /* up to three stuffed animals snuggled on the quilt next to her */
+  var BED_SLOTS = [[96, 76, 0.22], [88, 90, 0.27], [66, 91, 0.3]];
+  function bedPlushies(list) {
+    var s = "";
+    if (!list || !list.length) return s;
+    var n = Math.min(list.length, BED_SLOTS.length);
+    for (var i = n - 1; i >= 0; i--) {
+      var fn = FURN[list[i]];
+      if (!fn) continue;
+      var sl = BED_SLOTS[i];
+      var art = fn({}).replace(shadow(60, 112, 38), "").replace(shadow(60, 112, 40), "");
+      s += '<g class="bed-plush" transform="translate(' + f(sl[0] - 60 * sl[2]) + " " + f(sl[1] - 110 * sl[2]) + ") scale(" + sl[2] + ')">' + art + "</g>";
+    }
+    return s;
+  }
+  var FURN_KEYS = ["bed", "table", "shelf", "tv", "sofa", "flowers", "toy", "lamp", "piano", "aquarium", "rug", "stove", "fridge", "plant", "plush", "clock", "painting", "cushion", "teatable", "musicbox", "vanity", "fairylights", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino"];
 
   function furnitureSVG(key, opts) {
     opts = opts || {};
@@ -1049,9 +1139,52 @@
         );
       };
       return E(32, 52, 28, 7, "#fff", 2.8) + E(32, 50, 20, 4.5, "#f6ead6", 0) + d(20, 36, -8) + d(44, 36, 8) + d(32, 28, 0) + R(46, 8, 14, 10, 3, "#8a5a3c", 2.2) + E(53, 11, 5, 2, "#3d2c29", 0) + L("M8 56 L56 56", "none", 0) + L("M22 22 Q28 18 36 20", "#fff", 2, 0.7);
+    },
+    /* ---- from the grocery store ---- */
+    apple: function () {
+      return E(32, 58, 18, 3, OL, 0, 'opacity=".15"') + P("M32 20 C20 12 8 24 12 40 C16 54 26 58 32 54 C38 58 48 54 52 40 C56 24 44 12 32 20Z", "#e8454f", 3) + L("M32 20 Q32 12 36 7", "#8a5a3c", 3) + P("M34 17 Q42 5 52 9 Q46 20 34 17Z", "#4fbf6b", 2.4) + L("M17 32 Q19 25 26 24", "#fff", 3.4, 0.6);
+    },
+    banana: function () {
+      return E(32, 58, 22, 3, OL, 0, 'opacity=".15"') + P("M8 18 Q12 54 50 52 Q58 50 56 44 Q34 46 24 16 Q16 10 8 18Z", "#ffd23f", 3) + P("M8 18 L6 10 L14 13Z", "#8a5a3c", 2) + P("M52 52 Q57 51 56 44 L51 46Z", "#8a5a3c", 1.6) + L("M22 26 Q28 42 46 47", "#e8b020", 2.2, 0.7) + L("M14 18 Q20 22 22 30", "#fff", 2.6, 0.6);
+    },
+    grapes: function () {
+      var g = "";
+      [[22, 24], [34, 22], [46, 24], [16, 36], [28, 34], [40, 34], [52, 36], [22, 46], [34, 46], [46, 46], [28, 56], [40, 56]].forEach(function (p, k) {
+        g += C(p[0], p[1] + 2, 7.2, k % 3 === 0 ? "#8e5ad6" : "#a773e8", 2.2) + C(p[0] - 2, p[1] - 1, 1.8, "#fff", 0, 'opacity=".7"');
+      });
+      return g + L("M34 18 Q34 10 40 6", "#8a5a3c", 3) + P("M36 14 Q46 2 56 8 Q50 18 36 14Z", "#4fbf6b", 2.2);
+    },
+    carrot: function () {
+      return E(32, 60, 14, 2.6, OL, 0, 'opacity=".15"') + P("M32 60 L20 24 Q32 14 44 24Z", "#ff8a3c", 3) + L("M25 34 H33 M28 44 H36 M30 52 H35", "#d96a1c", 2.2) + P("M32 22 Q22 12 24 2 Q32 8 32 22Z", "#4fbf6b", 2.2) + P("M32 22 Q32 6 36 0 Q40 10 32 22Z", "#3ecf8e", 2.2) + P("M32 22 Q44 12 44 4 Q34 8 32 22Z", "#4fbf6b", 2.2) + L("M24 30 Q26 26 30 25", "#fff", 2.6, 0.6);
+    },
+    tomato: function () {
+      return E(32, 58, 18, 3, OL, 0, 'opacity=".15"') + C(32, 38, 21, "#e8454f", 3) + P("M32 21 L22 18 L29 22 L24 28 L32 24 L40 28 L35 22 L42 18Z", "#4fbf6b", 2.2) + L("M32 21 V14", "#2d9b66", 2.6) + L("M18 34 Q20 27 27 26", "#fff", 3.4, 0.6);
+    },
+    corn: function () {
+      var k = "";
+      for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) k += C(25 + c * 7, 20 + r * 7.4, 2.6, "#e8b020", 0, 'opacity=".75"');
+      return E(32, 60, 16, 2.8, OL, 0, 'opacity=".15"') + P("M32 6 Q48 18 45 46 Q32 58 19 46 Q16 18 32 6Z", "#ffd23f", 3) + k + P("M32 62 Q10 56 14 26 Q22 34 24 48Z", "#69d484", 2.6) + P("M32 62 Q54 56 50 26 Q42 34 40 48Z", "#4fbf6b", 2.6) + L("M26 14 Q29 10 33 10", "#fff", 2.4, 0.6);
+    },
+    bread: function () {
+      return E(32, 58, 26, 3, OL, 0, 'opacity=".15"') + P("M7 42 Q4 22 24 19 H40 Q60 22 57 42 Q57 54 48 54 H16 Q7 54 7 42Z", "#e8b469", 3) + L("M19 28 l6 13 M31 26 l6 15 M43 28 l5 13", "#b8803a", 2.6) + L("M14 30 Q18 24 26 22", "#fff", 3, 0.5);
+    },
+    egg: function () {
+      return E(32, 58, 24, 3, OL, 0, 'opacity=".15"') + E(23, 38, 13, 17, "#fff6e8", 3) + E(42, 36, 13, 17, "#ffe3c4", 3) + L("M16 30 Q18 24 24 22", "#fff", 3, 0.8) + L("M36 28 Q38 22 44 20", "#fff", 3, 0.8);
+    },
+    cheese: function () {
+      return E(32, 58, 28, 3, OL, 0, 'opacity=".15"') + P("M5 44 L58 30 L58 52 L5 52Z", "#ffcc33", 3) + P("M5 44 L36 16 L58 30Z", "#ffe680", 3) + C(20, 47, 3.4, "#e8a817", 0) + C(38, 44, 3, "#e8a817", 0) + C(48, 40, 2.4, "#e8a817", 0) + C(44, 25, 2.6, "#e8a817", 0) + L("M12 42 Q22 34 32 26", "#fff", 2.6, 0.6);
+    },
+    tofu: function () {
+      return E(32, 58, 26, 3, OL, 0, 'opacity=".15"') + R(6, 34, 28, 22, 4, "#fffdf4", 3) + P("M6 36 L14 28 L40 28 L34 36Z", "#fffdf4", 2.6) + R(32, 26, 26, 28, 4, "#fff8e4", 3) + P("M32 28 L40 20 L62 20 L58 28Z", "#fffdf4", 2.6) + C(46, 18, 1.6, "#4fbf6b", 0) + C(52, 22, 1.6, "#4fbf6b", 0) + L("M10 40 Q12 38 16 38", "#e8dfc8", 2.2);
+    },
+    kimchi: function () {
+      return E(32, 60, 22, 3, OL, 0, 'opacity=".15"') + R(14, 20, 36, 38, 8, "#eaf8ff", 3) + R(18, 32, 28, 22, 5, "#e8573a", 0) + L("M20 38 Q26 34 30 40 Q34 34 44 38 M20 46 Q28 42 32 48 Q38 42 44 46", "#fff3e0", 2.2) + dots([[24, 44], [38, 50], [30, 36], [42, 42]], 1.6, "#a8201a") + R(12, 12, 40, 10, 3, "#e8454f", 2.6) + L("M16 16 H48", "#fff", 2, 0.5) + L("M20 26 V52", "#fff", 3, 0.5);
+    },
+    ramyeon: function () {
+      return E(32, 60, 26, 3, OL, 0, 'opacity=".15"') + P("M8 34 Q10 58 32 58 Q54 58 56 34Z", "#e8454f", 3) + L("M16 46 Q32 54 48 46", "#fff", 2.6, 0.5) + E(32, 34, 24, 7, "#ffcf6a", 2.8) + L("M14 33 q6 -6 12 0 t12 0 t10 0", "#fff0b0", 2.6) + C(24, 32, 5, "#fff", 2) + C(24, 32, 2.4, "#ffb02e", 0) + P("M36 30 Q44 26 48 30 Q44 34 36 30Z", "#4fbf6b", 1.6) + L("M46 8 L36 34 M52 10 L40 34", "#c98a52", 3) + L("M20 20 Q16 14 20 8 M30 18 Q26 12 30 6", "#fff", 2.4, 0.7);
     }
   };
-  var FOOD_KEYS = ["cake", "noodles", "strawberry", "rice", "pizza", "gimbap", "tteok", "bungeo", "icecream", "watermelon", "milk", "mandu"];
+  var FOOD_KEYS = ["cake", "noodles", "strawberry", "rice", "pizza", "gimbap", "tteok", "bungeo", "icecream", "watermelon", "milk", "mandu", "apple", "banana", "grapes", "carrot", "tomato", "corn", "bread", "egg", "cheese", "tofu", "kimchi", "ramyeon"];
 
   function foodSVG(key, w) {
     defsAcc = [];
@@ -1362,6 +1495,9 @@
     },
     words: function () {
       return P("M32 20 Q20 11 5 15 L5 52 Q20 48 32 56 Q44 48 59 52 L59 15 Q44 11 32 20Z", "#4db8ff", 2.8) + P("M32 22 Q21 15 10 18 L10 47 Q21 45 32 51Z", "#fffaf0", 2) + P("M32 22 Q43 15 54 18 L54 47 Q43 45 32 51Z", "#fffaf0", 2) + txt(21, 39, 14, "#ff5d7a", "가") + txt(43, 39, 14, "#2f8fd6", "나") + ST(32, 10, 7, "#ffd23f", 1.8);
+    },
+    ballet: function () {
+      return P("M12 40 Q8 26 21 24 L33 24 Q38 38 53 41 Q60 46 53 53 L16 53 Q9 51 12 40Z", "#ffb6d9", 2.8) + P("M18 24 Q24 30 32 26", "#ff7aa8", 2) + E(40, 50, 14, 3, "#ff9ec0", 0) + L("M19 28 Q24 14 36 8 M25 28 Q32 18 46 12", "#ff7aa8", 2.4) + P("M44 11 L52 7 L50 15Z", "#ff7aa8", 1.8) + P("M44 11 L50 17 L40 14Z", "#ff7aa8", 1.8) + C(46, 12, 2.4, "#ffd23f", 1.4) + face(31, 41, 5, 2) + L("M14 46 Q30 50 50 48", "#fff", 2.2, 0.7) + sparkle(54, 20, 6, "#ffd23f") + sparkle(8, 14, 5, "#4db8ff");
     },
     superstar: function () {
       return L("M10 12 L17 19 M54 12 L47 19 M32 1 V7", "#ff9ec0", 3.2) + P(starPath(32, 35, 28, 14, 5), "#ffd23f", 2.8) + P("M21 14 L23 3 L28 9 L32 2 L36 9 L41 3 L43 14Z", "#ff7aa8", 2.2) + face(32, 33, 6.5, 2.8) + sparkle(8, 48, 6, "#4db8ff") + sparkle(56, 48, 6, "#b388ff") + L("M25 22 L28 18", "#fff", 2.6, 0.8);

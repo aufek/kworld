@@ -885,7 +885,69 @@
       };
     }
   });
-  var OUTFIT_KEYS = ["dress", "overalls", "sweater", "party", "rainbow", "red", "hoodie", "star", "cat", "lemon", "hanbok", "bear", "astro", "sailor", "berry", "baker", "raincoat", "princess", "mermaid", "fairy", "unicorn", "ballet", "picnic", "bunnypj", "suit", "soccer", "navy", "dino", "moonpj", "hero", "pirate", "cook", "boyhanbok"];
+  /* swimming clothes and Santa suits */
+  var SANTA_RED = "#e8454f";
+  function santaHat() {
+    return (
+      P("M58 66 Q58 26 100 20 Q134 18 150 46 Q157 57 151 66 Z", SANTA_RED, 3) + L("M72 40 Q84 28 100 26", "#fff", 3, 0.35) +
+      R(54, 60, 92, 18, 9, "#fffdf8", 3) + dots([[70, 69], [86, 70], [102, 69], [118, 70], [134, 69]], 1.2, "#e8dcc8") + C(154, 66, 9, "#fffdf8", 3)
+    );
+  }
+  Object.assign(OUTFITS, {
+    swimsuit: function () {
+      var aq = "#3fc1d9";
+      return {
+        sleeve: { c: aq, len: 0 },
+        shoe: "#ffd23f",
+        bottom: skirt(182, 208, 24, 34, "#7ee0ef") + L("M66 204 Q76 212 86 204 T106 204 T126 204 T134 206", "#fff", 2.4, 0.9),
+        top:
+          P(T, aq, 3) + clip(T, L("M70 164 Q80 156 90 164 T110 164 T130 164", "#fff", 3, 0.85) + L("M70 176 Q80 168 90 176 T110 176 T130 176", "#fff", 3, 0.55)) +
+          L("M84 143 L88 158 M116 143 L112 158", "#fff", 3.2) + R(72, 188, 56, 6, 3, "#ffd23f", 2.2),
+        over: flower(116, 190, 5, "#ff9ec0", "#ffd23f") + sparkle(70, 172, 4, "#fff") + sparkle(132, 206, 4, "#fff")
+      };
+    },
+    swimtrunks: function () {
+      var bl = "#4db8ff";
+      var shorts = "M74 190 L126 190 L132 220 L103 222 L100 207 L97 222 L68 220 Z";
+      return {
+        sleeve: { c: bl, len: 14, cuff: "#fff" },
+        shoe: "#ffd23f",
+        bottom:
+          P(shorts, "#ff8a5b", 3) + clip(shorts, dots([[78, 205], [88, 214], [112, 214], [122, 205], [100, 200]], 3, "#fff", 0.85) + dots([[84, 198], [118, 198]], 2, "#ffd23f")) +
+          R(74, 188, 52, 7, 3, "#fff", 2.2) + L("M92 191 L88 198 M108 191 L112 198", "#ff8a5b", 1.8),
+        top:
+          P(T, bl, 3) + clip(T, L("M70 164 Q80 156 90 164 T110 164 T130 164", "#fff", 3.2, 0.9) + L("M70 176 Q80 168 90 176 T110 176 T130 176", "#fff", 3.2, 0.55)) +
+          collarRound("#fff"),
+        over: ""
+      };
+    },
+    santa: function () {
+      return {
+        sleeve: { c: SANTA_RED, len: 28, cuff: "#fffdf8" },
+        legC: SANTA_RED,
+        legCuff: "#fffdf8",
+        boot: "#2d2320",
+        top:
+          P(T2, SANTA_RED, 3) + R(92, 146, 16, 62, 0, "#fffdf8", 2.4) + R(68, 204, 64, 11, 5, "#fffdf8", 2.6) +
+          R(70, 184, 60, 11, 3, "#2d2a35", 2.4) + R(92, 182, 16, 15, 3, "#ffd23f", 2.2) + R(96, 186, 8, 7, 1.5, "#2d2a35", 1.4) +
+          C(100, 160, 2.4, "#2d2a35", 0) + C(100, 172, 2.4, "#2d2a35", 0),
+        over: P("M80 143 Q100 160 120 143 Q112 138 100 140 Q88 138 80 143Z", "#fffdf8", 2.6) + dots([[84, 144], [116, 144]], 1.4, "#e8dcc8"),
+        gear: santaHat()
+      };
+    },
+    santadress: function () {
+      return {
+        sleeve: { c: SANTA_RED, len: 14, cuff: "#fffdf8" },
+        sock: "#fffdf8",
+        shoe: "#2d2320",
+        bottom: skirt(176, 228, 26, 52, SANTA_RED) + pleats(176, 228, 26, 52, 6, "#b72d37", 0.35) + L("M50 226 Q62 238 75 228 T100 230 T125 228 T150 226", "#fffdf8", 6) + L("M50 226 Q62 238 75 228 T100 230 T125 228 T150 226", "#e8dcc8", 1.2, 0.7),
+        top: P(T, SANTA_RED, 3) + R(72, 178, 56, 9, 3, "#2d2a35", 2.4) + R(93, 176, 14, 13, 3, "#ffd23f", 2.2) + C(100, 160, 2.2, "#fffdf8", 0) + C(100, 168, 2.2, "#fffdf8", 0),
+        over: P("M78 144 Q100 162 122 144 Q112 137 100 140 Q88 137 78 144Z", "#fffdf8", 2.6) + sparkle(62, 214, 4, "#fff") + sparkle(140, 218, 4, "#fff"),
+        gear: santaHat()
+      };
+    }
+  });
+  var OUTFIT_KEYS = ["dress", "overalls", "sweater", "party", "rainbow", "red", "hoodie", "star", "cat", "lemon", "hanbok", "bear", "astro", "sailor", "berry", "baker", "raincoat", "princess", "mermaid", "fairy", "unicorn", "ballet", "picnic", "bunnypj", "suit", "soccer", "navy", "dino", "moonpj", "hero", "pirate", "cook", "boyhanbok", "swimsuit", "swimtrunks", "santa", "santadress"];
 
   function genericOutfit(color, gender, role) {
     var c = color && color.charAt && color.charAt(0) === "#" ? color : "#7fb8e8";
@@ -919,6 +981,9 @@
     spin: { aL: 70, aR: 70, leg: "stand" },
     jump: { aL: 150, aR: 150, leg: "tuck", dy: -12 },
     cheer: { aL: 160, aR: 160, leg: "stand" },
+    /* ballet: arms in a round arch above the head / a little curtsy */
+    tiptoe: { aL: 150, aR: 150, leg: "stand" },
+    bow: { aL: 34, aR: 34, leg: "stand" },
     walk: { aL: 22, aR: 22, leg: "walk" },
     ride: { aL: 40, aR: 40, leg: "sit", dy: 20 },
     drive: { aL: 32, aR: 32, leg: "sit", dy: 20 },

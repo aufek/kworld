@@ -11,6 +11,7 @@ const CSS_FILES = [
   "src/styles/panels.css",
   "src/styles/shell.css",
   "src/styles/beach.css",
+  "src/styles/ballet.css",
   "src/styles/overlays.css"
 ];
 
@@ -37,6 +38,7 @@ const JS_FILES = [
   "src/js/scenes/bakery.js",
   "src/js/scenes/park.js",
   "src/js/scenes/beach.js",
+  "src/js/scenes/ballet.js",
   "src/js/modals/bag.js",
   "src/js/modals/hangul-keyboard.js",
   "src/js/modals/face-picker.js",
