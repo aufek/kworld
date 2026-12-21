@@ -344,6 +344,37 @@ body.labels-off .drag-label {
   cursor: pointer;
   transition: left 1.2s ease-in-out, bottom 1.2s ease-in-out;
 }
+#homePeopleLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+#homePeopleLayer > * {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter 0.15s;
+}
+#homePeopleLayer > *:hover {
+  filter: brightness(1.04) drop-shadow(0 4px 6px rgba(93, 52, 32, 0.18));
+}
+#homePeopleLayer > *.dragging {
+  cursor: grabbing;
+  z-index: 40;
+  filter: drop-shadow(0 12px 12px rgba(93, 52, 32, 0.28));
+}
+#homePeopleLayer svg {
+  display: block;
+  pointer-events: none;
+  max-width: none;
+}
+.home-person {
+  width: max-content;
+}
 #homePlate {
   position: absolute;
   z-index: 14;
@@ -397,7 +428,7 @@ body.labels-off .drag-label {
 }
 .piano-card,
 .piano-modal > .card {
-  width: min(560px, 100%);
+  width: min(820px, 100%);
   padding: 14px 14px 16px;
   background: #8a5a3c;
   border: 4px solid var(--ink);
@@ -414,7 +445,7 @@ body.labels-off .drag-label {
 .piano-keys {
   position: relative;
   display: flex;
-  height: 150px;
+  height: 250px;
   background: var(--ink);
   border-radius: 10px;
   padding: 4px;

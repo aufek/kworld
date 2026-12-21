@@ -38,6 +38,7 @@
       ownedAccessories: {},
       ownedFurniture: {},
       ownedGroceries: {},
+      housemates: [],
       placedItems: [],
       ownedWallpapers: { blossom: true, sky: true },
       roomWallpapers: {
@@ -144,6 +145,7 @@
       ownedAccessories: data.ownedAccessories,
       ownedFurniture: data.ownedFurniture,
       ownedGroceries: data.ownedGroceries,
+      housemates: data.housemates,
       placedItems: data.placedItems,
       ownedWallpapers: data.ownedWallpapers,
       roomWallpapers: data.roomWallpapers,
@@ -663,6 +665,23 @@
     data.face = TT.DATA.cleanFace(data.face);
     if (!Array.isArray(data.placedItems)) data.placedItems = [];
     if (!Array.isArray(data.bakedCakes)) data.bakedCakes = [];
+    /* people living in the house: known people only, each once, a few at most */
+    var seenPeople = {};
+    data.housemates = (Array.isArray(data.housemates) ? data.housemates : []).filter(function (h) {
+      if (!h || !TT.DATA.PEOPLE[h.key] || seenPeople[h.key]) return false;
+      seenPeople[h.key] = true;
+      return true;
+    }).slice(0, TT.DATA.MAX_HOUSEMATES).map(function (h) {
+      var p = TT.DATA.PEOPLE[h.key];
+      return {
+        key: h.key,
+        outfit: TT.DATA.OUTFITS[h.outfit] && TT.DATA.outfitFits(h.outfit, p.gender) ? h.outfit : p.outfit,
+        hair: TT.DATA.HAIR[h.hair] || h.hair === "bald" ? h.hair : p.hair,
+        hairC: typeof h.hairC === "string" && /^#[0-9a-f]{6}$/i.test(h.hairC) ? h.hairC : p.hairC,
+        x: typeof h.x === "number" && isFinite(h.x) ? h.x : null,
+        y: typeof h.y === "number" && isFinite(h.y) ? h.y : null
+      };
+    });
     ["ownedAccessories", "ownedFurniture", "ownedGroceries", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
       if (!data[k] || typeof data[k] !== "object" || Array.isArray(data[k])) data[k] = {};
     });

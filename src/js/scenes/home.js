@@ -66,7 +66,7 @@
   var FLOOR_MIN = 2;
   var FLOOR_MAX = 26;
   /* furniture she can sit or lie on, with where her seat sits inside it */
-  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85 };
+  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85, armchair: 0.8, beanbag: 0.85 };
 
   function clampItemPos(it, size) {
     var box = stageBox();
@@ -367,7 +367,7 @@
     if (
       t && t.closest &&
       t.closest(
-        "button, a, input, .home-item, .home-pet, #homeChar, #homePlate, #panelInventory, #pianoModal, .bubble, .modal, [role='tab'], [role='button'], .stage-btn, .pill-row"
+        "button, a, input, .home-item, .home-pet, .home-person, #homeChar, #homePlate, #panelInventory, #pianoModal, .bubble, .modal, [role='tab'], [role='button'], .stage-btn, .pill-row"
       )
     ) return;
     var r = scene.getBoundingClientRect();
@@ -704,9 +704,39 @@
       case "sofa":
         poseToken++;
         D().pose = "sit";
-        seatCharAt(el, size, it.key === "cushion" ? 0.85 : 0.78);
+        seatCharAt(el, size, SEATS[it.key] || 0.78);
         TT.ui.refreshCharacters();
         TT.audio.playSFX("pop");
+        break;
+      case "wardrobe":
+        TT.audio.playSFX("pop");
+        TT.ui.sayName("옷장", "Wardrobe — time to get dressed!", "otjang");
+        TT.router.goPlace("closet");
+        break;
+      case "easel":
+        c = itemCenter(el);
+        TT.audio.playSFX("sparkle");
+        TT.ui.floaty("sceneHome", '<span style="font-size:28px">' + ["🎨", "🖌️", "🌈"][Math.floor(Math.random() * 3)] + "</span>", c.x, c.bottom + 24);
+        TT.ui.hearts("sceneHome", c.x);
+        TT.ui.bubbleSay($("#bubbleHome"), "그림을 그려요", "Let's paint a picture!", "geurimeul geuryeoyo");
+        break;
+      case "globe":
+        c = itemCenter(el);
+        TT.audio.playSFX("click");
+        TT.ui.bounce(el, "wiggle");
+        var land = [["한국", "Korea", "hanguk"], ["일본", "Japan", "ilbon"], ["미국", "America", "miguk"], ["프랑스", "France", "peurangseu"], ["브라질", "Brazil", "beurajil"], ["호주", "Australia", "hoju"]][Math.floor(Math.random() * 6)];
+        TT.ui.bubbleSay($("#bubbleHome"), land[0], land[1], land[2]);
+        break;
+      case "chest":
+        c = itemCenter(el);
+        TT.audio.playSFX("sparkle");
+        TT.ui.bounce(el, "wiggle");
+        ["💎", "👑", "🪙"].forEach(function (g, i) {
+          TT.state.later(function () {
+            TT.ui.floaty("sceneHome", '<span style="font-size:26px">' + g + "</span>", c.x + (i - 1) * 5, c.bottom + 26 + i * 4);
+          }, i * 160);
+        });
+        TT.ui.bubbleSay($("#bubbleHome"), "보물이다!", "Treasure!", "bomuri-da!");
         break;
       case "plush":
         c = itemCenter(el);
@@ -899,6 +929,211 @@
     TT.state.later(step, 4200);
   }
 
+  /* ---------- people who live in the house ---------- */
+  var PEOPLE_SPOTS = [{ x: 30, y: 8 }, { x: 70, y: 7 }, { x: 84, y: 5 }, { x: 12, y: 18 }, { x: 56, y: 17 }];
+
+  function personSvg(hm, hh) {
+    var p = TT.DATA.PEOPLE[hm.key];
+    return TT.art.renderNPC({
+      gender: p.gender,
+      skin: p.skin,
+      hairC: hm.hairC,
+      hair: hm.hair,
+      outfit: hm.outfit,
+      glasses: p.glasses,
+      height: Math.round((hh || p.h) * sizeScale())
+    });
+  }
+
+  function findHousemate(key) {
+    var list = D().housemates || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+
+  function renderPeople() {
+    var d = D();
+    var layer = $("#homePeopleLayer");
+    if (!layer) return;
+    layer.innerHTML = "";
+    (d.housemates || []).forEach(function (hm, idx) {
+      var p = TT.DATA.PEOPLE[hm.key];
+      if (!p) return;
+      var spot = PEOPLE_SPOTS[idx % PEOPLE_SPOTS.length];
+      var x = typeof hm.x === "number" ? hm.x : spot.x;
+      var y = typeof hm.y === "number" ? hm.y : spot.y;
+      var el = document.createElement("div");
+      el.className = "home-person person-" + hm.key;
+      el.dataset.person = hm.key;
+      el.style.left = clamp(x, 0, 90) + "%";
+      el.style.bottom = clamp(y, FLOOR_MIN, FLOOR_MAX) + "%";
+      el.innerHTML = personSvg(hm) + '<span class="drag-label">' + p.ko + "</span>";
+      layer.appendChild(el);
+      dragify(el, {
+        move: function (l, t, st) {
+          el.style.left = (l / st.box.w) * 100 + "%";
+          el.style.bottom = ((st.box.h - (t + st.h)) / st.box.h) * 100 + "%";
+        },
+        drop: function () {
+          /* people stand on the floor too */
+          hm.x = clamp(parseFloat(el.style.left), 0, 90);
+          hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, FLOOR_MAX);
+          el.style.bottom = hm.y + "%";
+          TT.state.save();
+        },
+        tap: function () {
+          TT.ui.sayName(p.ko, p.name, p.rom);
+          TT.ui.bounce(el);
+          TT.ui.hearts("sceneHome", parseFloat(el.style.left) + 4);
+          openDressUp(hm.key);
+        }
+      });
+    });
+  }
+
+  function togglePerson(key) {
+    var d = D();
+    var p = TT.DATA.PEOPLE[key];
+    var here = findHousemate(key);
+    if (here) {
+      d.housemates = d.housemates.filter(function (h) {
+        return h.key !== key;
+      });
+      TT.ui.toast(p.name + " waves goodbye! 👋", "good");
+    } else {
+      if (d.housemates.length >= TT.DATA.MAX_HOUSEMATES) {
+        TT.ui.toast("The house is full! Send someone off first (up to " + TT.DATA.MAX_HOUSEMATES + " people).", "warn");
+        return;
+      }
+      d.housemates.push({ key: key, outfit: p.outfit, hair: p.hair, hairC: p.hairC, x: null, y: null });
+      TT.ui.sayName(p.ko, p.name, p.rom);
+      TT.ui.toast(p.name + " moved in! Tap them to dress them up.", "good");
+      TT.ui.bubbleSay($("#bubbleHome"), "안녕하세요!", "Hello, everyone!", "annyeonghaseyo!");
+    }
+    TT.audio.playSFX("pop");
+    TT.state.save();
+    renderPeople();
+  }
+
+  function openFamilyPicker() {
+    TT.modals.picker.open({
+      title: "👨‍👩‍👧 Who's Home? · 가족",
+      min: 112,
+      keepOpen: true,
+      build: function () {
+        return [
+          {
+            title: "Tap to invite or send off <i>(up to " + TT.DATA.MAX_HOUSEMATES + ")</i>",
+            items: TT.DATA.PEOPLE_ORDER.map(function (k) {
+              var p = TT.DATA.PEOPLE[k];
+              var hm = findHousemate(k);
+              return {
+                html: personSvg(hm || { key: k, outfit: p.outfit, hair: p.hair, hairC: p.hairC }, 66),
+                ko: p.ko,
+                en: p.name,
+                on: !!hm,
+                note: hm ? "At home ✓" : "",
+                onPick: function () {
+                  togglePerson(k);
+                }
+              };
+            })
+          }
+        ];
+      }
+    });
+  }
+
+  function openDressUp(key) {
+    var p = TT.DATA.PEOPLE[key];
+    if (!p || !findHousemate(key)) return;
+    TT.modals.picker.open({
+      title: "✨ Dress Up · 옷 입히기",
+      min: 104,
+      keepOpen: true,
+      build: function () {
+        var hm = findHousemate(key);
+        if (!hm) return [];
+        function set(field, val) {
+          hm[field] = val;
+          TT.state.save();
+          renderPeople();
+          TT.audio.playSFX("sparkle");
+        }
+        return [
+          {
+            title: '<div style="text-align:center;padding:2px 0">' + personSvg(hm, 120) + "<br><b>" + p.ko + "</b> · " + p.name + "</div>",
+            items: []
+          },
+          {
+            title: 'Clothes <i>옷</i>',
+            items: Object.keys(TT.DATA.OUTFITS)
+              .filter(function (k) {
+                return TT.DATA.outfitFits(k, p.gender);
+              })
+              .map(function (k) {
+                var o = TT.DATA.OUTFITS[k];
+                return {
+                  html: TT.art.outfitIconSVG(k, 52),
+                  ko: o.ko,
+                  en: o.name,
+                  on: hm.outfit === k,
+                  onPick: function () {
+                    set("outfit", k);
+                    TT.ui.sayName(o.ko, o.name, o.rom);
+                  }
+                };
+              })
+          },
+          {
+            title: 'Hair style <i>머리</i>',
+            items: Object.keys(TT.DATA.HAIR).map(function (k) {
+              var h = TT.DATA.HAIR[k];
+              return {
+                html: TT.art.hairIconSVG(k, hm.hairC, 52),
+                ko: h.ko,
+                en: h.name,
+                on: hm.hair === k,
+                onPick: function () {
+                  set("hair", k);
+                  TT.ui.sayName(h.ko, h.name, h.rom);
+                }
+              };
+            })
+          },
+          {
+            title: 'Hair colour <i>머리 색</i>',
+            items: TT.DATA.HAIR_COLORS.map(function (c) {
+              return {
+                html: '<span class="swatch" style="display:inline-block;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:' + c.hex + '"></span>',
+                ko: c.ko,
+                en: c.name,
+                on: String(hm.hairC).toLowerCase() === c.hex.toLowerCase(),
+                onPick: function () {
+                  set("hairC", c.hex);
+                  TT.ui.sayName(c.ko, c.name, c.rom);
+                }
+              };
+            })
+          },
+          {
+            items: [
+              {
+                html: '<span style="font-size:34px;line-height:48px">👋</span>',
+                ko: "잘 가요",
+                en: "Say goodbye",
+                onPick: function () {
+                  TT.modals.picker.close();
+                  togglePerson(key);
+                }
+              }
+            ]
+          }
+        ];
+      }
+    });
+  }
+
   /* ---------- piano ---------- */
   function playKey(btn, soundArg) {
     TT.audio.playSFX("note", soundArg);
@@ -989,7 +1224,9 @@
     if (!dock) return;
     dock.innerHTML =
       '<div class="panel dock-pick"><button type="button" class="btn" id="eatPickBtn">🍽️ Eat Together · 같이 먹어요</button></div>' +
-      '<div class="panel dock-pick"><button type="button" class="btn" id="posePickBtn">💃 Make a Pose · 포즈</button></div>';
+      '<div class="panel dock-pick"><button type="button" class="btn" id="posePickBtn">💃 Make a Pose · 포즈</button></div>' +
+      '<div class="panel dock-pick"><button type="button" class="btn" id="familyPickBtn">👨‍👩‍👧 Family · 가족</button></div>';
+    $("#familyPickBtn", dock).addEventListener("click", openFamilyPicker);
     $("#eatPickBtn", dock).addEventListener("click", openFoodPicker);
     $("#posePickBtn", dock).addEventListener("click", openPosePicker);
   }
@@ -1127,6 +1364,7 @@
         if ($("#sceneHome").classList.contains("on")) {
           renderItems();
           renderPets();
+          renderPeople();
         }
       }, 180);
     });
@@ -1145,6 +1383,7 @@
     }
     refresh();
     renderPets();
+    renderPeople();
     restoreChar();
     groundChar(false);
     renderDock();

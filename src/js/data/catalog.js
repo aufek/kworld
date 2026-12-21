@@ -127,7 +127,7 @@
     flowers: { key: "flowers", name: "Flower Pot", ko: "꽃", rom: "kkot", price: 6, category: "decor", defaultRoom: "living", interactive: null, w: 50, h: 60 },
     toy: { key: "toy", name: "Dragon Toy", ko: "장난감", rom: "jangnangam", price: 8, category: "decor", defaultRoom: "living", interactive: "toy", w: 54, h: 48 },
     lamp: { key: "lamp", name: "Cozy Lamp", ko: "스탠드", rom: "seutaendeu", price: 9, category: "interactive", defaultRoom: "bedroom", interactive: "lamp", w: 56, h: 96 },
-    piano: { key: "piano", name: "Mini Piano", ko: "피아노", rom: "piano", price: 22, category: "interactive", defaultRoom: "living", interactive: "piano", w: 112, h: 86 },
+    piano: { key: "piano", name: "Mini Piano", ko: "피아노", rom: "piano", price: 22, category: "interactive", defaultRoom: "living", interactive: "piano", w: 160, h: 124 },
     aquarium: { key: "aquarium", name: "Fish Tank", ko: "어항", rom: "eohang", price: 18, category: "interactive", defaultRoom: "living", interactive: "aquarium", w: 92, h: 68 },
     rug: { key: "rug", name: "Star Rug", ko: "별 카펫", rom: "byeol kapet", price: 9, category: "decor", defaultRoom: "living", interactive: null, w: 132, h: 52 },
     stove: { key: "stove", name: "Kitchen Stove", ko: "가스레인지", rom: "gaseureinji", price: 16, category: "interactive", defaultRoom: "kitchen", interactive: "stove", w: 84, h: 84 },
@@ -149,8 +149,32 @@
     plushsheep: { key: "plushsheep", name: "Lamb Plush", ko: "양 인형", rom: "yang inhyeong", price: 11, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
     plushpenguin: { key: "plushpenguin", name: "Penguin Plush", ko: "펭귄 인형", rom: "pengwin inhyeong", price: 12, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
     plushfrog: { key: "plushfrog", name: "Frog Plush", ko: "개구리 인형", rom: "gaeguri inhyeong", price: 9, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 56, h: 64 },
-    plushdino: { key: "plushdino", name: "Dino Plush", ko: "공룡 인형", rom: "gongnyong inhyeong", price: 12, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 60, h: 64 }
+    plushdino: { key: "plushdino", name: "Dino Plush", ko: "공룡 인형", rom: "gongnyong inhyeong", price: 12, category: "decor", defaultRoom: "bedroom", interactive: "plush", w: 60, h: 64 },
+    armchair: { key: "armchair", name: "Cozy Armchair", ko: "안락의자", rom: "anrak-uija", price: 13, category: "furniture", defaultRoom: "living", interactive: "sofa", w: 92, h: 92 },
+    beanbag: { key: "beanbag", name: "Bean Bag", ko: "빈백", rom: "binbaeg", price: 9, category: "furniture", defaultRoom: "upstairs", interactive: "sofa", w: 84, h: 70 },
+    wardrobe: { key: "wardrobe", name: "Wardrobe", ko: "옷장", rom: "otjang", price: 16, category: "furniture", defaultRoom: "bedroom", interactive: "wardrobe", w: 84, h: 120 },
+    nightstand: { key: "nightstand", name: "Night Stand", ko: "협탁", rom: "hyeoptak", price: 8, category: "furniture", defaultRoom: "bedroom", interactive: null, w: 56, h: 64 },
+    diningtable: { key: "diningtable", name: "Dining Table", ko: "식탁", rom: "siktak", price: 15, category: "furniture", defaultRoom: "kitchen", interactive: null, w: 128, h: 90 },
+    playtent: { key: "playtent", name: "Play Tent", ko: "놀이 텐트", rom: "nori tenteu", price: 14, category: "furniture", defaultRoom: "upstairs", interactive: null, w: 100, h: 100 },
+    dollhouse: { key: "dollhouse", name: "Dollhouse", ko: "인형의 집", rom: "inhyeongui jip", price: 18, category: "decor", defaultRoom: "upstairs", interactive: "toy", w: 96, h: 100 },
+    easel: { key: "easel", name: "Painting Easel", ko: "이젤", rom: "ijel", price: 12, category: "interactive", defaultRoom: "upstairs", interactive: "easel", w: 84, h: 108 },
+    globe: { key: "globe", name: "World Globe", ko: "지구본", rom: "jigubon", price: 11, category: "interactive", defaultRoom: "living", interactive: "globe", w: 64, h: 76 },
+    treasurechest: { key: "treasurechest", name: "Treasure Chest", ko: "보물 상자", rom: "bomul sangja", price: 14, category: "decor", defaultRoom: "basement", interactive: "chest", w: 80, h: 64 }
   };
+
+  /* people who can move into the house; she can dress them up from the home screen */
+  var PEOPLE = {
+    mom: { key: "mom", name: "Mom", ko: "엄마", rom: "eomma", gender: "female", skin: "#ffe9d2", hairC: "#3a2a22", hair: "wavy", outfit: "sweater", h: 126, glasses: false },
+    dad: { key: "dad", name: "Dad", ko: "아빠", rom: "appa", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "hoodie", h: 134, glasses: true },
+    grandma: { key: "grandma", name: "Grandma", ko: "할머니", rom: "halmeoni", gender: "female", skin: "#ffd9bf", hairC: "#cfcfcf", hair: "bun", outfit: "rainbow", h: 120, glasses: true },
+    grandpa: { key: "grandpa", name: "Grandpa", ko: "할아버지", rom: "harabeoji", gender: "male", skin: "#f4c79f", hairC: "#e8e8e8", hair: "bald", outfit: "sweater", h: 126, glasses: true },
+    brother: { key: "brother", name: "Little Brother", ko: "남동생", rom: "namdongsaeng", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "soccer", h: 100, glasses: false },
+    sister: { key: "sister", name: "Little Sister", ko: "여동생", rom: "yeodongsaeng", gender: "female", skin: "#ffe9d2", hairC: "#b84a27", hair: "pigtails", outfit: "lemon", h: 100, glasses: false },
+    baby: { key: "baby", name: "Baby", ko: "아기", rom: "agi", gender: "female", skin: "#ffe9d2", hairC: "#6b3f2a", hair: "pixie", outfit: "bear", h: 76, glasses: false },
+    friend: { key: "friend", name: "Friend", ko: "친구", rom: "chingu", gender: "male", skin: "#d9a06f", hairC: "#2e2a26", hair: "curly", outfit: "dino", h: 112, glasses: false }
+  };
+  var PEOPLE_ORDER = ["mom", "dad", "grandma", "grandpa", "brother", "sister", "baby", "friend"];
+  var MAX_HOUSEMATES = 5;
 
   /* every stuffed animal; the ones she owns climb into bed with her */
   var PLUSH_KEYS = ["plush", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino"];
@@ -397,6 +421,9 @@
     PETS: PETS,
     ROOMS: ROOMS,
     PLUSH_KEYS: PLUSH_KEYS,
+    PEOPLE: PEOPLE,
+    PEOPLE_ORDER: PEOPLE_ORDER,
+    MAX_HOUSEMATES: MAX_HOUSEMATES,
     POSES: POSES,
     BAKERY: BAKERY,
     PARK_FISH: PARK_FISH,

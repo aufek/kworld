@@ -235,7 +235,7 @@ try {
   assert(counts.outfits === 37, `Expected 37 outfits, got ${counts.outfits}`);
   assert(counts.accessories === 12, `Expected 12 accessories, got ${counts.accessories}`);
   assert(counts.pets === 8, `Expected 8 pets, got ${counts.pets}`);
-  assert(counts.furniture === 31, `Expected 31 furniture items, got ${counts.furniture}`);
+  assert(counts.furniture === 41, `Expected 41 furniture items, got ${counts.furniture}`);
   assert(counts.wallpapers === 8, `Expected 8 wallpapers, got ${counts.wallpapers}`);
   assert(counts.fish === 7, `Expected 7 pond fish, got ${counts.fish}`);
   assert(counts.quests === 22, `Expected 22 quests, got ${counts.quests}`);
@@ -245,7 +245,7 @@ try {
   assert(beachArt.n === 22, `Expected 22 beach finds, got ${beachArt.n}`);
   assert(beachArt.missing.length === 0, "Beach finds without their own art: " + beachArt.missing.join(", "));
   assert(beachArt.noOutfitArt.length === 0, "Outfits without icon art: " + beachArt.noOutfitArt.join(", "));
-  console.log("  [OK] Catalog, Quest & Sticker counts (37/12/8/31/8/7/22/25) and 22 beach finds verified");
+  console.log("  [OK] Catalog, Quest & Sticker counts (37/12/8/41/8/7/22/25) and 22 beach finds verified");
 
   // 1. HOME + NO-JUMP BOUNCE
   await checkPageClean("home");
@@ -321,6 +321,37 @@ try {
   assert(plushCheck.n === 10 && plushCheck.bad.length === 0, "Every stuffed animal needs catalog data and art: " + JSON.stringify(plushCheck));
   assert(plushCheck.tucked === 2 && plushCheck.plainTucked === 0, "Owned stuffed animals must be tucked into the occupied bed only: " + JSON.stringify(plushCheck));
   console.log("  [OK] Upstairs & Basement rooms and 10 stuffed animals (tucked into bed) verified");
+
+  // every piece of furniture has its own art, and the piano is big
+  const furnArt = await cdp.eval(`(() => ({
+    missing: Object.keys(TT.DATA.FURNITURE).filter(k => TT.art.furnitureSVG(k, { width: 40 }).indexOf('furn-' + k) < 0 || TT.art.FURNITURE_KEYS.indexOf(k) < 0 && k !== 'swing'),
+    piano: TT.DATA.FURNITURE.piano.w
+  }))()`);
+  assert(furnArt.missing.length === 0, "Furniture without its own art: " + furnArt.missing.join(", "));
+  assert(furnArt.piano >= 150, "The piano must be big, got width " + furnArt.piano);
+
+  // people who live in the house: invite, dress up, persist, send off
+  await cdp.eval(`document.getElementById('familyPickBtn').click()`);
+  await sleep(200);
+  await cdp.eval(`(() => { const its = document.querySelectorAll('#pickerGrid .picker-item'); its[0].click(); its[2].click(); })()`);
+  await sleep(200);
+  const peopleA = await cdp.eval(`({ n: TT.state.data.housemates.length, shown: document.querySelectorAll('#homePeopleLayer > .home-person').length, svgs: document.querySelectorAll('#homePeopleLayer svg').length })`);
+  assert(peopleA.n === 2 && peopleA.shown === 2 && peopleA.svgs === 2, "Inviting two people must show two people at home: " + JSON.stringify(peopleA));
+  await cdp.eval(`document.getElementById('pickerCloseBtn').click()`);
+  await cdp.eval(`(() => { const el = document.querySelector('#homePeopleLayer > .home-person'); const r = el.getBoundingClientRect(); const o = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 7, pointerType: 'mouse', button: 0, isPrimary: true }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); })()`);
+  await sleep(250);
+  const dress = await cdp.eval(`(() => {
+    const before = TT.state.data.housemates[0].outfit;
+    const items = Array.from(document.querySelectorAll('#pickerGrid .picker-item'));
+    const target = items.find(b => /Rainbow|Pink Dress|Hanbok|Soccer|Santa/i.test(b.title) && !b.classList.contains('on')) || items.find(b => !b.classList.contains('on') && b.querySelector('svg'));
+    target.click();
+    return { before, after: TT.state.data.housemates[0].outfit, secs: document.querySelectorAll('#pickerGrid .picker-sec').length };
+  })()`);
+  assert(dress.after !== dress.before && dress.secs >= 4, "Dressing a person must change their outfit: " + JSON.stringify(dress));
+  await cdp.eval(`TT.modals.picker.close()`);
+  await cdp.screenshot("desk-home-people.png");
+  await cdp.eval(`(() => { TT.state.data.housemates = []; TT.state.save(); TT.scenes.home.refresh(); document.getElementById('homePeopleLayer').innerHTML = ''; })()`);
+  console.log("  [OK] 41 furniture items with art, bigger piano, and people moving in & getting dressed verified");
 
   // 2. CLOSET
   await cdp.eval(`document.getElementById('closetBtnHome').click()`);
