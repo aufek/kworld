@@ -33,6 +33,7 @@
 
     <div class="top-tools">
       <div class="missions" id="missionStrip" role="group" aria-label="Today's missions"></div>
+      <button class="pill-btn icon-btn" id="cameraBtn" aria-label="Take a photo">📷</button>
       <button class="pill-btn" id="bookBtn" aria-label="Korean Word Book">
         📖 <span class="lbl-words">Words</span> <span class="badge-dot" id="bookBadge" hidden>0</span>
       </button>
@@ -229,6 +230,53 @@
       <div class="bubble" id="bubbleBalletTeacher" data-anchor="#balletTeacher" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
       <div class="bubble" id="bubbleBallet" data-anchor="#balletChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
     </section>
+
+    <!-- CASTLE -->
+    <section class="scene" id="sceneCastle" aria-label="Royal Castle">
+      <div id="castleBg"></div>
+      <button class="castle-hit" id="castleThrone" aria-label="Sit on the throne"></button>
+      <button class="equip" id="castleDragon" aria-label="Friendly dragon"></button>
+      <button class="equip" id="castleCrown" aria-label="Try on the crown"></button>
+      <button class="equip" id="castleChest" aria-label="Treasure chest"></button>
+      <button class="stage-btn" id="castleBallBtn">🎺 무도회 · Royal Ball</button>
+      <button class="actor world-npc" id="castleQueen" aria-label="Talk to the Queen"></button>
+      <button class="actor world-npc" id="castleKing" aria-label="Talk to the King"></button>
+      <div class="actor world-char" id="castleChar" data-char-slot data-follow-side="right" data-bw="82" data-bh="108" aria-label="Your character at the castle"></div>
+      <div class="bubble" id="bubbleQueen" data-anchor="#castleQueen" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleCastle" data-anchor="#castleChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- AIRPORT -->
+    <section class="scene" id="sceneAirport" aria-label="Airport">
+      <div id="airportBg"></div>
+      <div id="airportBoard" role="group" aria-label="Departures board"></div>
+      <button class="actor world-npc" id="airportPilot" aria-label="Talk to Captain Lee"></button>
+      <div class="actor world-char" id="airportChar" data-char-slot data-bw="82" data-bh="108" aria-label="Your character at the airport"></div>
+      <div class="bubble" id="bubblePilot" data-anchor="#airportPilot" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleAirport" data-anchor="#airportChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- A TRIP ABROAD -->
+    <section class="scene" id="sceneTrip" aria-label="Trip abroad">
+      <div id="tripBg"></div>
+      <button class="equip" id="tripLandmark" aria-label="Landmark"></button>
+      <button class="equip" id="tripFood" aria-label="Food stall"></button>
+      <button class="equip" id="tripAnimal" aria-label="Animal"></button>
+      <div class="trip-title" id="tripTitle"></div>
+      <button class="stage-btn" id="tripHomeBtn">✈️ 집으로 · Fly Home</button>
+      <button class="actor world-npc" id="tripGuide" aria-label="Talk to the guide"></button>
+      <div class="actor world-char" id="tripChar" data-char-slot data-bw="82" data-bh="108" aria-label="Your character on a trip"></div>
+      <div class="bubble" id="bubbleGuide" data-anchor="#tripGuide" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleTrip" data-anchor="#tripChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- flying in the airplane, and the camera's flash -->
+    <div id="flightOverlay" hidden>
+      <div class="flight-clouds" aria-hidden="true"></div>
+      <div class="flight-plane" id="flightPlane"></div>
+      <div class="flight-title" id="flightTitle"></div>
+    </div>
+    <div id="cameraFlash" aria-hidden="true"></div>
 
     <!-- BAG DRAWER -->
     <aside id="panelInventory" aria-label="My Bag">

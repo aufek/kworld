@@ -5928,6 +5928,707 @@ body.phone .brand small {
   }
 }
 
+/* === src/styles/world.css === */
+/* ==========================================================
+   THE WIDER WORLD: castle, airport, flights, trips abroad,
+   the family who comes along, and the camera
+   ========================================================== */
+
+/* ---------- family who come along ---------- */
+[data-char-slot] {
+  isolation: isolate;
+}
+.followers {
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.followers.side-left {
+  right: 62%;
+  flex-direction: row-reverse;
+}
+.followers.side-right {
+  left: 62%;
+}
+.follower {
+  display: block;
+  flex: none;
+  margin: 0 -12px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.follower > svg {
+  display: block;
+  pointer-events: none;
+}
+.follower:hover {
+  filter: brightness(1.04);
+}
+/* on the map they trot behind the little walker */
+#mapTraveler .map-followers .follower {
+  margin: 0 -6px;
+  pointer-events: none;
+}
+#mapTraveler.flip .followers.side-left {
+  right: auto;
+  left: 62%;
+  flex-direction: row;
+}
+#mapTraveler.flip .followers svg {
+  transform: scaleX(-1);
+}
+
+/* ---------- shared scene bits ---------- */
+#castleBg,
+#airportBg,
+#tripBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#castleBg > svg,
+#airportBg > svg,
+#tripBg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.world-npc,
+.world-char {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.world-npc > svg,
+.world-char > svg {
+  flex: none;
+  filter: drop-shadow(0 3px 0 rgba(61, 44, 41, 0.06));
+}
+.world-npc {
+  z-index: 6;
+  bottom: 5%;
+}
+.world-char {
+  z-index: 8;
+  bottom: 5%;
+}
+.world-npc .drag-label {
+  white-space: nowrap;
+}
+#sceneCastle .equip,
+#sceneTrip .equip {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+#sceneCastle .equip > svg,
+#sceneTrip .equip > svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+#sceneCastle .equip:hover,
+#sceneTrip .equip:hover {
+  transform: translateY(-3px);
+}
+.world-npc.dancing > svg {
+  animation: worldDance 0.7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes worldDance {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-6px); }
+}
+
+/* ---------- castle ---------- */
+#sceneCastle {
+  background: #e9e2f4;
+}
+#castleThrone {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 39.5%;
+  width: 150px;
+  height: 210px;
+  padding: 0;
+  border: 0;
+  border-radius: 60px 60px 10px 10px;
+  background: transparent;
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+#castleThrone:focus-visible {
+  outline: 3px dashed #ff6b9d;
+}
+#castleQueen {
+  left: 4%;
+}
+#castleKing {
+  right: 13%;
+}
+#castleChar {
+  left: 22%;
+}
+#castleChar.on-throne {
+  left: 50%;
+  bottom: 43%;
+  z-index: 7;
+  --base-tf: translateX(-50%);
+  transform: var(--base-tf);
+}
+#castleDragon {
+  z-index: 2;
+  left: 76.5%;
+  bottom: 49%;
+}
+#castleDragon.peek > svg {
+  animation: dragonPeek 0.9s ease-in-out 2;
+}
+@keyframes dragonPeek {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px) rotate(-3deg); }
+}
+.dragon-breath {
+  animation: dragonPuff 0.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+@keyframes dragonPuff {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+#castleCrown {
+  z-index: 5;
+  left: 62%;
+  bottom: 9%;
+}
+#castleChest {
+  z-index: 5;
+  right: 1%;
+  bottom: 5%;
+}
+#castleBallBtn {
+  top: 10px;
+  left: 10px;
+  background: #ffe9a8;
+}
+
+/* ---------- airport ---------- */
+#sceneAirport {
+  background: #eaf4ff;
+}
+#airportBoard {
+  position: absolute;
+  z-index: 10;
+  left: 3%;
+  top: 14%;
+  width: 470px;
+  padding: 10px 12px 12px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: #2d3550;
+  color: #fff;
+  box-shadow: 0 5px 0 rgba(61, 44, 41, 0.2);
+}
+#airportBoard .board-head {
+  margin-bottom: 8px;
+  font: 800 19px var(--font-head);
+  color: #ffd23f;
+}
+#airportBoard .board-head small {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  opacity: 0.85;
+}
+#airportBoard .board-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.board-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 7px 4px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-family: var(--font-head);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.board-btn:hover {
+  transform: translateY(-2px);
+  background: #fff6d6;
+}
+.board-btn:active {
+  transform: translateY(2px);
+}
+.board-btn .flag-svg {
+  display: block;
+  border-radius: 3px;
+}
+.board-btn .bb-ko {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.board-btn .bb-en {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.board-btn .bb-stamp {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #7ed957;
+  color: #fff;
+  font: 800 14px/20px var(--font-head);
+  text-align: center;
+}
+#airportPilot {
+  right: 6%;
+}
+#airportChar {
+  left: 62%;
+}
+
+/* ---------- a trip abroad ---------- */
+#tripLandmark {
+  z-index: 2;
+  left: 44%;
+  bottom: 29%;
+}
+#tripFood {
+  z-index: 4;
+  left: 2%;
+  bottom: 6%;
+}
+#tripFood .cart-food {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#tripAnimal {
+  z-index: 5;
+  right: 3%;
+  bottom: 6%;
+}
+#tripGuide {
+  left: 68%;
+}
+#tripChar {
+  left: 32%;
+}
+.trip-title {
+  position: absolute;
+  z-index: 20;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  font: 600 16px var(--font-head);
+  color: var(--ink);
+  pointer-events: none;
+}
+.trip-title .flag-svg {
+  display: block;
+  border-radius: 4px;
+}
+.trip-title b {
+  font-weight: 800;
+}
+#tripHomeBtn {
+  top: 10px;
+  right: 10px;
+  background: #d9f2ff;
+}
+
+/* ---------- the flight ---------- */
+#flightOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: linear-gradient(#7cc8ff, #d9f1ff 70%, #fff6e6);
+}
+#flightOverlay[hidden] {
+  display: none;
+}
+.flight-clouds {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70px 30px at 10% 30%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 50px 22px at 14% 26%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 90px 34px at 46% 74%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 60px 24px at 52% 70%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 80px 30px at 82% 40%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 46px 20px at 30% 88%, #fff 60%, transparent 62%);
+  background-size: 100% 100%;
+  opacity: 0.95;
+}
+#flightOverlay.go .flight-clouds {
+  animation: flightClouds 1.4s linear infinite;
+}
+@keyframes flightClouds {
+  from { background-position: 0 0; }
+  to { background-position: -100% 0; }
+}
+.flight-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 330px;
+  transform: translate(-50%, -50%);
+}
+.flight-plane > svg {
+  display: block;
+  overflow: visible;
+}
+#flightOverlay.go .flight-plane {
+  animation: flightAcross 2.8s cubic-bezier(0.35, 0, 0.65, 1) both;
+}
+@keyframes flightAcross {
+  0% { transform: translate(-190%, -10%) rotate(-6deg); }
+  20% { transform: translate(-80%, -60%) rotate(-3deg); }
+  40% { transform: translate(-50%, -48%) rotate(1deg); }
+  60% { transform: translate(-50%, -56%) rotate(-1deg); }
+  80% { transform: translate(-20%, -50%) rotate(2deg); }
+  100% { transform: translate(110%, -90%) rotate(-8deg); }
+}
+.plane-faces {
+  position: absolute;
+  left: 86px;
+  top: 40px;
+  display: flex;
+  gap: 2px;
+}
+.plane-face {
+  display: block;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #bfe6ff;
+}
+.plane-face > svg {
+  display: block;
+}
+.flight-title {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.flight-title .ft-ko {
+  font: 800 26px var(--font-head);
+}
+.flight-title .ft-en {
+  font: 600 15px var(--font-head);
+  opacity: 0.8;
+}
+
+/* ---------- the camera ---------- */
+#cameraFlash {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#cameraFlash.go {
+  animation: cameraFlash 0.5s ease-out;
+}
+@keyframes cameraFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.photo-big {
+  display: flex;
+  justify-content: center;
+}
+.photo-big > svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+.picker-item .photo-svg {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+}
+.pk-emoji {
+  display: block;
+  font-size: 38px;
+  line-height: 1.2;
+}
+
+/* ---------- home: fish dinner and the wooden toys ---------- */
+.home-item.fish-fed > svg {
+  animation: fishFed 0.6s ease-in-out 3;
+}
+@keyframes fishFed {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.home-item.rocking > svg {
+  animation: rockHorse 0.55s ease-in-out 3;
+  transform-origin: 50% 92%;
+}
+@keyframes rockHorse {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+.home-item.chugging > svg {
+  animation: chugTrain 1.6s ease-in-out;
+}
+@keyframes chugTrain {
+  0% { transform: translateX(0); }
+  40% { transform: translateX(26px) translateY(-1px); }
+  50% { transform: translateX(26px); }
+  100% { transform: translateX(0); }
+}
+.home-item.cuckooing .cuckoo-bird {
+  animation: cuckooOut 0.5s ease-in-out 3;
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+@keyframes cuckooOut {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(6px) scale(1.4); }
+}
+.peek-bird {
+  animation: birdPeek 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes birdPeek {
+  0%, 70%, 100% { transform: translateY(0); }
+  80% { transform: translateY(-3px) rotate(-10deg); }
+  90% { transform: translateY(0) rotate(6deg); }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 600px) {
+  .world-npc,
+  .world-char {
+    bottom: 14px;
+    --base-tf: scale(0.66);
+    transform: var(--base-tf);
+    transform-origin: bottom left;
+  }
+  .world-char {
+    --base-tf: scale(0.72);
+  }
+  .world-npc .drag-label {
+    bottom: -16px;
+    font-size: 12px;
+  }
+  #castleQueen {
+    left: 2px;
+  }
+  #castleKing {
+    right: 2px;
+    transform-origin: bottom right;
+  }
+  #castleChar {
+    left: 24%;
+  }
+  #castleChar.on-throne {
+    left: 50%;
+    bottom: 43%;
+    --base-tf: translateX(-50%) scale(0.72);
+    transform-origin: bottom center;
+  }
+  #castleThrone {
+    width: 116px;
+    height: 160px;
+  }
+  #castleDragon {
+    left: auto;
+    right: 4px;
+    bottom: 56%;
+    transform: scale(0.6);
+    transform-origin: bottom right;
+  }
+  #castleCrown {
+    left: auto;
+    right: 26%;
+    bottom: 6%;
+    transform: scale(0.7);
+    transform-origin: bottom right;
+  }
+  #castleChest {
+    right: auto;
+    left: 6px;
+    bottom: 30%;
+    transform: scale(0.6);
+    transform-origin: bottom left;
+  }
+  #castleQueen .drag-label,
+  #tripFood .drag-label {
+    left: 0;
+    transform: none;
+  }
+  #castleKing .drag-label,
+  #airportPilot .drag-label,
+  #tripAnimal .drag-label {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  #castleBallBtn,
+  #tripHomeBtn {
+    top: 8px;
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+  #castleBallBtn {
+    left: 8px;
+  }
+  #tripHomeBtn {
+    right: 8px;
+  }
+  #airportBoard {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    width: auto;
+    padding: 6px 8px 8px;
+    border-width: 3px;
+  }
+  #airportBoard .board-head {
+    margin-bottom: 5px;
+    font-size: 15px;
+  }
+  #airportBoard .board-grid {
+    gap: 5px;
+  }
+  .board-btn {
+    padding: 4px 2px;
+  }
+  .board-btn .flag-svg {
+    width: 30px;
+    height: 20px;
+  }
+  .board-btn .bb-ko {
+    font-size: 14px;
+  }
+  .board-btn .bb-en {
+    font-size: 11px;
+  }
+  #airportPilot {
+    right: 2px;
+    transform-origin: bottom right;
+  }
+  #airportChar {
+    left: 34%;
+  }
+  #tripLandmark {
+    left: 40%;
+    bottom: 29%;
+    transform: scale(0.62);
+    transform-origin: bottom left;
+  }
+  #tripFood {
+    left: 2px;
+    bottom: 8px;
+    transform: scale(0.62);
+    transform-origin: bottom left;
+  }
+  #tripAnimal {
+    right: 2px;
+    bottom: 8px;
+    transform: scale(0.66);
+    transform-origin: bottom right;
+  }
+  #tripGuide {
+    left: auto;
+    right: 18%;
+    transform-origin: bottom right;
+  }
+  #tripChar {
+    left: 34%;
+  }
+  .trip-title {
+    top: 8px;
+    left: 8px;
+    font-size: 13px;
+    padding: 2px 10px 2px 4px;
+  }
+  .trip-title .flag-svg {
+    width: 30px;
+    height: 20px;
+  }
+  .flight-plane {
+    width: 260px;
+  }
+  .flight-plane > svg {
+    width: 260px;
+    height: auto;
+  }
+  .plane-faces {
+    left: 66px;
+    top: 30px;
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+  .flight-title .ft-ko {
+    font-size: 20px;
+  }
+}
+
 /* === src/styles/overlays.css === */
 /* ==========================================================
    Overlays: start screen, settings, weather layers
@@ -6789,6 +7490,7 @@ body.rom-off .kb-key small { display: none; }
 
     <div class="top-tools">
       <div class="missions" id="missionStrip" role="group" aria-label="Today's missions"></div>
+      <button class="pill-btn icon-btn" id="cameraBtn" aria-label="Take a photo">📷</button>
       <button class="pill-btn" id="bookBtn" aria-label="Korean Word Book">
         📖 <span class="lbl-words">Words</span> <span class="badge-dot" id="bookBadge" hidden>0</span>
       </button>
@@ -6985,6 +7687,53 @@ body.rom-off .kb-key small { display: none; }
       <div class="bubble" id="bubbleBalletTeacher" data-anchor="#balletTeacher" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
       <div class="bubble" id="bubbleBallet" data-anchor="#balletChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
     </section>
+
+    <!-- CASTLE -->
+    <section class="scene" id="sceneCastle" aria-label="Royal Castle">
+      <div id="castleBg"></div>
+      <button class="castle-hit" id="castleThrone" aria-label="Sit on the throne"></button>
+      <button class="equip" id="castleDragon" aria-label="Friendly dragon"></button>
+      <button class="equip" id="castleCrown" aria-label="Try on the crown"></button>
+      <button class="equip" id="castleChest" aria-label="Treasure chest"></button>
+      <button class="stage-btn" id="castleBallBtn">🎺 무도회 · Royal Ball</button>
+      <button class="actor world-npc" id="castleQueen" aria-label="Talk to the Queen"></button>
+      <button class="actor world-npc" id="castleKing" aria-label="Talk to the King"></button>
+      <div class="actor world-char" id="castleChar" data-char-slot data-follow-side="right" data-bw="82" data-bh="108" aria-label="Your character at the castle"></div>
+      <div class="bubble" id="bubbleQueen" data-anchor="#castleQueen" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleCastle" data-anchor="#castleChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- AIRPORT -->
+    <section class="scene" id="sceneAirport" aria-label="Airport">
+      <div id="airportBg"></div>
+      <div id="airportBoard" role="group" aria-label="Departures board"></div>
+      <button class="actor world-npc" id="airportPilot" aria-label="Talk to Captain Lee"></button>
+      <div class="actor world-char" id="airportChar" data-char-slot data-bw="82" data-bh="108" aria-label="Your character at the airport"></div>
+      <div class="bubble" id="bubblePilot" data-anchor="#airportPilot" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleAirport" data-anchor="#airportChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- A TRIP ABROAD -->
+    <section class="scene" id="sceneTrip" aria-label="Trip abroad">
+      <div id="tripBg"></div>
+      <button class="equip" id="tripLandmark" aria-label="Landmark"></button>
+      <button class="equip" id="tripFood" aria-label="Food stall"></button>
+      <button class="equip" id="tripAnimal" aria-label="Animal"></button>
+      <div class="trip-title" id="tripTitle"></div>
+      <button class="stage-btn" id="tripHomeBtn">✈️ 집으로 · Fly Home</button>
+      <button class="actor world-npc" id="tripGuide" aria-label="Talk to the guide"></button>
+      <div class="actor world-char" id="tripChar" data-char-slot data-bw="82" data-bh="108" aria-label="Your character on a trip"></div>
+      <div class="bubble" id="bubbleGuide" data-anchor="#tripGuide" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+      <div class="bubble" id="bubbleTrip" data-anchor="#tripChar" role="status"><div class="b-ko"></div><div class="b-rom"></div><div class="b-en"></div></div>
+    </section>
+
+    <!-- flying in the airplane, and the camera's flash -->
+    <div id="flightOverlay" hidden>
+      <div class="flight-clouds" aria-hidden="true"></div>
+      <div class="flight-plane" id="flightPlane"></div>
+      <div class="flight-title" id="flightTitle"></div>
+    </div>
+    <div id="cameraFlash" aria-hidden="true"></div>
 
     <!-- BAG DRAWER -->
     <aside id="panelInventory" aria-label="My Bag">
@@ -7215,13 +7964,22 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     dollhouse: { key: "dollhouse", name: "Dollhouse", ko: "인형의 집", rom: "inhyeongui jip", price: 18, category: "decor", defaultRoom: "upstairs", interactive: "toy", w: 96, h: 100 },
     easel: { key: "easel", name: "Painting Easel", ko: "이젤", rom: "ijel", price: 12, category: "interactive", defaultRoom: "upstairs", interactive: "easel", w: 84, h: 108 },
     globe: { key: "globe", name: "World Globe", ko: "지구본", rom: "jigubon", price: 11, category: "interactive", defaultRoom: "living", interactive: "globe", w: 64, h: 76 },
-    treasurechest: { key: "treasurechest", name: "Treasure Chest", ko: "보물 상자", rom: "bomul sangja", price: 14, category: "decor", defaultRoom: "basement", interactive: "chest", w: 80, h: 64 }
+    treasurechest: { key: "treasurechest", name: "Treasure Chest", ko: "보물 상자", rom: "bomul sangja", price: 14, category: "decor", defaultRoom: "basement", interactive: "chest", w: 80, h: 64 },
+    /* handmade in Mr Namu's woodshop (shop: "wood"), not sold in the furniture store */
+    rockinghorse: { key: "rockinghorse", name: "Rocking Horse", ko: "흔들 목마", rom: "heundeul mongma", price: 16, category: "toys", defaultRoom: "upstairs", interactive: "rock", w: 100, h: 88, shop: "wood" },
+    rockingchair: { key: "rockingchair", name: "Rocking Chair", ko: "흔들의자", rom: "heundeul-uija", price: 14, category: "furniture", defaultRoom: "living", interactive: "sofa", w: 86, h: 104, shop: "wood" },
+    woodtrain: { key: "woodtrain", name: "Wooden Train", ko: "나무 기차", rom: "namu gicha", price: 12, category: "toys", defaultRoom: "upstairs", interactive: "train", w: 116, h: 58, shop: "wood" },
+    blocks: { key: "blocks", name: "Wooden Blocks", ko: "나무 블록", rom: "namu beullok", price: 8, category: "toys", defaultRoom: "upstairs", interactive: "toy", w: 72, h: 64, shop: "wood" },
+    birdhouse: { key: "birdhouse", name: "Birdhouse", ko: "새집", rom: "saejip", price: 9, category: "decor", defaultRoom: "garden", interactive: "birdhouse", w: 58, h: 84, shop: "wood" },
+    bench: { key: "bench", name: "Wooden Bench", ko: "나무 벤치", rom: "namu benchi", price: 12, category: "furniture", defaultRoom: "garden", interactive: "sofa", w: 124, h: 70, shop: "wood" },
+    cuckoo: { key: "cuckoo", name: "Cuckoo Clock", ko: "뻐꾸기시계", rom: "ppeokkugi sigye", price: 15, category: "decor", defaultRoom: "living", interactive: "cuckoo", w: 60, h: 88, shop: "wood" },
+    toybox: { key: "toybox", name: "Toy Box", ko: "장난감 상자", rom: "jangnangam sangja", price: 11, category: "furniture", defaultRoom: "upstairs", interactive: "chest", w: 86, h: 64, shop: "wood" }
   };
 
   /* people who can move into the house; she can dress them up from the home screen */
   var PEOPLE = {
     mom: { key: "mom", name: "Mom", ko: "엄마", rom: "eomma", gender: "female", skin: "#ffe9d2", hairC: "#3a2a22", hair: "wavy", outfit: "sweater", h: 126, glasses: false },
-    dad: { key: "dad", name: "Dad", ko: "아빠", rom: "appa", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "hoodie", h: 134, glasses: true },
+    dad: { key: "dad", name: "Dad", ko: "아빠", rom: "appa", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "hoodie", h: 134, glasses: false, beard: true },
     grandma: { key: "grandma", name: "Grandma", ko: "할머니", rom: "halmeoni", gender: "female", skin: "#ffd9bf", hairC: "#cfcfcf", hair: "bun", outfit: "rainbow", h: 120, glasses: true },
     grandpa: { key: "grandpa", name: "Grandpa", ko: "할아버지", rom: "harabeoji", gender: "male", skin: "#f4c79f", hairC: "#e8e8e8", hair: "bald", outfit: "sweater", h: 126, glasses: true },
     brother: { key: "brother", name: "Little Brother", ko: "남동생", rom: "namdongsaeng", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "soccer", h: 100, glasses: false },
@@ -7628,6 +8386,38 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       rom: "balle gyosil",
       hint: "Ms Bora's Ballet Class! Press <b>Start class</b>, listen to the Korean call and tap the matching move, or try each move for fun.",
       isStore: false
+    },
+    woodshop: {
+      key: "woodshop",
+      ko: "목공소",
+      en: "Woodworker",
+      rom: "mokgongso",
+      hint: "Welcome to Mr Namu's Woodshop! Everything here is made from wood: rocking horses, toy trains, birdhouses and more.",
+      isStore: true
+    },
+    castle: {
+      key: "castle",
+      ko: "성",
+      en: "Castle",
+      rom: "seong",
+      hint: "The Royal Castle! Sit on the throne, try on the crown, wake the friendly dragon or start a <b>Royal Ball</b>.",
+      isStore: false
+    },
+    airport: {
+      key: "airport",
+      ko: "공항",
+      en: "Airport",
+      rom: "gonghang",
+      hint: "The Airport! Tap a country on the board to fly there by airplane, and collect a passport stamp from each one.",
+      isStore: false
+    },
+    trip: {
+      key: "trip",
+      ko: "여행",
+      en: "Trip",
+      rom: "yeohaeng",
+      hint: "You're abroad! Tap the landmark, the animal and the food stall, and say hello the local way.",
+      isStore: false
     }
   };
 
@@ -7651,15 +8441,16 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     car: { sign: "자동차 가게 · Car Shop", wall: "#e4e8f0", floor: "#b8c0cf" },
     furniture: { sign: "가구 가게 · Furniture Shop", wall: "#fff0d0", floor: "#e0b07a" },
     petshop: { sign: "동물 가게 · Pet Shop", wall: "#dff7e8", floor: "#f4e4c4" },
-    grocery: { sign: "식료품점 · Grocery Store", wall: "#e8f8d6", floor: "#f0dcb4" }
+    grocery: { sign: "식료품점 · Grocery Store", wall: "#e8f8d6", floor: "#f0dcb4" },
+    woodshop: { sign: "목공소 · Woodworker", wall: "#f6e3c4", floor: "#d9a46a" }
   };
 
-  var MAP_VIEW = { w: 840, h: 480 };
+  var MAP_VIEW = { w: 840, h: 590 };
 
-  /* The town is a simple street grid (map units): three east-west streets
+  /* The town is a simple street grid (map units): four east-west streets
      joined by three north-south lanes. Every building stands just above its
      street, and the traveller walks the streets between the doors. */
-  var MAP_ROWS = [132, 282, 432];
+  var MAP_ROWS = [128, 268, 408, 548];
   var MAP_LANES = [22, 334, 654];
   var MAP_SPOTS = [
     { k: "hair", x: 110, row: 0 },
@@ -7675,7 +8466,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     { k: "shop", x: 258, row: 2 },
     { k: "park", x: 410, row: 2 },
     { k: "ballet", x: 564, row: 2 },
-    { k: "grocery", x: 724, row: 0 }
+    { k: "grocery", x: 724, row: 0 },
+    { k: "woodshop", x: 178, row: 3 },
+    { k: "castle", x: 494, row: 3 },
+    { k: "airport", x: 724, row: 3 }
   ];
   /* how far a building's centre sits above its street */
   var MAP_LIFT = 48;
@@ -7702,6 +8496,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   });
   PLACE_POS.closet = PLACE_POS.home;
   PLACE_POS.playground = PLACE_POS.school;
+  PLACE_POS.trip = PLACE_POS.airport;
 
   var SHOPKEEPERS = {
     hair: {
@@ -7859,6 +8654,29 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       leaveEn: "Thank you! Come again!",
       leaveRom: "gamsahamnida! tto oseyo!"
     },
+    woodshop: {
+      tag: "나무 아저씨 · Mr Namu",
+      gender: "male",
+      skin: "#f4c79f",
+      hairC: "#6b3f2a",
+      hair: "cap",
+      capC: "#c98a52",
+      outfit: "overalls",
+      h: 128,
+      glasses: false,
+      greetKo: "어서 오세요! 나무로 만들었어요.",
+      greetEn: "Welcome! I made all of these from wood. (Mr Namu)",
+      greetRom: "eoseo oseyo! namuro mandeureosseoyo.",
+      girlKo: "와! 나무 장난감이 많아요.",
+      girlEn: "Wow! There are lots of wooden toys.",
+      girlRom: "wa! namu jangnangami manayo.",
+      browseKo: "아주 튼튼해요!",
+      browseEn: "It's very sturdy! (Mr Namu)",
+      browseRom: "aju teunteunhaeyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
     bakery: {
       tag: "민호 셰프 · Chef Minho",
       gender: "male",
@@ -7923,6 +8741,22 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     doneRom: "choegoyeyo!"
   };
 
+  var ROYALS = {
+    queen: { tag: "여왕님 · The Queen", gender: "female", skin: "#ffe9d2", hairC: "#e0a64a", hair: "long", outfit: "princess", h: 132, glasses: false, accessories: { head: "crown" } },
+    king: { tag: "왕 · The King", gender: "male", skin: "#f4c79f", hairC: "#6b3f2a", hair: "short", outfit: "suit", h: 140, glasses: false, accessories: { head: "crown" } }
+  };
+
+  var PILOT = {
+    tag: "이 기장님 · Captain Lee",
+    gender: "female",
+    skin: "#ffd9bf",
+    hairC: "#2e2a26",
+    hair: "bob",
+    outfit: "sailor",
+    h: 130,
+    glasses: false
+  };
+
   var SHOPPERS = [
     { id: "mina", label: "Mina", gender: "female", skin: "#ffd9bf", hairC: "#6b3f2a", hair: "pigtails", outfit: "dress", h: 108, glasses: false },
     { id: "juno", label: "Juno", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "cap", capC: "#3ecf8e", outfit: "overalls", h: 108, glasses: false },
@@ -7953,6 +8787,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     SHOPKEEPERS: SHOPKEEPERS,
     TEACHER: TEACHER,
     BALLET_TEACHER: BALLET_TEACHER,
+    ROYALS: ROYALS,
+    PILOT: PILOT,
     SHOPPERS: SHOPPERS
   };
 })();
@@ -8573,6 +9409,102 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     QUESTS: ordered,
     STICKERS: STICKERS
   };
+})();
+
+
+/* === src/js/data/travel-data.js === */
+(function () {
+  var TT = (window.TT = window.TT || {});
+  TT.DATA = TT.DATA || {};
+
+  /* places the airplane flies to. Each country has a landmark, an animal and a
+     food to tap, and a local way to say hello. */
+  var COUNTRIES = {
+    japan: {
+      key: "japan",
+      name: "Japan",
+      ko: "일본",
+      rom: "ilbon",
+      helloLocal: "こんにちは",
+      helloSay: "Konnichiwa",
+      landmark: { ko: "후지산", en: "Mount Fuji", rom: "hujisan" },
+      animal: { key: "deer", ko: "사슴", en: "Deer", rom: "saseum", sound: "Bow, bow!" },
+      food: { key: "sushi", ko: "초밥", en: "Sushi", rom: "chobap" },
+      sky: ["#ffd9ec", "#fff4f8"],
+      ground: "#a8e08a"
+    },
+    china: {
+      key: "china",
+      name: "China",
+      ko: "중국",
+      rom: "jungguk",
+      helloLocal: "你好",
+      helloSay: "Nǐ hǎo",
+      landmark: { ko: "만리장성", en: "The Great Wall", rom: "mallijangseong" },
+      animal: { key: "panda", ko: "판다", en: "Panda", rom: "panda", sound: "Munch munch bamboo!" },
+      food: { key: "mandu", ko: "만두", en: "Dumplings", rom: "mandu" },
+      sky: ["#bfe6ff", "#eaf7ff"],
+      ground: "#8fd17a"
+    },
+    france: {
+      key: "france",
+      name: "France",
+      ko: "프랑스",
+      rom: "peurangseu",
+      helloLocal: "Bonjour",
+      helloSay: "Bonjour",
+      landmark: { ko: "에펠탑", en: "The Eiffel Tower", rom: "epeltap" },
+      animal: { key: "poodle", ko: "푸들", en: "Poodle", rom: "pudeul", sound: "Woof woof!" },
+      food: { key: "croissant", ko: "크루아상", en: "Croissant", rom: "keuruasang" },
+      sky: ["#c9dcff", "#f1f5ff"],
+      ground: "#9bd48c"
+    },
+    usa: {
+      key: "usa",
+      name: "USA",
+      ko: "미국",
+      rom: "miguk",
+      helloLocal: "Hello!",
+      helloSay: "Hello",
+      landmark: { ko: "자유의 여신상", en: "The Statue of Liberty", rom: "jayuui yeosinsang" },
+      animal: { key: "eagle", ko: "독수리", en: "Eagle", rom: "doksuri", sound: "Screech!" },
+      food: { key: "burger", ko: "햄버거", en: "Hamburger", rom: "haembeogeo" },
+      sky: ["#a8dcff", "#e6f6ff"],
+      ground: "#8fd17a",
+      sea: true
+    },
+    egypt: {
+      key: "egypt",
+      name: "Egypt",
+      ko: "이집트",
+      rom: "ijipteu",
+      helloLocal: "مرحبا",
+      helloSay: "Marhaba",
+      landmark: { ko: "피라미드", en: "The Pyramids", rom: "piramideu" },
+      animal: { key: "camel", ko: "낙타", en: "Camel", rom: "nakta", sound: "Hrrumph!" },
+      food: { key: "dates", ko: "대추야자", en: "Sweet Dates", rom: "daechuyaja" },
+      sky: ["#ffe1a8", "#fff6e0"],
+      ground: "#f2d08a"
+    },
+    australia: {
+      key: "australia",
+      name: "Australia",
+      ko: "호주",
+      rom: "hoju",
+      helloLocal: "G'day!",
+      helloSay: "G'day",
+      landmark: { ko: "오페라 하우스", en: "The Opera House", rom: "opera hauseu" },
+      animal: { key: "kangaroo", ko: "캥거루", en: "Kangaroo", rom: "kaenggeoru", sound: "Boing, boing!" },
+      food: { key: "meatpie", ko: "미트 파이", en: "Meat Pie", rom: "miteu pai" },
+      sky: ["#9fe0ff", "#e8fbff"],
+      ground: "#e9c27a",
+      sea: true
+    }
+  };
+  var COUNTRY_ORDER = ["japan", "china", "france", "usa", "egypt", "australia"];
+
+  TT.DATA.COUNTRIES = COUNTRIES;
+  TT.DATA.COUNTRY_ORDER = COUNTRY_ORDER;
 })();
 
 
@@ -9737,7 +10669,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   /* eye colours; the default is the plain dark eye */
   var IRIS = { dark: OL, brown: "#9a5f2c", blue: "#2f86d6", green: "#2f9d63", purple: "#8257cf" };
 
-  function faceSVG(S, expr, browC, gid, face) {
+  function faceSVG(S, expr, browC, gid, face, beard) {
     face = face || {};
     var kind = face.eyes || "round";
     var iris = IRIS[face.eyeColor] || OL;
@@ -9865,7 +10797,20 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     /* open eyes blink gently (CSS animates .eyes-blink); closed eyes stay still */
     var shut = expr === "sleepy" || expr === "eating" || (kind === "smile" && expr !== "sparkle");
     if (!shut) eyes = '<g class="eyes-blink" style="transform-origin:100px 94px">' + eyes + "</g>";
+    if (beard) s += beardSVG(browC);
     return s + brows + eyes + mouth;
+  }
+
+  /* a full, soft beard along the jaw with a little moustache; the mouth is drawn on top */
+  function beardSVG(c) {
+    var b = lighten(c, 0.2);
+    return (
+      '<g class="beard">' +
+      P("M55 100 Q56 141 100 147 Q144 141 145 100 Q138 121 121 125 Q110 121 100 123 Q90 121 79 125 Q62 121 55 100 Z", b, 2.8) +
+      L("M72 132 Q76 137 82 139 M118 139 Q124 137 128 132 M96 141 Q100 144 104 141", lighten(c, 0.45), 2, 0.7) +
+      P("M85 107.5 Q92 102 100 105.5 Q108 102 115 107.5 Q108 109.5 100 107.5 Q92 109.5 85 107.5 Z", b, 2.2) +
+      "</g>"
+    );
   }
 
   /* ---------- accessories ---------- */
@@ -10081,7 +11026,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     }
     upper += hp.mid;
     if (part !== "body") {
-      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid, o.face);
+      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid, o.face, o.beard);
       headG += hp.front;
       if (out.gear) headG += out.gear;
       if (o.npcHat) headG += o.npcHat;
@@ -10173,15 +11118,18 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       skinTone: npc.skin || "peach",
       expression: npc.expression || "happy",
       accessories: {},
-      pose: "stand",
+      pose: npc.pose || "stand",
       npcFlag: true,
       npcHat: hat,
       glassesStyle: "round"
     };
-    if (npc.glasses) o.accessories = { face: "glasses" };
+    if (npc.accessories) o.accessories = Object.assign({}, npc.accessories);
+    if (npc.glasses) o.accessories.face = "glasses";
+    if (npc.beard) o.beard = true;
     var ci = charInner(o);
+    var poseCls = npc.pose ? " pose-" + ci.poseKey : "";
     return (
-      '<svg width="' + w + '" height="' + h + '" viewBox="0 0 200 260" class="char-svg npc-svg npc-' + (role || "npc") + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (role || "npc") + '" overflow="visible">' +
+      '<svg width="' + w + '" height="' + h + '" viewBox="0 0 200 260" class="char-svg npc-svg npc-' + (role || "npc") + poseCls + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (role || "npc") + '" overflow="visible">' +
       "<defs>" + ci.defs + "</defs>" + wrapPose(ci.content, ci.poseKey, ci.pc) + "</svg>"
     );
   }
@@ -10587,7 +11535,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   /* tolerant key aliases (other data files may use friendlier ids) */
   var ALIAS = {
-    furniture: { closet: "shelf", salonChair: "sofa", teddy: "plush", toybox: "toy", mirror: "painting", sink: "stove", bench: "sofa", fountain: "aquarium", desk: "table", flower: "flowers", carpet: "rug" },
+    furniture: { closet: "shelf", salonChair: "sofa", teddy: "plush", mirror: "painting", sink: "stove", fountain: "aquarium", desk: "table", flower: "flowers", carpet: "rug" },
     vehicle: { yellowCar: "car-sun", pinkCar: "car-pink", redCar: "car-red", blueCar: "car-sky", rainbowBike: "bike-rainbow", pinkBike: "bike-pink", greenBike: "bike-leaf", yellowBike: "bike-sky", schoolBus: "car-camper", iceCreamTruck: "car-icecream", skateboard: "scooter", bike: "bike-pink", car: "car-red" },
     food: { riceball: "rice", bread: "bungeo", ramen: "noodles", tteokbokki: "tteok", kimbap: "gimbap", pancake: "cake", cookie: "mandu", dumpling: "mandu", fish: "bungeo" },
     sell: { bread: "cookie", bread2: "cookie", apple: "candy", honeyJar: "juice", berry: "flower", fish: "toy" },
@@ -11089,15 +12037,19 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       s += '<g class="piano-note" fill="#ff6b9d"><circle cx="102" cy="14" r="3"/><path d="M105 14 V3 L112 5" stroke="#ff6b9d" stroke-width="2" fill="none"/></g>';
       return s;
     },
-    aquarium: function () {
+    aquarium: function (o) {
+      var fed = !!(o && o.fed);
       var wg = lg("#bfe9ff", "#6cc4f0");
       var s = shadow(60, 112, 52) + '<circle cx="60" cy="56" r="56" fill="' + rg("#9fe4ff", "#9fe4ff", 0.45, 0) + '" class="aqua-glow"/>';
       s += R(12, 78, 96, 32, 6, WOOD, 3) + R(18, 100, 10, 10, 2, WOOD_D, 2) + R(92, 100, 10, 10, 2, WOOD_D, 2) + R(12, 78, 96, 8, 4, WOOD_D, 3);
       s += R(12, 22, 96, 60, 8, wg, 3.2) + clip("M12 22 H108 V82 H12Z", P("M12 70 Q36 66 60 72 T108 70 V82 H12Z", "#f4dba0", 0) + dots([[28, 76], [52, 78], [84, 75], [98, 77]], 1.6, "#e0bf7a") + E(32, 70, 8, 6, "#a8a8b8", 2) + E(34, 68, 3, 2, "#fff", 0, 'opacity=".6"'));
       s += L("M82 74 C78 62 90 56 84 44", "#4fbf6b", 3.4) + L("M90 74 C94 62 84 54 90 42", "#3ecf8e", 3.4) + L("M68 74 C64 66 70 60 66 52", "#69db7c", 3);
-      s += '<g class="fish fish-a">' + P("M36 40 Q46 32 56 40 Q46 48 36 40Z", "#ff9a3c", 2.2) + P("M56 40 L64 34 L64 46Z", "#ffb25b", 2) + C(41, 39, 1.6, OL, 0) + "</g>";
-      s += '<g class="fish fish-b">' + P("M70 56 Q78 50 86 56 Q78 62 70 56Z", "#ff6b9d", 2) + P("M86 56 L92 51 L92 61Z", "#ff9ec0", 2) + C(74, 55, 1.4, OL, 0) + "</g>";
-      s += '<g class="fish fish-c">' + P("M24 58 Q31 52 38 58 Q31 64 24 58Z", "#4db8ff", 2) + P("M38 58 L43 54 L43 62Z", "#8fd0ff", 2) + C(28, 57, 1.3, OL, 0) + "</g>";
+      /* fed: flakes float on the water and every fish swims up to nibble */
+      if (fed) s += '<g class="fish-food">' + dots([[30, 29, "#ff9a3c"], [44, 28, "#ffd23f"], [58, 30, "#e8454f"], [70, 28, "#ff9a3c"], [84, 29, "#ffd23f"], [52, 33, "#ff9a3c"], [76, 34, "#e8454f"]], 1.8, "#ff9a3c") + "</g>";
+      s += (fed ? '<g transform="translate(0 -6)">' : "") + '<g class="fish fish-a">' + P("M36 40 Q46 32 56 40 Q46 48 36 40Z", "#ff9a3c", 2.2) + P("M56 40 L64 34 L64 46Z", "#ffb25b", 2) + C(41, 39, 1.6, OL, 0) + "</g>" + (fed ? "</g>" : "");
+      s += (fed ? '<g transform="translate(-14 -22)">' : "") + '<g class="fish fish-b">' + P("M70 56 Q78 50 86 56 Q78 62 70 56Z", "#ff6b9d", 2) + P("M86 56 L92 51 L92 61Z", "#ff9ec0", 2) + C(74, 55, 1.4, OL, 0) + "</g>" + (fed ? "</g>" : "");
+      s += (fed ? '<g transform="translate(6 -22)">' : "") + '<g class="fish fish-c">' + P("M24 58 Q31 52 38 58 Q31 64 24 58Z", "#4db8ff", 2) + P("M38 58 L43 54 L43 62Z", "#8fd0ff", 2) + C(28, 57, 1.3, OL, 0) + "</g>" + (fed ? "</g>" : "");
+      if (fed) s += '<g fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"><circle cx="40" cy="30" r="2.4"/><circle cx="62" cy="31" r="2"/><circle cx="30" cy="34" r="1.8"/></g>';
       s += '<g class="bubbles" fill="#fff" fill-opacity=".6" stroke="#fff"><circle cx="50" cy="62" r="2.4"/><circle cx="54" cy="52" r="1.8"/><circle cx="48" cy="44" r="2.2"/></g>';
       s += flower(46, 73, 3.2, "#ff9ec0", "#ffd23f") + ST(74, 76, 4, "#ffb25b", 1.4) + C(100, 34, 1.8, "#fff", 0, 'opacity=".8"') + C(95, 30, 1.1, "#fff", 0, 'opacity=".8"');
       s += L("M18 28 L18 52", "#fff", 3.4, 0.5) + L("M26 28 L26 34", "#fff", 3.4, 0.5) + R(10, 18, 100, 8, 4, WOOD_D, 3) + R(80, 14, 20, 6, 2, "#fff8c0", 2);
@@ -11411,6 +12363,87 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       sparkle(26, 18, 7, "#fff6b0") + sparkle(98, 14, 6, "#ffd23f") + sparkle(60, 8, 5, "#fff")
     );
   };
+  /* ---------- handmade wooden things from the woodshop ---------- */
+  FURN.rockinghorse = function () {
+    return (
+      shadow(60, 112, 50) +
+      P("M8 100 Q60 124 112 100", "none", 0) + L("M8 98 Q60 122 112 98", OL, 9) + L("M8 98 Q60 122 112 98", WOOD_D, 5) +
+      L("M34 106 L40 76 M86 106 L80 76", OL, 7) + L("M34 106 L40 76 M86 106 L80 76", WOOD, 3.6) +
+      P("M28 78 Q30 62 48 62 L78 62 Q92 62 92 76 Q92 84 82 84 L38 84 Q28 84 28 78Z", WOOD_L, 3) +
+      P("M76 64 L84 30 Q86 22 94 22 Q106 24 108 36 L104 40 Q98 36 94 40 L90 64Z", WOOD_L, 3) +
+      P("M86 26 Q80 30 78 44 Q76 54 80 62 L74 62 Q70 46 76 32Z", "#ff6b9d", 2.4) + P("M86 22 L88 12 L94 22Z", WOOD_L, 2.4) +
+      C(97, 32, 2.2, OL, 0) + C(106, 38, 1.4, OL, 0) + L("M98 44 L100 54", OL, 2) +
+      R(46, 58, 24, 8, 3, "#e8454f", 2.4) + C(58, 70, 3, "#ffd23f", 1.6) +
+      P("M28 74 Q14 74 12 88 Q20 84 28 82Z", "#ff6b9d", 2.4) + L("M38 66 Q50 64 60 66", "#fff", 3, 0.5)
+    );
+  };
+  FURN.rockingchair = function () {
+    return (
+      shadow(60, 112, 46) +
+      L("M14 104 Q60 120 106 104", OL, 8) + L("M14 104 Q60 120 106 104", WOOD_D, 4.4) +
+      L("M30 110 L32 70 M88 110 L86 70", OL, 7) + L("M30 110 L32 70 M88 110 L86 70", WOOD, 3.6) +
+      R(26, 12, 10, 64, 4, WOOD, 3) + R(84, 12, 10, 64, 4, WOOD, 3) + R(30, 8, 60, 12, 5, WOOD_L, 3) +
+      R(40, 22, 7, 46, 2, WOOD_L, 2.2) + R(56, 22, 7, 46, 2, WOOD_L, 2.2) + R(72, 22, 7, 46, 2, WOOD_L, 2.2) +
+      R(20, 66, 80, 12, 4, WOOD_L, 3) + R(26, 58, 68, 12, 6, "#8fd9c4", 2.6) + L("M34 62 H86", "#fff", 2, 0.5) +
+      L("M16 50 H34 M86 50 H104", OL, 6) + L("M16 50 H34 M86 50 H104", WOOD_D, 3)
+    );
+  };
+  FURN.woodtrain = function () {
+    var wh = function (x) {
+      return C(x, 98, 9, WOOD_D, 2.6) + C(x, 98, 3.2, "#ffd23f", 1.6);
+    };
+    return (
+      shadow(60, 112, 54) +
+      R(8, 60, 42, 30, 5, "#e8454f", 3) + R(14, 40, 26, 24, 3, WOOD_L, 3) + R(10, 34, 34, 8, 3, "#e8454f", 2.6) + R(18, 46, 12, 10, 2, "#bfe6ff", 2) +
+      R(44, 50, 10, 14, 2, OL, 0) + R(42, 44, 14, 8, 3, "#4a3a38", 2.2) + P("M50 70 L56 84 L44 84Z", "#ffd23f", 2) +
+      R(64, 62, 46, 28, 5, "#4db8ff", 3) + R(70, 52, 34, 12, 3, WOOD_L, 2.4) + C(76, 52, 5, "#3ecf8e", 2) + R(86, 46, 10, 10, 2, "#ffd23f", 2) +
+      L("M50 84 H66", OL, 3) + wh(20) + wh(40) + wh(74) + wh(100) + L("M34 30 Q30 20 38 14 Q46 10 44 4", "#fff", 4, 0.75)
+    );
+  };
+  FURN.blocks = function () {
+    var blk = function (x, y, s, c, ch) {
+      return R(x, y, s, s, 3, c, 3) + R(x + 4, y + 4, s - 8, s - 8, 2, "none", 1.4, 'opacity=".45"') + '<text x="' + (x + s / 2) + '" y="' + (y + s / 2 + 6) + '" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="17" fill="#fff" stroke="' + OL + '" stroke-width="1" text-anchor="middle">' + ch + "</text>";
+    };
+    return shadow(60, 112, 50) + blk(14, 76, 32, "#ff6b9d", "가") + blk(46, 76, 32, "#4db8ff", "나") + blk(78, 76, 32, "#3ecf8e", "다") + blk(30, 44, 32, "#ffd23f", "A") + blk(62, 44, 32, "#b388ff", "B") + blk(46, 12, 32, WOOD, "★");
+  };
+  FURN.birdhouse = function () {
+    return (
+      shadow(60, 112, 30) +
+      R(54, 64, 12, 48, 2, WOOD_D, 3) + R(40, 106, 40, 7, 3, WOOD_D, 2.4) +
+      R(32, 30, 56, 38, 4, WOOD_L, 3) + P("M24 34 L60 6 L96 34Z", "#e8454f", 3) + L("M34 30 L60 11", "#fff", 2.4, 0.4) +
+      C(60, 46, 9, "#5a3a28", 2.6) + R(56, 58, 8, 4, 2, WOOD_D, 2) + L("M60 62 V68", OL, 2.4) +
+      '<g class="peek-bird">' + C(60, 46, 6, "#ffd23f", 1.8) + C(58, 45, 1.2, OL, 0) + P("M54 47 L50 48 L54 49Z", "#ff9a3c", 1.2) + "</g>" +
+      flower(38, 26, 3, "#ff9ec0", "#ffd23f") + flower(82, 26, 3, "#fff", "#ffd23f")
+    );
+  };
+  FURN.bench = function () {
+    return (
+      shadow(60, 112, 56) +
+      R(14, 86, 8, 24, 2, WOOD_D, 2.6) + R(98, 86, 8, 24, 2, WOOD_D, 2.6) +
+      R(6, 74, 108, 10, 4, WOOD_L, 3) + R(6, 84, 108, 6, 3, WOOD, 2.4) +
+      R(12, 38, 96, 10, 4, WOOD_L, 3) + R(12, 52, 96, 10, 4, WOOD_L, 3) + R(16, 34, 8, 42, 2, WOOD, 2.6) + R(96, 34, 8, 42, 2, WOOD, 2.6) +
+      L("M30 42 H60 M44 56 H84", "#fff", 2, 0.45) + P(heartPath(60, 46, 4), "#ff9ec0", 1.4)
+    );
+  };
+  FURN.cuckoo = function () {
+    return (
+      shadow(60, 112, 26) +
+      L("M52 70 V100 M68 70 V96", "#8e8680", 2) + P("M48 100 L52 92 L56 100 L52 110Z", "#ffd23f", 1.8) + P("M64 96 L68 88 L72 96 L68 106Z", "#ffd23f", 1.8) +
+      R(28, 30, 64, 46, 4, WOOD, 3) + P("M18 34 L60 2 L102 34Z", WOOD_D, 3) + L("M26 30 L60 8", "#fff", 2.4, 0.35) +
+      R(50, 14, 20, 14, 3, "#5a3a28", 2.4) + '<g class="cuckoo-bird">' + C(60, 20, 5, "#ff9ec0", 1.6) + P("M54 20 L49 21 L54 23Z", "#ff9a3c", 1.2) + C(58, 19, 1, OL, 0) + "</g>" +
+      C(60, 52, 15, "#fffaf0", 2.6) + L("M60 52 V42 M60 52 L68 56", OL, 2.2) + C(60, 52, 1.8, OL, 0) +
+      P("M30 76 Q44 84 60 76 Q76 84 90 76", "none", 2.4) + L("M34 34 L44 34 M76 34 L86 34", "#ffd23f", 3)
+    );
+  };
+  FURN.toybox = function () {
+    return (
+      shadow(60, 112, 52) +
+      R(12, 52, 96, 56, 6, WOOD, 3) + L("M12 70 H108 M12 88 H108", WOOD_D, 2, 0.7) + P("M10 54 L22 30 L98 30 L110 54Z", WOOD_L, 3) +
+      R(44, 64, 32, 28, 5, "#fff3dc", 2.4) + '<text x="60" y="84" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="14" fill="#e8454f" text-anchor="middle">TOYS</text>' +
+      C(30, 26, 9, "#ff6b9d", 2.4) + R(54, 14, 16, 16, 3, "#4db8ff", 2.4) + P("M82 30 L90 10 L98 30Z", "#ffd23f", 2.4) + L("M32 18 L30 10", OL, 2) +
+      C(20, 104, 3, WOOD_D, 1.6) + C(100, 104, 3, WOOD_D, 1.6)
+    );
+  };
   /* up to three stuffed animals snuggled on the quilt next to her */
   var BED_SLOTS = [[96, 76, 0.22], [88, 90, 0.27], [66, 91, 0.3]];
   function bedPlushies(list) {
@@ -11426,7 +12459,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     }
     return s;
   }
-  var FURN_KEYS = ["bed", "table", "shelf", "tv", "sofa", "flowers", "toy", "lamp", "piano", "aquarium", "rug", "stove", "fridge", "plant", "plush", "clock", "painting", "cushion", "teatable", "musicbox", "vanity", "fairylights", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino", "armchair", "beanbag", "wardrobe", "nightstand", "diningtable", "playtent", "dollhouse", "easel", "globe", "treasurechest"];
+  var FURN_KEYS = ["bed", "table", "shelf", "tv", "sofa", "flowers", "toy", "lamp", "piano", "aquarium", "rug", "stove", "fridge", "plant", "plush", "clock", "painting", "cushion", "teatable", "musicbox", "vanity", "fairylights", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino", "armchair", "beanbag", "wardrobe", "nightstand", "diningtable", "playtent", "dollhouse", "easel", "globe", "treasurechest", "rockinghorse", "rockingchair", "woodtrain", "blocks", "birdhouse", "bench", "cuckoo", "toybox"];
 
   function furnitureSVG(key, opts) {
     opts = opts || {};
@@ -12332,22 +13365,26 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var W = TT.WORLD;
     var rows = W.MAP_ROWS;
     var lanes = W.MAP_LANES;
+    var H = W.MAP_VIEW.h;
     var i;
-    s += R(0, 0, 840, 480, 0, "#a9e09a", 0);
-    [[130, 168, 150, 40], [470, 318, 190, 46], [300, 460, 200, 34], [560, 30, 170, 36], [80, 330, 90, 40]].forEach(function (g) {
+    s += R(0, 0, 840, H, 0, "#a9e09a", 0);
+    [[130, 168, 150, 40], [470, 318, 190, 46], [300, 460, 200, 34], [560, 30, 170, 36], [80, 330, 90, 40], [260, 560, 180, 30]].forEach(function (g) {
       s += E(g[0], g[1], g[2], g[3], "#9fd990", 0, 'opacity=".7"');
     });
 
     /* the coast */
-    var sandEdge = "M690 -10 C674 80 706 150 684 240 C666 330 702 400 680 490";
-    var seaEdge = "M790 -10 C770 80 802 160 780 250 C764 340 796 420 774 490";
+    var sandEdge = "M690 -10 C674 80 706 150 684 240 C666 330 702 400 680 490 C670 540 690 570 684 " + (H + 10);
+    var seaEdge = "M790 -10 C770 80 802 160 780 250 C764 340 796 420 774 490 C766 540 792 570 786 " + (H + 10);
     s += P(sandEdge + " H850 V-10Z", "#f8e3ac", 0) + L(sandEdge, "#e6c986", 4);
     s += P(seaEdge + " H850 V-10Z", "#6cc4ee", 0) + L(seaEdge, "#fff", 7) + '<g class="river-shimmer">';
-    [[812, 40], [820, 120], [806, 196], [818, 262], [804, 330], [822, 420], [800, 456]].forEach(function (w, k) {
+    [[812, 40], [820, 120], [806, 196], [818, 262], [804, 330], [822, 420], [800, 456], [818, 520], [808, 570]].forEach(function (w, k) {
       s += '<g class="twinkle" style="animation-delay:' + ((k * 0.43) % 2).toFixed(2) + 's">' + L("M" + (w[0] - 12) + " " + w[1] + " q6 -5 12 0 t12 0", "#fff", 2.4, 0.8) + "</g>";
     });
     s += "</g>";
     s += P("M802 376 L836 376 L828 388 L808 388Z", "#ff6b8a", 2.4) + L("M818 376 V348", OL, 2) + P("M820 350 L820 372 L836 372Z", "#fff", 2);
+    /* the airport's runway on the sand, with a little plane waiting on it */
+    s += R(710, 318, 30, 118, 6, "#8e96a6", 2.6) + L("M725 326 V428", "#fff", 2.6, 0.9, 'stroke-dasharray="9 8"');
+    s += '<g transform="translate(725 352)">' + P("M0 -16 C3 -16 4 -10 4 -4 L16 3 L16 7 L4 4 L3 12 L8 16 L8 18 L0 16 L-8 18 L-8 16 L-3 12 L-4 4 L-16 7 L-16 3 L-4 -4 C-4 -10 -3 -16 0 -16Z", "#fff", 2) + L("M-12 4 L-4 2 M12 4 L4 2", "#ff6b9d", 2) + "</g>";
     function palm(x, y) {
       var p = E(x, y + 2, 20, 5, OL, 0, 'opacity=".14"') + P("M" + (x - 3) + " " + y + " Q" + (x + 5) + " " + (y - 22) + " " + x + " " + (y - 42) + " L" + (x + 7) + " " + (y - 42) + " Q" + (x + 11) + " " + (y - 20) + " " + (x + 5) + " " + y + "Z", "#b07a48", 2.4);
       [[-26, -34], [26, -34], [-18, -58], [20, -58]].forEach(function (fr, k) {
@@ -12355,8 +13392,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       });
       return p + C(x + 3, y - 41, 4, "#8a5a3c", 1.8);
     }
-    s += palm(766, 190) + palm(722, 428);
-    s += ST(712, 322, 8, "#ff8f66", 1.6) + P("M748 346 Q742 334 754 332 Q766 334 760 346Z", "#ffb3cf", 1.8);
+    s += palm(766, 190) + palm(764, 470);
+    s += ST(762, 300, 8, "#ff8f66", 1.6) + P("M752 112 Q746 100 758 98 Q770 100 764 112Z", "#ffb3cf", 1.8);
 
     /* streets: all the kerbs first, then all the paving, so corners merge */
     var left = lanes[0];
@@ -12379,13 +13416,16 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       for (i = right + 18; i < bd.x + 14; i += 11) s += L("M" + i + " " + (bd.y - 10) + " V" + (bd.y + 10), "#a8794a", 2, 0.8);
     });
 
-    /* the park: a hedged lawn with a pond, right on the bottom street */
+    /* the park: a hedged lawn with a pond, right on its street */
+    var pk = W.PLACE_POS && W.MAP_BUILDINGS.filter(function (b) { return b.key === "park"; })[0];
+    var py = pk ? pk.door.y - 432 : 0;
+    s += '<g transform="translate(0 ' + py + ')">';
     s += R(350, 338, 170, 76, 18, "#85d47a", 3) + R(358, 345, 154, 62, 13, "#98de8a", 0);
     s += E(474, 378, 34, 19, "#5aaee0", 3) + E(474, 378, 27, 13, "#8fd0f5", 0) + L("M456 375 q6 -3 12 0 M478 384 q6 -3 12 0", "#fff", 2, 0.8);
     [[466, 372], [486, 380]].forEach(function (d) {
       s += E(d[0], d[1] + 3, 6, 4, "#ffe14d", 1.8) + C(d[0] + 4, d[1] - 2, 3.4, "#ffe14d", 1.8) + P("M" + (d[0] + 7) + " " + (d[1] - 2) + " l4 1 l-4 2Z", "#ff9a3c", 1);
     });
-    s += flowerPatch(368, 392, 0.6) + flowerPatch(448, 356, 0.5, ["#fff", "#ffd23f", "#ff9ec0"]);
+    s += flowerPatch(368, 392, 0.6) + flowerPatch(448, 356, 0.5, ["#fff", "#ffd23f", "#ff9ec0"]) + "</g>";
 
     /* a patch of ground under every building */
     W.MAP_BUILDINGS.forEach(function (b) {
@@ -12394,13 +13434,18 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     });
 
     /* trees and flowers in the gaps between the streets */
+    var r0 = rows[0] + 50;
+    var r1 = rows[1] + 50;
+    var r2 = rows[2] + 50;
+    var r3 = rows[3] + 30;
     s += cherry(58, 40, 0.62) + pine(184, 42, 0.75) + pine(334, 40, 0.65) + cherry(486, 42, 0.64) + pine(622, 42, 0.75);
-    s += pine(66, 184, 0.75) + cherry(184, 186, 0.62) + pine(486, 184, 0.72) + cherry(610, 186, 0.6);
-    s += cherry(66, 334, 0.6) + pine(184, 336, 0.7) + pine(298, 334, 0.62);
-    s += flowerPatch(262, 168, 0.8) + flowerPatch(412, 170, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]) + flowerPatch(540, 168, 0.8, ["#b388ff", "#fff", "#ff9ec0"]);
-    s += flowerPatch(120, 320, 0.8) + flowerPatch(410, 316, 0.8) + flowerPatch(546, 318, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]);
-    s += bush(70, 466, 0.8) + flowerPatch(150, 462, 0.8) + bush(226, 468, 0.75) + flowerPatch(300, 462, 0.8, ["#b388ff", "#fff", "#ff9ec0"]) + bush(384, 466, 0.8) + flowerPatch(470, 462, 0.8) + bush(556, 468, 0.75) + flowerPatch(624, 462, 0.8);
-    return svgWrap("0 0 840 480", s, "map-svg map-backdrop", { par: "none" });
+    s += pine(66, r0, 0.7) + cherry(184, r0, 0.6) + pine(486, r0, 0.68) + cherry(610, r0, 0.58);
+    s += cherry(66, r1, 0.58) + pine(184, r1, 0.66) + pine(298, r1, 0.6);
+    s += flowerPatch(262, r0 - 14, 0.8) + flowerPatch(412, r0 - 12, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]) + flowerPatch(540, r0 - 14, 0.8, ["#b388ff", "#fff", "#ff9ec0"]);
+    s += flowerPatch(120, r1 - 14, 0.8) + flowerPatch(546, r1 - 16, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]);
+    s += pine(54, r2, 0.62) + cherry(258, r2, 0.56) + pine(380, r2, 0.6) + cherry(610, r2, 0.56) + flowerPatch(190, r2 - 12, 0.7) + flowerPatch(440, r2 - 12, 0.7, ["#b388ff", "#fff", "#ff9ec0"]);
+    s += bush(56, r3, 0.7) + flowerPatch(250, r3 - 2, 0.7) + bush(312, r3, 0.66) + flowerPatch(390, r3 - 2, 0.7, ["#b388ff", "#fff", "#ff9ec0"]) + bush(600, r3, 0.66) + flowerPatch(630, r3 - 2, 0.7);
+    return svgWrap("0 0 840 " + H, s, "map-svg map-backdrop", { par: "none" });
   }
   /* =====================================================
      MAP BUILDINGS (viewBox 0 0 80 80)
@@ -12497,6 +13542,42 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         C(40, 28, 8.5, "#fff", 2.4) + L("M33 30 Q40 22 47 30 M36 31 L44 31", "#ff5d8f", 1.8) + C(40, 24, 2.2, "#ffd9bf", 1.2) + ST(22, 22, 4, "#ffd23f", 1.2) + ST(58, 22, 4, "#ffd23f", 1.2) +
         win(16, 42, 14, 14, "#fff3fa") + R(36, 46, 14, 24, 7, "#c98a52", 2.6) + C(46, 58, 1.4, "#ffd23f", 0) + win(54, 42, 10, 14, "#fff3fa") +
         P("M20 62 Q24 56 28 62 L26 66 L22 66Z", "#ffb6d9", 1.6) + L("M22 60 L24 54 M26 60 L24 54", "#ff7aa8", 1.4) + flowerBox(52, 62)
+      );
+    },
+    woodshop: function () {
+      var logs = "";
+      [[10, 64], [18, 64], [14, 57]].forEach(function (g) {
+        logs += C(g[0], g[1], 4.2, "#d9a46a", 1.8) + C(g[0], g[1], 1.8, "none", 1.1);
+      });
+      return (
+        R(14, 32, 54, 38, 3, "#c98a52", 3) + L("M14 41 H68 M14 50 H68 M14 59 H68", "#a8693a", 1.6, 0.8) + P("M8 34 L41 12 L74 34Z", "#8a5a3c", 3) + L("M18 32 L41 17", "#fff", 2.4, 0.35) +
+        R(26, 4, 30, 12, 4, "#fff3dc", 2.4) + L("M31 13 L39 6 M36 13 L44 6", "#8a5a3c", 2.4) + P("M44 7 L52 7 L52 12 L44 12Z", "#9aa3b2", 1.6) +
+        win(20, 40, 14, 12, "#fff3d6") + R(42, 46, 16, 24, 3, "#7a4a2a", 2.6) + C(54, 58, 1.4, "#ffd23f", 0) + logs + R(62, 52, 12, 18, 2, "#d9a46a", 2) + L("M64 56 H72 M64 62 H72", "#a8693a", 1.4)
+      );
+    },
+    castle: function () {
+      var crenels = function (x, y, w, n) {
+        var c = "";
+        var sw = w / (n * 2 - 1);
+        for (var k = 0; k < n; k++) c += R(x + k * sw * 2, y, sw, 6, 0.5, "#e9e2f4", 2);
+        return c;
+      };
+      return (
+        R(16, 30, 48, 40, 2, "#e9e2f4", 3) + crenels(16, 24, 48, 5) +
+        R(2, 22, 16, 48, 2, "#ddd3ee", 3) + P("M0 24 L10 4 L20 24Z", "#b388ff", 3) + R(62, 22, 16, 48, 2, "#ddd3ee", 3) + P("M60 24 L70 4 L80 24Z", "#b388ff", 3) +
+        L("M10 4 V-6", OL, 1.8) + P("M10 -6 L18 -3 L10 0Z", "#ff6b9d", 1.4) + L("M70 4 V-6", OL, 1.8) + P("M70 -6 L78 -3 L70 0Z", "#ffd23f", 1.4) +
+        P("M30 70 V54 Q40 42 50 54 V70Z", "#8a5a3c", 2.6) + L("M35 56 V70 M40 50 V70 M45 56 V70", "#6b3f2a", 1.4, 0.8) +
+        P("M6 38 Q10 32 14 38 V46 H6Z", "#bfe6ff", 2) + P("M66 38 Q70 32 74 38 V46 H66Z", "#bfe6ff", 2) + P("M24 38 Q28 33 32 38 V44 H24Z", "#bfe6ff", 2) + P("M48 38 Q52 33 56 38 V44 H48Z", "#bfe6ff", 2) +
+        R(36, 32, 8, 6, 1, "#ffd23f", 1.6) + P("M36 32 L37 28 L40 31 L43 28 L44 32Z", "#ffd23f", 1.4)
+      );
+    },
+    airport: function () {
+      return (
+        R(6, 40, 68, 30, 4, "#e6f2ff", 3) + P("M4 42 Q40 26 76 42Z", "#7fc4f5", 3) + R(10, 48, 60, 12, 3, "#bfe6ff", 2.4) + L("M22 48 V60 M34 48 V60 M46 48 V60 M58 48 V60", OL, 1.4, 0.6) +
+        R(32, 60, 16, 10, 2, "#9aa3b2", 2.2) + L("M40 60 V70", OL, 1.4) +
+        R(54, 6, 10, 36, 2, "#fff", 2.6) + R(50, 0, 18, 10, 3, "#bfe6ff", 2.4) + L("M54 5 H64", OL, 1.2, 0.6) + C(59, -4, 2, "#ff6b6b", 1.2) +
+        '<g transform="translate(24 20) rotate(-14)">' + P("M-14 0 C-14 -3 -10 -4 0 -4 L10 -4 C14 -4 16 -2 16 0 C16 2 14 3 10 3 L-10 3 C-13 3 -14 2 -14 0Z", "#fff", 2) +
+        P("M-2 -1 L-8 -12 L-4 -12 L6 -1Z", "#ff6b9d", 1.6) + P("M-2 2 L-6 9 L-3 9 L5 2Z", "#ff6b9d", 1.6) + P("M-12 -1 L-15 -8 L-12 -8 L-8 -2Z", "#ff6b9d", 1.4) + C(6, -1, 1, "#4db8ff", 0) + C(10, -1, 1, "#4db8ff", 0) + "</g>"
       );
     },
     school: function () {
@@ -13090,6 +14171,23 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         for (i = 0; i < 5; i++) s += R(691 + i * 11, 268 + (i % 2) * 4, 9, 29 - (i % 2) * 4, 2, tin[i], 1.6) + L("M" + (691 + i * 11) + " " + (276 + (i % 2) * 4) + " h9", "#fff", 1.6, 0.8) + R(691 + i * 11, 316 + ((i + 1) % 2) * 3, 9, 29 - ((i + 1) % 2) * 3, 4, tin[(i + 3) % 5], 1.6) + R(691 + i * 11, 312 + ((i + 1) % 2) * 3, 9, 5, 1, "#c98a52", 1.4);
         /* a basket of vegetables and a bag of carrots */
         s += feet(796, 56) + P("M776 318 H818 L811 352 H783Z", "#d9a46a", 2.8) + R(773, 312, 48, 9, 3, "#e8b87a", 2.4) + L("M780 328 H814 M782 338 H812", "#a8794a", 1.8) + P("M786 312 L792 292 L798 312Z", "#ff8a3c", 2) + P("M800 312 L808 290 L813 312Z", "#ff8a3c", 2) + P("M788 292 L792 284 L796 292Z", "#4fbf6b", 1.6) + P("M804 290 L809 282 L812 290Z", "#4fbf6b", 1.6) + C(795, 308, 7, "#e8454f", 2) + L("M795 300 l-2 -5", "#2d9b66", 2);
+        break;
+      case "woodshop":
+        s += topStrings(["#ffe08a", "#ffc6a0", "#fff8e0"]);
+        /* pegboard of tools over a sturdy workbench */
+        s += R(22, 124, 122, 104, 6, "#e8c28e", 3.2);
+        for (i = 0; i < 6; i++) for (b = 0; b < 5; b++) s += C(34 + i * 20, 136 + b * 20, 1.6, "#a8794a", 0);
+        s += P("M34 150 L92 150 L92 168 L44 168 Q34 168 34 160Z", "#cfd6e4", 2.4) + L("M40 168 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5", OL, 1.4) + R(92, 146, 22, 26, 6, "#e8454f", 2.4);
+        s += R(40, 186, 8, 34, 2, "#c98a52", 2) + R(30, 178, 28, 12, 3, "#8e96a6", 2.4) + L("M76 184 L104 214", "#4db8ff", 6) + C(72, 180, 7, "none", 3) + R(118, 182, 8, 38, 3, "#ffd23f", 2.2) + P("M114 182 L130 182 L126 174 L118 174Z", "#8e96a6", 2);
+        s += feet(82, 140) + leg(24, 290) + leg(134, 290) + R(16, 276, 134, 14, 4, "#c98a52", 2.8) + R(30, 320, 106, 8, 3, "#a8794a", 2.4);
+        s += R(40, 254, 60, 22, 3, "#f0d3a4", 2.4) + L("M50 254 V276 M64 254 V276", "#d9a46a", 1.6) + P("M106 276 L112 258 L122 258 L128 276Z", "#f6e3c4", 2) + C(117, 252, 6, "#ff9ec0", 2);
+        s += '<g fill="#f6d9a8" stroke="none">' + "<circle cx='60' cy='352' r='5'/><circle cx='70' cy='350' r='4'/><circle cx='104' cy='352' r='4'/></g>";
+        /* planks leaning on the wall and a sawhorse with a plank on it */
+        s += feet(716, 90);
+        [[668, "#d9a46a"], [684, "#c98a52"], [700, "#e8b87a"]].forEach(function (pl, k) {
+          s += P("M" + pl[0] + " 352 L" + (pl[0] + 20) + " 352 L" + (pl[0] + 34) + " " + (170 + k * 12) + " L" + (pl[0] + 18) + " " + (168 + k * 12) + "Z", pl[1], 2.6);
+        });
+        s += feet(790, 80) + L("M762 352 L776 300 M818 352 L804 300", "#8a5a3c", 6) + L("M762 352 L776 300 M818 352 L804 300", "#c98a52", 3) + R(748, 290, 84, 12, 3, "#e8b87a", 2.6) + L("M760 296 H820", "#c98a52", 1.4, 0.8);
         break;
       default:
         break;
@@ -13800,6 +14898,15 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     s += sparkle(430, 190, 6, "#fff", "sparkle-dot");
     return svgWrap("0 0 840 480", s, "shop-svg");
   }
+  /* drawing helpers shared with svg-world.js (castle, airport, countries) */
+  TT.art._sc = {
+    OL: OL, f: f, P: P, L: L, C: C, E: E, R: R, ST: ST, starPath: starPath, sparkle: sparkle, heartPath: heartPath, flower: flower, cloud: cloud,
+    pine: pine, cherry: cherry, bush: bush, flowerPatch: flowerPatch, halo: halo, fairyString: fairyString, bunting: bunting, windowSVG: windowSVG,
+    lg: lg, lg3: lg3, rg: rg, mix: mix, lighten: lighten, darken: darken, svgWrap: svgWrap,
+    reset: function () {
+      defsAcc = [];
+    }
+  };
   TT.art.shopBackdropSVG = shopBackdropSVG;
   TT.art.fishShadowSVG = fishShadowSVG;
   TT.art.parkCatchSVG = parkCatchSVG;
@@ -13809,6 +14916,488 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   TT.art.storeFixturesSVG = storeFixturesSVG;
   TT.art.parkBackdropSVG = parkBackdropSVG;
   TT.art.bakeryBackdropSVG = bakeryBackdropSVG;
+})();
+
+
+/* === src/js/art/svg-world.js === */
+/* Tiny Prototype - art for the wider world: the castle, the airport, the
+   airplane, and the countries she can fly to (backdrops, landmarks, animals,
+   foods and flags).  Plain browser JS (no modules). */
+(function () {
+  var TT = (window.TT = window.TT || {});
+  TT.art = TT.art || {};
+  var K = TT.art._sc;
+  var OL = K.OL;
+  var P = K.P;
+  var L = K.L;
+  var C = K.C;
+  var E = K.E;
+  var R = K.R;
+  var ST = K.ST;
+  var f = K.f;
+  var lg = K.lg;
+  var lg3 = K.lg3;
+  var rg = K.rg;
+  var lighten = K.lighten;
+  var darken = K.darken;
+  var sparkle = K.sparkle;
+  var heartPath = K.heartPath;
+  var flower = K.flower;
+  var cloud = K.cloud;
+  var cherry = K.cherry;
+  var bush = K.bush;
+  var flowerPatch = K.flowerPatch;
+  var halo = K.halo;
+  var fairyString = K.fairyString;
+  var wrap = K.svgWrap;
+
+  function small(vb, inner, cls, size, par) {
+    return wrap(vb, inner, cls, { par: par || "xMidYMax meet", w: size, h: size });
+  }
+
+  /* =====================================================
+     CASTLE THRONE ROOM (840 x 480)
+     ===================================================== */
+  function archWindow(x, y, w, h) {
+    var r = w / 2;
+    var d = "M" + x + " " + (y + h) + " V" + (y + r) + " A" + r + " " + r + " 0 0 1 " + (x + w) + " " + (y + r) + " V" + (y + h) + "Z";
+    var s = P(d, lg("#8fd2ff", "#e6f6ff"), 0);
+    s += cloud(x + w * 0.35, y + h * 0.4, 0.7, 0.95);
+    /* a far-away tower on a green hill */
+    s += P("M" + x + " " + (y + h) + " Q" + (x + w * 0.4) + " " + (y + h * 0.72) + " " + (x + w) + " " + (y + h * 0.82) + " V" + (y + h) + "Z", "#8fd17a", 0);
+    s += R(x + w * 0.62, y + h * 0.5, w * 0.14, h * 0.28, 1, "#e6def2", 1.6) + P("M" + (x + w * 0.6) + " " + (y + h * 0.5) + " L" + (x + w * 0.69) + " " + (y + h * 0.38) + " L" + (x + w * 0.78) + " " + (y + h * 0.5) + "Z", "#b388ff", 1.6);
+    s += P(d, "none", 5) + L("M" + (x + r) + " " + y + " V" + (y + h) + " M" + x + " " + (y + h * 0.55) + " H" + (x + w), "#8e84a6", 4);
+    s += R(x - 10, y + h - 2, w + 20, 12, 4, "#cfc3e3", 3);
+    return s;
+  }
+  function banner(x, y, c1, c2) {
+    return (
+      R(x - 30, y - 6, 60, 8, 3, "#c98a52", 2.4) +
+      P("M" + (x - 24) + " " + y + " H" + (x + 24) + " V" + (y + 120) + " L" + x + " " + (y + 100) + " L" + (x - 24) + " " + (y + 120) + "Z", c1, 3) +
+      L("M" + (x - 18) + " " + (y + 6) + " V" + (y + 104), c2, 3, 0.8) + L("M" + (x + 18) + " " + (y + 6) + " V" + (y + 104), c2, 3, 0.8) +
+      crownShape(x, y + 52, 14, "#ffd23f")
+    );
+  }
+  function crownShape(cx, cy, s, fill) {
+    return (
+      P("M" + (cx - s) + " " + (cy + s * 0.6) + " L" + (cx - s) + " " + (cy - s * 0.4) + " L" + (cx - s * 0.5) + " " + cy + " L" + cx + " " + (cy - s * 0.8) + " L" + (cx + s * 0.5) + " " + cy + " L" + (cx + s) + " " + (cy - s * 0.4) + " L" + (cx + s) + " " + (cy + s * 0.6) + "Z", fill, 2.2) +
+      C(cx, cy - s * 0.8, s * 0.16, "#ff6b9d", 1.2) + C(cx - s, cy - s * 0.4, s * 0.12, "#4db8ff", 1) + C(cx + s, cy - s * 0.4, s * 0.12, "#4db8ff", 1)
+    );
+  }
+  function torch(x, y) {
+    return (
+      R(x - 5, y, 10, 30, 3, "#8e84a6", 2.4) + P("M" + (x - 12) + " " + y + " H" + (x + 12) + " L" + (x + 7) + " " + (y + 10) + " H" + (x - 7) + "Z", "#a8794a", 2.4) +
+      '<g class="twinkle">' + halo(x, y - 14, 34, "#ffc46a", 0.55) + "</g>" +
+      P("M" + x + " " + (y - 30) + " Q" + (x + 12) + " " + (y - 12) + " " + (x + 6) + " " + (y - 2) + " Q" + x + " " + (y + 2) + " " + (x - 6) + " " + (y - 2) + " Q" + (x - 12) + " " + (y - 12) + " " + x + " " + (y - 30) + "Z", "#ff9a3c", 2) +
+      P("M" + x + " " + (y - 18) + " Q" + (x + 5) + " " + (y - 8) + " " + x + " " + (y - 4) + " Q" + (x - 5) + " " + (y - 8) + " " + x + " " + (y - 18) + "Z", "#ffe066", 0)
+    );
+  }
+  function throne(cx, base) {
+    return (
+      E(cx, base + 4, 70, 9, OL, 0, 'opacity=".16"') +
+      P("M" + (cx - 52) + " " + base + " V" + (base - 150) + " Q" + (cx - 52) + " " + (base - 186) + " " + cx + " " + (base - 196) + " Q" + (cx + 52) + " " + (base - 186) + " " + (cx + 52) + " " + (base - 150) + " V" + base + "Z", "#ffd23f", 3.4) +
+      P("M" + (cx - 38) + " " + (base - 60) + " V" + (base - 144) + " Q" + (cx - 38) + " " + (base - 170) + " " + cx + " " + (base - 178) + " Q" + (cx + 38) + " " + (base - 170) + " " + (cx + 38) + " " + (base - 144) + " V" + (base - 60) + "Z", "#e8454f", 3) +
+      crownShape(cx, base - 132, 16, "#ffd23f") + P(heartPath(cx, base - 96, 9), "#ff9ec0", 2) +
+      R(cx - 66, base - 66, 132, 26, 8, "#e8454f", 3) + L("M" + (cx - 56) + " " + (base - 58) + " H" + (cx + 56), "#fff", 3, 0.4) +
+      R(cx - 72, base - 96, 18, 64, 6, "#ffd23f", 3) + R(cx + 54, base - 96, 18, 64, 6, "#ffd23f", 3) + C(cx - 63, base - 100, 9, "#ffd23f", 2.6) + C(cx + 63, base - 100, 9, "#ffd23f", 2.6) +
+      R(cx - 60, base - 40, 14, 40, 4, "#e8a817", 2.6) + R(cx + 46, base - 40, 14, 40, 4, "#e8a817", 2.6) +
+      C(cx - 63, base - 100, 3, "#4db8ff", 0) + C(cx + 63, base - 100, 3, "#4db8ff", 0) + sparkle(cx + 44, base - 176, 7, "#fff")
+    );
+  }
+  function castleBackdropSVG() {
+    K.reset();
+    var s = "";
+    var i;
+    var j;
+    s += R(0, 0, 840, 480, 0, "#e9e2f4", 0);
+    for (i = 0; i < 11; i++) {
+      var yy = 20 + i * 34;
+      if (yy > 330) break;
+      s += L("M0 " + yy + " H840", "#d6cbe8", 2);
+      for (j = 0; j < 15; j++) s += L("M" + (j * 64 + (i % 2) * 32) + " " + (yy - 34) + " V" + yy, "#d6cbe8", 2);
+    }
+    s += archWindow(80, 54, 120, 190) + archWindow(640, 54, 120, 190);
+    s += banner(262, 30, "#ff9ec0", "#fff") + banner(578, 30, "#8fd2ff", "#fff");
+    s += torch(330, 150) + torch(510, 150);
+    /* chandelier */
+    s += L("M420 0 V30", OL, 2.4) + E(420, 50, 66, 14, "#ffd23f", 3) + E(420, 46, 50, 8, "#ffe680", 0);
+    [-48, -24, 0, 24, 48].forEach(function (dx) {
+      s += R(420 + dx - 4, 24, 8, 18, 2, "#fffaf0", 2) + '<g class="twinkle">' + halo(420 + dx, 18, 14, "#ffe680", 0.7) + "</g>" + P("M" + (420 + dx) + " 12 q5 6 0 12 q-5 -6 0 -12Z", "#ff9a3c", 1.4);
+    });
+    s += fairyString(0, 8, 300, 8, 12, 10, ["#ffd23f", "#ff9ec0", "#fff"], true) + fairyString(540, 8, 840, 8, 12, 10, ["#ffd23f", "#8fd2ff", "#fff"], true);
+    /* floor: pale checked tiles */
+    s += R(0, 330, 840, 150, 0, "#f4eee4", 0) + L("M0 330 H840", "#cfc3e3", 6);
+    for (i = -6; i < 20; i++) s += L("M" + i * 64 + " 480 L" + (i * 64 + 150) + " 330", "#e0d6c8", 2) + L("M" + i * 64 + " 330 L" + (i * 64 + 150) + " 480", "#e0d6c8", 2);
+    /* the dais and the throne */
+    s += R(300, 300, 240, 22, 6, "#cfc3e3", 3) + R(320, 284, 200, 20, 6, "#ddd3ee", 3);
+    s += throne(420, 290);
+    /* red carpet down the middle */
+    s += P("M378 322 L462 322 L560 480 L280 480Z", "#e8454f", 3) + L("M390 330 L300 480 M450 330 L540 480", "#ffd23f", 3, 0.9);
+    return wrap("0 0 840 480", s, "castle-svg");
+  }
+
+  function crownCushionSVG(size, empty) {
+    K.reset();
+    var s = E(60, 112, 30, 4, OL, 0, 'opacity=".16"') + R(44, 70, 32, 42, 4, "#ddd3ee", 3) + R(38, 64, 44, 10, 3, "#cfc3e3", 3) + R(38, 108, 44, 6, 3, "#cfc3e3", 2.4);
+    s += P("M30 64 Q30 46 60 46 Q90 46 90 64 Q60 70 30 64Z", "#e8454f", 3) + C(32, 64, 3, "#ffd23f", 1.4) + C(88, 64, 3, "#ffd23f", 1.4);
+    if (!empty) s += crownShape(60, 36, 18, "#ffd23f") + sparkle(84, 20, 6, "#fff") + sparkle(36, 24, 4, "#fff6b0");
+    return small("0 0 120 120", s, "crown-cushion-svg", size);
+  }
+
+  /* a friendly little dragon peeking in (viewBox 0 0 160 140) */
+  function dragonSVG(size, breathing) {
+    K.reset();
+    var s = "";
+    s += P("M20 140 Q14 96 44 76 Q36 52 56 36 Q74 24 96 30 Q124 36 128 62 Q132 84 116 96 Q130 110 126 140Z", "#7fd68a", 3);
+    s += P("M56 36 L50 14 L66 30Z M80 28 L80 6 L94 28Z M104 34 L114 14 L116 40Z", "#ffd23f", 2.4);
+    s += P("M96 74 Q128 66 144 78 Q148 92 130 96 Q112 98 98 92Z", "#9ae3a3", 3) + C(132, 82, 2, OL, 0) + C(140, 84, 2, OL, 0);
+    s += E(80, 60, 9, 11, "#fff", 2.4) + C(82, 62, 5, OL, 0) + C(84, 59, 1.6, "#fff", 0);
+    s += E(64, 74, 7, 4, "#ff9ec0", 0, 'opacity=".7"') + L("M108 92 Q118 96 126 92", OL, 2.4);
+    s += P("M30 98 Q8 84 4 60 Q22 72 34 76Z", "#b388ff", 2.6) + L("M8 64 L30 84", "#fff", 2, 0.5);
+    s += L("M56 108 Q70 118 86 110 M60 120 Q74 128 90 122", "#4fbf6b", 2.4, 0.8);
+    if (breathing) {
+      s += '<g class="dragon-breath">' + C(156, 78, 6, "#ffd23f", 0) + sparkle(152, 66, 7, "#ff9ec0") + sparkle(156, 92, 6, "#ffd23f") + "</g>";
+    }
+    return small("0 0 160 140", s, "dragon-svg", size);
+  }
+
+  /* =====================================================
+     AIRPORT TERMINAL (840 x 480)
+     ===================================================== */
+  function airportBackdropSVG() {
+    K.reset();
+    var s = "";
+    var i;
+    s += R(0, 0, 840, 480, 0, "#eaf4ff", 0);
+    /* the big window onto the runway */
+    s += R(0, 60, 840, 200, 0, lg("#8fd2ff", "#e6f6ff"), 0);
+    s += cloud(120, 104, 1.1, 0.95) + cloud(470, 92, 0.9, 0.9) + cloud(720, 120, 1, 0.9);
+    s += P("M0 232 Q200 210 420 226 Q640 210 840 230 V260 H0Z", "#9fd990", 0) + R(0, 236, 840, 24, 0, "#8e96a6", 0) + L("M0 248 H840", "#fff", 3, 0.9, 'stroke-dasharray="26 22"');
+    /* control tower */
+    s += R(54, 120, 22, 116, 2, "#fff", 2.6) + R(40, 98, 50, 26, 6, "#bfe6ff", 2.6) + R(36, 94, 58, 8, 3, "#8e96a6", 2.4) + C(65, 88, 4, "#ff6b6b", 1.6);
+    /* a parked airplane outside */
+    s += '<g transform="translate(470 150) scale(1.1)">' + planeInner(true) + "</g>";
+    for (i = 0; i <= 7; i++) s += R(i * 120 - 6, 56, 12, 208, 3, "#cfd6e4", 2.4);
+    s += R(0, 52, 840, 12, 0, "#cfd6e4", 2.4) + R(0, 256, 840, 12, 0, "#cfd6e4", 2.4);
+    /* signs */
+    s += R(560, 12, 240, 34, 8, "#ffd23f", 3) + '<g font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="17" fill="' + OL + '" text-anchor="middle"><text x="680" y="35">✈ 출발 · DEPARTURES</text></g>';
+    /* floor with shiny tiles, a suitcase and a plant */
+    s += R(0, 268, 840, 212, 0, "#f4f0ea", 0) + L("M0 268 H840", "#cfd6e4", 5);
+    for (i = 0; i < 14; i++) s += L("M" + i * 70 + " 268 L" + (i * 70 * 1.3 - 120) + " 480", "#e2dcd2", 2);
+    s += L("M0 330 H840 M0 410 H840", "#e2dcd2", 2);
+    s += R(700, 300, 60, 52, 8, "#ff9ec0", 3) + R(716, 288, 28, 14, 5, "none", 3) + L("M712 314 H748 M712 330 H748", "#fff", 3, 0.6) + C(712, 356, 5, OL, 0) + C(748, 356, 5, OL, 0);
+    s += R(790, 300, 40, 52, 4, "#e8845a", 2.8) + P("M810 300 C780 270 796 240 808 274 C804 228 836 236 814 278 C834 250 850 286 810 300Z", "#4fbf6b", 2.6);
+    return wrap("0 0 840 480", s, "airport-svg");
+  }
+
+  /* =====================================================
+     AIRPLANE (side view facing right, viewBox 0 0 300 120)
+     ===================================================== */
+  function planeInner(parked) {
+    var s = "";
+    s += P("M40 62 L14 18 L40 18 L76 58Z", "#ff6b9d", 3) + P(heartPath(32, 34, 6), "#fff", 0);
+    s += P("M26 64 C26 48 60 44 120 44 L232 44 C266 44 292 56 292 70 C292 82 270 88 240 88 L60 88 C38 88 26 78 26 64Z", "#fffaf6", 3.2);
+    s += L("M40 74 H262", "#ff6b9d", 6) + L("M40 80 H254", "#ffd23f", 3);
+    s += P("M250 50 C266 50 284 58 288 68 L254 66Z", "#8fd2ff", 2.4);
+    for (var i = 0; i < 8; i++) s += C(84 + i * 20, 60, 5.4, "#bfe6ff", 2);
+    s += P("M120 74 L176 74 L150 112 L128 112Z", "#e6e0f2", 3) + R(130, 92, 30, 12, 6, "#cfd6e4", 2.4);
+    s += P("M36 62 L8 66 L10 72 L40 70Z", "#ff6b9d", 2.4);
+    if (parked) s += L("M100 88 V100 M220 88 V100", OL, 3) + C(100, 102, 5, "#4a3a38", 2) + C(220, 102, 5, "#4a3a38", 2);
+    return s;
+  }
+  function planeSVG(w) {
+    K.reset();
+    return wrap("0 0 300 120", planeInner(false), "plane-svg", { par: "xMidYMid meet", w: w, h: Math.round((w * 120) / 300) });
+  }
+
+  /* =====================================================
+     FLAGS (viewBox 0 0 60 40)
+     ===================================================== */
+  var FLAGS = {
+    japan: function () {
+      return R(0, 0, 60, 40, 0, "#fff", 0) + C(30, 20, 11, "#e8454f", 0);
+    },
+    china: function () {
+      var s = R(0, 0, 60, 40, 0, "#e8454f", 0) + P(K.starPath(11, 11, 7, 2.8, 5), "#ffd23f", 0);
+      [[22, 4], [26, 8], [26, 14], [22, 18]].forEach(function (p) {
+        s += P(K.starPath(p[0], p[1], 2.2, 0.9, 5), "#ffd23f", 0);
+      });
+      return s;
+    },
+    france: function () {
+      return R(0, 0, 20, 40, 0, "#2f5bd6", 0) + R(20, 0, 20, 40, 0, "#fff", 0) + R(40, 0, 20, 40, 0, "#e8454f", 0);
+    },
+    usa: function () {
+      var s = "";
+      for (var i = 0; i < 7; i++) s += R(0, i * 5.72, 60, 5.72, 0, i % 2 ? "#fff" : "#e8454f", 0);
+      s += R(0, 0, 26, 20, 0, "#2f4fa8", 0);
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) s += C(3 + c * 5, 3 + r * 4.6, 0.9, "#fff", 0);
+      return s;
+    },
+    egypt: function () {
+      return R(0, 0, 60, 13.4, 0, "#e8454f", 0) + R(0, 13.3, 60, 13.4, 0, "#fff", 0) + R(0, 26.6, 60, 13.4, 0, "#2e2a26", 0) + P("M26 16 L30 24 L34 16 L30 19Z", "#e0a82e", 0);
+    },
+    australia: function () {
+      var s = R(0, 0, 60, 40, 0, "#2f3f9e", 0);
+      s += R(0, 0, 28, 18, 0, "#2f3f9e", 0) + L("M0 0 L28 18 M28 0 L0 18", "#fff", 4) + L("M0 0 L28 18 M28 0 L0 18", "#e8454f", 1.4) + L("M14 0 V18 M0 9 H28", "#fff", 5) + L("M14 0 V18 M0 9 H28", "#e8454f", 2.6);
+      [[14, 30, 3.4], [44, 8, 2], [52, 16, 2], [44, 32, 2.2], [38, 18, 2]].forEach(function (p) {
+        s += P(K.starPath(p[0], p[1], p[2], p[2] * 0.45, 7), "#fff", 0);
+      });
+      return s;
+    }
+  };
+  function flagSVG(key, w) {
+    K.reset();
+    var fn = FLAGS[key] || FLAGS.japan;
+    var h = Math.round((w * 40) / 60);
+    return wrap("0 0 60 40", fn() + R(0, 0, 60, 40, 2, "none", 2.4), "flag-svg flag-" + key, { par: "none", w: w, h: h });
+  }
+
+  /* =====================================================
+     COUNTRY BACKDROPS (840 x 480) - the landmark, animal and
+     food stall are separate tappable pieces drawn below.
+     ===================================================== */
+  function lantern(x, y) {
+    return L("M" + x + " " + (y - 14) + " V" + (y - 6), OL, 1.6) + E(x, y + 6, 11, 13, "#e8454f", 2.4) + R(x - 6, y - 8, 12, 4, 1, "#ffd23f", 1.4) + R(x - 6, y + 17, 12, 4, 1, "#ffd23f", 1.4) + L("M" + x + " " + (y - 6) + " V" + (y + 18), "#ff9a3c", 1.4, 0.7);
+  }
+  function bamboo(x, h) {
+    var s = "";
+    for (var y = 330; y > 330 - h; y -= 34) s += R(x, y - 34, 12, 34, 4, "#6fc46a", 2.2);
+    return s + P("M" + (x + 12) + " " + (360 - h) + " Q" + (x + 34) + " " + (350 - h) + " " + (x + 40) + " " + (366 - h) + " Q" + (x + 24) + " " + (366 - h) + " " + (x + 12) + " " + (366 - h) + "Z", "#4fbf6b", 1.8);
+  }
+  function palm(x, y, s) {
+    var p = '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' + P("M-4 0 Q8 -40 0 -90 L10 -90 Q18 -40 6 0Z", "#b07a48", 2.6);
+    [[-50, -70], [50, -70], [-36, -110], [40, -110]].forEach(function (fr, k) {
+      p += P("M5 -90 Q" + fr[0] * 0.5 + " " + (fr[1] - 30) + " " + fr[0] + " " + fr[1] + " Q" + fr[0] * 0.4 + " " + (fr[1] - 6) + " 5 -84Z", k % 2 ? "#4fbf6b" : "#3fae6c", 2.4);
+    });
+    return p + "</g>";
+  }
+  function tripBackdropSVG(key) {
+    K.reset();
+    var c = (TT.DATA.COUNTRIES && TT.DATA.COUNTRIES[key]) || { sky: ["#bfe6ff", "#eaf7ff"], ground: "#9bd48c" };
+    var s = R(0, 0, 840, 480, 0, lg(c.sky[0], c.sky[1]), 0);
+    var i;
+    s += C(720, 80, 34, key === "egypt" ? "#fff0a0" : "#ffe680", 0) + C(720, 80, 54, "#fff2a0", 0, 'opacity=".35"');
+    s += cloud(160, 70, 1, 0.9) + cloud(470, 110, 0.8, 0.85);
+    if (key === "egypt") {
+      s += P("M0 300 Q140 250 300 290 Q460 240 620 286 Q740 256 840 280 V340 H0Z", "#ecc27a", 0) + P("M0 320 Q200 290 420 318 Q640 292 840 316 V340 H0Z", "#f2d08a", 0);
+    } else if (c.sea) {
+      s += R(0, 258, 840, 80, 0, "#6cc4ee", 0) + L("M0 258 H840", "#fff", 4, 0.8);
+      for (i = 0; i < 8; i++) s += '<g class="twinkle" style="animation-delay:' + ((i * 0.37) % 2).toFixed(2) + 's">' + L("M" + (40 + i * 104) + " " + (280 + (i % 3) * 14) + " q8 -6 16 0 t16 0", "#fff", 2.4, 0.8) + "</g>";
+    } else {
+      s += P("M0 290 Q160 230 330 280 Q500 226 680 276 Q780 252 840 266 V340 H0Z", lighten(c.ground, 0.25), 0);
+    }
+    /* the ground she stands on */
+    s += P("M0 330 Q420 316 840 330 V480 H0Z", c.ground, 0) + L("M0 330 Q420 316 840 330", darken(c.ground, 0.15), 4, 0.6);
+    switch (key) {
+      case "japan":
+        s += cherry(70, 334, 1.6) + cherry(800, 340, 1.3);
+        s += '<g transform="translate(150 330)">' + R(-46, -120, 12, 120, 2, "#e8454f", 2.6) + R(34, -120, 12, 120, 2, "#e8454f", 2.6) + P("M-66 -128 Q0 -140 66 -128 L62 -116 Q0 -126 -62 -116Z", "#e8454f", 2.8) + R(-54, -104, 108, 10, 2, "#e8454f", 2.4) + R(-70, -134, 140, 8, 4, "#3d2c29", 2) + "</g>";
+        for (i = 0; i < 12; i++) s += E(60 + i * 66, 360 + (i % 3) * 30, 4, 2.6, "#ffb3cf", 0, 'opacity=".9"');
+        break;
+      case "china":
+        s += bamboo(18, 220) + bamboo(40, 170) + bamboo(780, 200) + bamboo(804, 250);
+        s += L("M90 40 Q420 90 750 40", OL, 2, 0.6);
+        [160, 290, 420, 550, 680].forEach(function (x, k) {
+          s += lantern(x, 66 + (k === 2 ? 8 : k % 2 ? 4 : 0));
+        });
+        break;
+      case "france":
+        s += R(0, 160, 130, 170, 0, "#fff3e0", 2.6) + R(16, 200, 40, 50, 3, "#bfe6ff", 2.4) + R(74, 200, 40, 50, 3, "#bfe6ff", 2.4);
+        for (i = 0; i < 5; i++) s += P("M" + i * 28 + " 150 H" + (i * 28 + 28) + " V176 Q" + (i * 28 + 14) + " 186 " + i * 28 + " 176Z", i % 2 ? "#fff" : "#e8454f", 2.2);
+        s += R(18, 252, 36, 8, 3, "#c96a4a", 1.6) + flower(28, 248, 4, "#ff6b9d", "#ffd23f") + flower(44, 248, 4, "#ffd23f", "#ff6b9d");
+        s += L("M790 330 V196", OL, 5) + L("M790 330 V196", "#4a3a38", 3) + R(776, 180, 28, 22, 6, "#ffe680", 2.6) + P("M772 182 L790 166 L808 182Z", "#4a3a38", 2.4);
+        break;
+      case "usa":
+        [[0, 150, 54], [56, 110, 48], [106, 170, 40], [740, 130, 50], [792, 90, 48]].forEach(function (b) {
+          s += R(b[0], b[1], b[2], 258 - b[1], 2, "#a9b6cf", 2.4);
+          for (var wy = b[1] + 12; wy < 248; wy += 18) for (var wx = b[0] + 8; wx < b[0] + b[2] - 8; wx += 14) s += R(wx, wy, 6, 8, 1, "#fff6b0", 0);
+        });
+        s += R(80, 330, 90, 30, 8, "#ffd23f", 3) + R(96, 318, 52, 18, 6, "#ffd23f", 3) + R(102, 322, 18, 10, 2, "#bfe6ff", 1.8) + R(124, 322, 18, 10, 2, "#bfe6ff", 1.8) + C(102, 362, 9, "#4a3a38", 2.4) + C(150, 362, 9, "#4a3a38", 2.4) + R(112, 312, 20, 7, 2, "#fff", 1.8);
+        break;
+      case "egypt":
+        s += palm(70, 340, 1.1) + palm(790, 336, 0.95);
+        s += P("M560 300 L610 220 L660 300Z", "#e0b060", 2.4) + L("M610 220 L626 300", "#c99a48", 2, 0.7);
+        break;
+      case "australia":
+        s += palm(800, 336, 1) + R(30, 240, 16, 100, 8, "#ff8a5b", 2.6) + L("M38 244 V336", "#fff", 3, 0.7);
+        s += E(150, 350, 40, 9, "#ffd23f", 2.4) + R(140, 312, 4, 40, 2, "#fff", 2) + P("M100 316 Q142 270 184 316Z", "#ff6b9d", 2.6);
+        break;
+    }
+    return wrap("0 0 840 480", s, "trip-svg trip-" + key);
+  }
+
+  /* landmarks (viewBox 0 0 300 300, standing on y=296) */
+  var LANDMARK = {
+    japan: function () {
+      return (
+        P("M0 296 L110 90 Q150 70 190 90 L300 296Z", "#7f9fd6", 3) + P("M110 90 Q150 70 190 90 L214 136 Q196 124 182 140 Q168 124 150 142 Q134 124 118 140 Q104 124 86 136Z", "#fff", 2.6) +
+        L("M60 240 L120 150 M210 170 L250 240", "#9cb6e6", 4, 0.6) + P("M0 296 Q150 250 300 296Z", "#8fd17a", 2.4)
+      );
+    },
+    china: function () {
+      var s = P("M0 296 L0 214 Q80 180 150 196 Q220 210 300 170 L300 296Z", "#8fd17a", 0);
+      s += P("M0 236 Q80 200 150 216 Q220 230 300 190 L300 214 Q220 252 150 238 Q80 222 0 258Z", "#d9c49a", 2.6);
+      for (var i = 0; i < 15; i++) {
+        var x = i * 20 + 4;
+        var y = 236 - Math.sin((i / 14) * Math.PI * 0.9) * 20 - (i > 9 ? (i - 9) * 6 : 0);
+        s += R(x, y - 12, 10, 12, 1, "#d9c49a", 2);
+      }
+      s += R(120, 150, 50, 66, 3, "#d9c49a", 3) + P("M110 152 L145 126 L180 152Z", "#e8454f", 3) + R(136, 176, 18, 40, 8, "#8a5a3c", 2.4);
+      return s;
+    },
+    france: function () {
+      return (
+        P("M150 8 L160 70 L176 150 L206 230 L240 296 L196 296 Q150 236 104 296 L60 296 L94 230 L124 150 L140 70Z", "#b08a5a", 3.2) +
+        R(112, 144, 76, 10, 2, "#9a7448", 2.6) + R(86, 222, 128, 12, 2, "#9a7448", 2.6) +
+        L("M140 70 L176 150 M160 70 L124 150 M124 150 L206 230 M176 150 L94 230", "#7a5a38", 2, 0.6) + L("M150 8 V-6", OL, 2.4) + C(150, 60, 3, "#ffe680", 0)
+      );
+    },
+    usa: function () {
+      return (
+        R(110, 220, 80, 76, 3, "#8fb8a6", 3) + R(98, 206, 104, 18, 3, "#8fb8a6", 3) +
+        P("M118 206 Q112 150 130 110 L170 110 Q188 150 182 206Z", "#7fd0b0", 3) + C(150, 92, 20, "#7fd0b0", 3) +
+        P("M132 78 L126 58 L140 72 L146 50 L154 72 L164 52 L166 74 L178 60 L170 80Z", "#7fd0b0", 2.4) +
+        L("M172 110 L196 40", OL, 9) + L("M172 110 L196 40", "#7fd0b0", 6) + P("M188 40 Q196 14 204 40Z", "#ffd23f", 2.4) + '<g class="twinkle">' + halo(196, 26, 18, "#ffd23f", 0.6) + "</g>" +
+        R(124, 140, 24, 30, 3, "#6abf9e", 2.2) + C(144, 92, 2, OL, 0) + C(156, 92, 2, OL, 0)
+      );
+    },
+    egypt: function () {
+      return (
+        P("M40 296 L150 60 L260 296Z", "#e8c070", 3.2) + P("M150 60 L180 296 L260 296Z", "#d4a654", 0) + L("M150 60 L180 296", OL, 2, 0.4) +
+        L("M92 180 H208 M72 224 H228 M114 134 H186 M56 260 H244", "#c99a48", 2, 0.7) + P("M262 296 L282 254 L300 296Z", "#e8c070", 2.4)
+      );
+    },
+    australia: function () {
+      var s = R(0, 262, 300, 34, 3, "#e8d8c0", 3);
+      [[30, 140, 262], [90, 70, 262], [150, 40, 262], [210, 90, 262]].forEach(function (sh, k) {
+        s += P("M" + sh[0] + " " + sh[2] + " Q" + (sh[0] + 6) + " " + sh[1] + " " + (sh[0] + 80 - k * 6) + " " + (sh[1] - 10) + " Q" + (sh[0] + 64) + " " + ((sh[1] + sh[2]) / 2) + " " + (sh[0] + 76) + " " + sh[2] + "Z", "#fffaf0", 3);
+        s += L("M" + (sh[0] + 10) + " " + (sh[2] - 10) + " Q" + (sh[0] + 14) + " " + (sh[1] + 30) + " " + (sh[0] + 60) + " " + (sh[1] + 6), "#d6cbe8", 2);
+      });
+      return s + P("M0 296 Q150 284 300 296", "none", 2.4);
+    }
+  };
+  function landmarkSVG(key, size) {
+    K.reset();
+    var fn = LANDMARK[key] || LANDMARK.japan;
+    return small("-6 -20 312 320", fn(), "landmark-svg landmark-" + key, size);
+  }
+
+  /* animals (viewBox 0 0 120 120, feet on y=112) */
+  var ANIMAL = {
+    deer: function () {
+      return (
+        E(60, 114, 36, 4, OL, 0, 'opacity=".16"') + R(34, 84, 8, 28, 3, "#c98a52", 2.4) + R(76, 84, 8, 28, 3, "#c98a52", 2.4) + E(58, 76, 34, 20, "#d9a066", 3) + C(46, 72, 3, "#fff", 0) + C(64, 80, 3, "#fff", 0) + C(56, 66, 2.6, "#fff", 0) +
+        P("M80 70 L88 40 L100 40 L96 74Z", "#d9a066", 3) + E(96, 36, 14, 11, "#d9a066", 3) + L("M90 26 L84 10 M84 16 L78 12 M98 26 L104 10 M104 16 L110 12", "#8a5a3c", 3) +
+        C(100, 34, 2.2, OL, 0) + C(110, 38, 2.4, OL, 0) + E(84, 30, 6, 3, "#d9a066", 2.2)
+      );
+    },
+    panda: function () {
+      return (
+        E(60, 114, 36, 4, OL, 0, 'opacity=".16"') + E(60, 84, 34, 28, "#fff", 3) + E(36, 104, 12, 9, OL, 0) + E(84, 104, 12, 9, OL, 0) + E(34, 78, 9, 14, OL, 0) + E(86, 78, 9, 14, OL, 0) +
+        C(60, 42, 28, "#fff", 3) + C(38, 20, 9, OL, 0) + C(82, 20, 9, OL, 0) + E(49, 42, 7, 9, OL, 0) + E(71, 42, 7, 9, OL, 0) + C(50, 41, 2.2, "#fff", 0) + C(70, 41, 2.2, "#fff", 0) +
+        E(60, 54, 4, 3, OL, 0) + L("M56 60 Q60 63 64 60", OL, 2) + E(42, 54, 5, 3, "#ffb3cf", 0, 'opacity=".8"') + E(78, 54, 5, 3, "#ffb3cf", 0, 'opacity=".8"') +
+        L("M96 110 L108 40", "#6fc46a", 6) + P("M106 52 Q118 44 120 54Z", "#4fbf6b", 1.6)
+      );
+    },
+    poodle: function () {
+      var s = E(60, 114, 32, 4, OL, 0, 'opacity=".16"');
+      [[30, 80], [42, 70], [56, 74], [70, 70], [82, 80], [56, 88], [40, 90], [74, 90]].forEach(function (p) {
+        s += C(p[0], p[1], 11, "#fff0f6", 2.4);
+      });
+      s += R(34, 90, 7, 20, 3, "#fff0f6", 2.2) + R(76, 90, 7, 20, 3, "#fff0f6", 2.2) + C(37, 110, 6, "#fff0f6", 2) + C(80, 110, 6, "#fff0f6", 2);
+      s += C(88, 44, 16, "#fff0f6", 2.8) + C(88, 28, 10, "#fff0f6", 2.4) + C(76, 46, 8, "#ffd9e8", 2.4) + C(100, 46, 8, "#ffd9e8", 2.4) + C(92, 44, 2, OL, 0) + C(84, 44, 2, OL, 0) + E(88, 52, 3, 2, OL, 0);
+      s += R(78, 58, 20, 5, 2, "#ff6b9d", 1.8) + C(20, 66, 8, "#fff0f6", 2.2) + L("M24 72 L30 78", OL, 2);
+      return s;
+    },
+    eagle: function () {
+      return (
+        E(60, 114, 26, 4, OL, 0, 'opacity=".16"') +
+        P("M60 52 Q12 30 4 62 Q26 54 42 68Z", "#8a5a3c", 3) + P("M60 52 Q108 30 116 62 Q94 54 78 68Z", "#8a5a3c", 3) +
+        E(60, 76, 20, 28, "#8a5a3c", 3) + C(60, 40, 16, "#fff", 3) + P("M66 42 L80 46 L68 52Z", "#ffd23f", 2.2) + C(64, 38, 2.4, OL, 0) +
+        L("M52 102 L50 112 M68 102 L70 112", "#ffd23f", 4) + P("M50 100 L60 112 L70 100Z", "#fff", 2)
+      );
+    },
+    camel: function () {
+      return (
+        E(60, 114, 40, 4, OL, 0, 'opacity=".16"') + R(26, 76, 8, 36, 3, "#d9a066", 2.4) + R(40, 78, 8, 34, 3, "#d9a066", 2.4) + R(70, 78, 8, 34, 3, "#d9a066", 2.4) + R(84, 76, 8, 36, 3, "#d9a066", 2.4) +
+        P("M20 78 Q20 56 36 56 Q44 30 56 54 Q66 30 76 54 Q92 54 96 70 L100 44 Q104 30 114 34 Q120 40 112 44 L108 50 L104 82 Q60 92 20 78Z", "#e6b77a", 3) +
+        C(112, 38, 1.8, OL, 0) + R(40, 50, 26, 10, 3, "#e8454f", 2) + L("M44 54 H62", "#ffd23f", 2)
+      );
+    },
+    kangaroo: function () {
+      return (
+        E(60, 114, 34, 4, OL, 0, 'opacity=".16"') + P("M30 104 Q8 108 2 96 Q22 98 36 90Z", "#d9915a", 2.8) +
+        E(56, 80, 22, 28, "#e0a06a", 3) + E(60, 88, 11, 13, "#f6d2a8", 2.2) + C(60, 82, 5, "#e0a06a", 1.6) +
+        P("M40 102 L70 104 L78 112 L36 112Z", "#d9915a", 2.6) + C(66, 44, 15, "#e0a06a", 3) + P("M58 32 L54 12 L64 28Z M70 30 L76 10 L80 30Z", "#e0a06a", 2.4) +
+        C(70, 42, 2.2, OL, 0) + E(80, 48, 3, 2.4, OL, 0) + L("M50 70 L42 78 M66 70 L74 76", "#d9915a", 4)
+      );
+    }
+  };
+  function animalSVG(key, size) {
+    K.reset();
+    var fn = ANIMAL[key] || ANIMAL.deer;
+    return small("0 0 120 120", fn(), "animal-svg animal-" + key, size);
+  }
+
+  /* foods from far away (viewBox 0 0 64 64) */
+  var FOOD = {
+    sushi: function () {
+      return E(32, 50, 26, 6, OL, 0, 'opacity=".14"') + R(8, 30, 22, 18, 7, "#fffaf0", 2.4) + P("M6 32 Q19 20 32 32Z", "#ff8a6b", 2.2) + L("M12 28 L16 24 M20 26 L24 22", "#fff", 1.6, 0.7) + R(34, 28, 22, 20, 6, "#2e3a2e", 2.4) + C(45, 38, 7, "#fffaf0", 0) + C(45, 38, 3.4, "#ff9a3c", 0);
+    },
+    croissant: function () {
+      return E(32, 52, 24, 5, OL, 0, 'opacity=".14"') + P("M6 42 Q8 22 32 20 Q56 22 58 42 Q50 36 44 40 Q38 30 32 32 Q26 30 20 40 Q14 36 6 42Z", "#e8a33a", 2.6) + L("M20 40 Q22 30 28 26 M44 40 Q42 30 36 26", "#b8742a", 2) + L("M22 26 Q30 22 38 24", "#fff", 2, 0.5);
+    },
+    burger: function () {
+      return E(32, 56, 24, 5, OL, 0, 'opacity=".14"') + P("M8 30 Q8 10 32 10 Q56 10 56 30Z", "#e8a33a", 2.6) + R(6, 30, 52, 6, 3, "#4fbf6b", 2) + R(8, 36, 48, 8, 4, "#8a4a2a", 2.4) + R(6, 34, 52, 4, 2, "#ffd23f", 0) + P("M8 44 H56 Q56 54 32 54 Q8 54 8 44Z", "#e8a33a", 2.6) + C(22, 18, 1.4, "#fff", 0) + C(34, 16, 1.4, "#fff", 0) + C(44, 20, 1.4, "#fff", 0);
+    },
+    dates: function () {
+      return E(32, 54, 26, 5, OL, 0, 'opacity=".14"') + E(32, 46, 26, 8, "#fff3dc", 2.4) + E(22, 38, 8, 12, "#8a4a2a", 2.2, 'transform="rotate(-20 22 38)"') + E(36, 36, 8, 12, "#a0582e", 2.2) + E(48, 40, 8, 12, "#8a4a2a", 2.2, 'transform="rotate(20 48 40)"') + L("M34 28 Q36 26 38 28", "#fff", 1.6, 0.6);
+    },
+    meatpie: function () {
+      return E(32, 54, 26, 5, OL, 0, 'opacity=".14"') + P("M6 38 L12 52 H52 L58 38Z", "#d9a066", 2.6) + E(32, 36, 26, 10, "#e8b469", 2.6) + L("M14 36 Q32 30 50 36", "#c98a3a", 2) + P("M28 32 Q32 22 36 32Z", "#e8454f", 1.6) + L("M22 50 V40 M32 52 V42 M42 50 V40", "#b8742a", 1.6, 0.6);
+    }
+  };
+  function worldFoodSVG(key, size) {
+    if (!FOOD[key]) return TT.art.foodSVG ? TT.art.foodSVG(key, size) : "";
+    K.reset();
+    return small("0 0 64 64", FOOD[key](), "food-svg food-" + key, size, "xMidYMid meet");
+  }
+
+  /* the little food cart in every country (viewBox 0 0 160 140) */
+  function foodCartSVG(key, size) {
+    K.reset();
+    var a = { japan: "#ff9ec0", china: "#e8454f", france: "#4d7cf0", usa: "#e8454f", egypt: "#e0a82e", australia: "#3ecf8e" }[key] || "#ff9ec0";
+    var s = E(80, 134, 66, 6, OL, 0, 'opacity=".16"');
+    s += R(26, 30, 6, 60, 2, "#8a5a3c", 2.2) + R(128, 30, 6, 60, 2, "#8a5a3c", 2.2);
+    for (var i = 0; i < 6; i++) s += P("M" + (14 + i * 22) + " 20 H" + (36 + i * 22) + " V40 Q" + (25 + i * 22) + " 50 " + (14 + i * 22) + " 40Z", i % 2 ? "#fff" : a, 2.2);
+    s += R(10, 14, 140, 8, 4, darken(a, 0.2), 2.4);
+    s += R(14, 84, 132, 40, 6, "#fff3dc", 3) + R(10, 78, 140, 10, 4, "#d9a066", 2.6) + C(40, 128, 9, "#4a3a38", 2.4) + C(120, 128, 9, "#4a3a38", 2.4);
+    s += R(54, 94, 52, 22, 6, "#fff", 2.4);
+    return small("0 0 160 140", s, "food-cart-svg", size);
+  }
+
+  /* a passport stamp (viewBox 0 0 80 80) */
+  function stampSVG(key, size, got) {
+    K.reset();
+    var col = got ? "#e8454f" : "#cfc8bc";
+    var s = C(40, 40, 34, got ? "#fff6f0" : "#f6f2ec", 3) + '<circle cx="40" cy="40" r="28" fill="none" stroke="' + col + '" stroke-width="2" stroke-dasharray="4 4"/>';
+    s += '<g transform="translate(22 28) scale(.6)">' + (got ? (FLAGS[key] || FLAGS.japan)() : R(0, 0, 60, 40, 3, "#eee8e0", 0)) + "</g>";
+    return small("0 0 80 80", '<g transform="rotate(-8 40 40)">' + s + "</g>", "stamp-svg", size, "xMidYMid meet");
+  }
+
+  TT.art.castleBackdropSVG = castleBackdropSVG;
+  TT.art.crownCushionSVG = crownCushionSVG;
+  TT.art.dragonSVG = dragonSVG;
+  TT.art.airportBackdropSVG = airportBackdropSVG;
+  TT.art.planeSVG = planeSVG;
+  TT.art.flagSVG = flagSVG;
+  TT.art.tripBackdropSVG = tripBackdropSVG;
+  TT.art.landmarkSVG = landmarkSVG;
+  TT.art.animalSVG = animalSVG;
+  TT.art.worldFoodSVG = worldFoodSVG;
+  TT.art.foodCartSVG = foodCartSVG;
+  TT.art.stampSVG = stampSVG;
 })();
 
 
@@ -13828,6 +15417,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   var listeners = {};
   var timers = [];
   var nextPlacementId = 1;
+  var MAX_PHOTOS = 30;
 
   function defaultData() {
     return {
@@ -13897,6 +15487,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       quizStreak: 0,
       fishCaught: 0,
       ducksFed: 0,
+      fishFed: 0,
+      photos: [],
+      photosTaken: 0,
+      stamps: {},
+      flights: 0,
       unlockedStickers: {},
       caughtFish: {},
       bakeryOrdersDone: 0,
@@ -13993,6 +15588,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       quizStreak: data.quizStreak,
       fishCaught: data.fishCaught,
       ducksFed: data.ducksFed,
+      fishFed: data.fishFed,
+      photos: data.photos,
+      photosTaken: data.photosTaken,
+      stamps: data.stamps,
+      flights: data.flights,
       unlockedStickers: data.unlockedStickers,
       caughtFish: data.caughtFish,
       bakeryOrdersDone: data.bakeryOrdersDone,
@@ -14494,8 +16094,16 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         hair: TT.DATA.HAIR[h.hair] || h.hair === "bald" ? h.hair : p.hair,
         hairC: typeof h.hairC === "string" && /^#[0-9a-f]{6}$/i.test(h.hairC) ? h.hairC : p.hairC,
         x: typeof h.x === "number" && isFinite(h.x) ? h.x : null,
-        y: typeof h.y === "number" && isFinite(h.y) ? h.y : null
+        y: typeof h.y === "number" && isFinite(h.y) ? h.y : null,
+        pose: typeof h.pose === "string" && /^(stand|wave|dance|sit|spin|jump|sleep|cheer)$/.test(h.pose) ? h.pose : "stand",
+        follow: !!h.follow
       };
+    });
+    /* at most three of them come along on outings */
+    data.housemates.filter(function (h) {
+      return h.follow;
+    }).slice(3).forEach(function (h) {
+      h.follow = false;
     });
     ["ownedAccessories", "ownedFurniture", "ownedGroceries", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
       if (!data[k] || typeof data[k] !== "object" || Array.isArray(data[k])) data[k] = {};
@@ -14517,13 +16125,25 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     data.matchGamesWon = count(data.matchGamesWon);
     data.fishCaught = count(data.fishCaught);
     data.ducksFed = count(data.ducksFed);
+    data.fishFed = count(data.fishFed);
+    data.photosTaken = count(data.photosTaken);
+    data.flights = count(data.flights);
+    data.stamps = plainObj(data.stamps);
+    Object.keys(data.stamps).forEach(function (k) {
+      if (!TT.DATA.COUNTRIES || !TT.DATA.COUNTRIES[k]) delete data.stamps[k];
+      else data.stamps[k] = true;
+    });
+    /* photos are small recipes (where, who, which pose), redrawn when shown */
+    data.photos = (Array.isArray(data.photos) ? data.photos : []).filter(function (ph) {
+      return ph && typeof ph === "object" && typeof ph.place === "string" && TT.WORLD.PLACES[ph.place] && ph.look && typeof ph.look === "object";
+    }).slice(-MAX_PHOTOS);
     data.quizStreak = count(data.quizStreak);
     if (data.soundMode !== "sound" && data.soundMode !== "name") data.soundMode = "sound";
     data.cart = [];
     data.riding = false;
     data.selling = false;
     data.place = "home";
-    if (!data.atPlace) data.atPlace = "home";
+    if (!data.atPlace || !TT.WORLD.PLACES[data.atPlace] || data.atPlace === "trip") data.atPlace = "home";
 
     data.placedItems.forEach(function (it) {
       if (it && typeof it.id === "string" && /^p(\d+)$/.test(it.id)) {
@@ -15273,6 +16893,15 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         tone(ctx, 740, 0.05, 0.14, "triangle", 0.07, 360);
       } else if (name === "whoosh") {
         tone(ctx, 220, 0, 0.16, "sine", 0.08, 520);
+      } else if (name === "shutter") {
+        tone(ctx, 1800, 0, 0.03, "square", 0.05, 900);
+        tone(ctx, 1200, 0.06, 0.04, "square", 0.05, 600);
+      } else if (name === "plane") {
+        tone(ctx, 140, 0, 1.2, "sawtooth", 0.035, 320);
+        tone(ctx, 210, 0.1, 1.1, "triangle", 0.05, 460);
+      } else if (name === "hammer") {
+        tone(ctx, 300, 0, 0.05, "square", 0.07, 140);
+        tone(ctx, 300, 0.16, 0.05, "square", 0.07, 140);
       } else if (name === "fanfare") {
         [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
           tone(ctx, f, i * 0.09, 0.26, "triangle", 0.11);
@@ -15628,15 +17257,96 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         skinTone: d.skinTone,
         face: d.face,
         expression: d.expression,
-        accessories: d.accessories,
+        accessories: wornAccessories(),
         pose: mode || d.pose,
         width: w,
         height: h
       });
+      appendFollowers(slot);
     });
     /* asleep in a real bed, she is drawn into the bed instead */
     if (TT.scenes && TT.scenes.home && TT.scenes.home.syncBed) TT.scenes.home.syncBed();
     renderPlayerChip();
+  }
+
+  /* what she wears right now, including anything only borrowed for a
+     moment (the castle's crown), which is never saved */
+  function wornAccessories() {
+    var d = TT.state.data;
+    var o = TT.ui.wearOverride;
+    return o ? Object.assign({}, d.accessories, o) : d.accessories;
+  }
+
+  /* ---------- family members who come along ---------- */
+  /* At home they live in the house, and in the closet / her own shop she is
+     on her own; everywhere else they stand right behind her. */
+  var NO_FOLLOW = { homeChar: 1, closetChar: 1, shopChar: 1 };
+  /* poses they can copy; fishing, riding and driving are hers alone */
+  var COPY_POSES = /^(stand|wave|dance|sit|spin|jump|sleep|cheer|tiptoe|bow|walk)$/;
+
+  function followers() {
+    var d = TT.state && TT.state.data;
+    if (!d || !TT.DATA.PEOPLE) return [];
+    return (d.housemates || []).filter(function (h) {
+      return h.follow && TT.DATA.PEOPLE[h.key];
+    });
+  }
+
+  function followerSvg(hm, height, pose, expr) {
+    var p = TT.DATA.PEOPLE[hm.key];
+    return TT.art.renderNPC({
+      gender: p.gender,
+      skin: p.skin,
+      hairC: hm.hairC,
+      hair: hm.hair,
+      outfit: hm.outfit,
+      glasses: p.glasses, beard: p.beard,
+      pose: COPY_POSES.test(pose || "") ? pose : "stand",
+      expression: expr || "happy",
+      height: height
+    });
+  }
+
+  /* opts: base (her height in px), pose, side ("left" | "right"), cls */
+  function followersHTML(opts) {
+    opts = opts || {};
+    var list = followers();
+    if (!list.length || !TT.art || !TT.art.renderNPC) return "";
+    var d = TT.state.data;
+    var base = opts.base || 110;
+    var expr = d.expression === "eating" ? "eating" : "happy";
+    var html = '<div class="followers side-' + (opts.side || "left") + (opts.cls ? " " + opts.cls : "") + '" aria-hidden="true">';
+    list.forEach(function (hm) {
+      var p = TT.DATA.PEOPLE[hm.key];
+      html += '<span class="follower" data-person="' + hm.key + '" title="' + p.name + " · " + p.ko + '">' + followerSvg(hm, Math.round((p.h * base) / 112), opts.pose, expr) + "</span>";
+    });
+    return html + "</div>";
+  }
+
+  function appendFollowers(slot) {
+    if (!slot || NO_FOLLOW[slot.id]) return;
+    var old = slot.querySelector(".followers");
+    if (old) old.remove();
+    var d = TT.state.data;
+    var bh = parseFloat(slot.getAttribute("data-bh")) || 110;
+    var scale = slot.getAttribute("data-scalable") !== "false" ? d.charSize || 1 : 1;
+    var html = followersHTML({
+      base: bh * scale,
+      pose: slot.getAttribute("data-pose-mode") || d.pose,
+      side: slot.getAttribute("data-follow-side") || "left"
+    });
+    if (!html) return;
+    slot.insertAdjacentHTML("beforeend", html);
+    var box = slot.querySelector(".followers");
+    box.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest(".follower");
+      if (!el) return;
+      e.stopPropagation();
+      var p = TT.DATA.PEOPLE[el.getAttribute("data-person")];
+      if (!p) return;
+      sayName(p.ko, p.name, p.rom);
+      bounce(el);
+    });
   }
 
   function renderPlayerChip() {
@@ -15715,6 +17425,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     hideToast: hideToast,
     bounce: bounce,
     refreshCharacters: refreshCharacters,
+    wearOverride: null,
+    wornAccessories: wornAccessories,
+    followers: followers,
+    followersHTML: followersHTML,
+    appendFollowers: appendFollowers,
     renderCoins: renderCoins,
     renderPlayerChip: renderPlayerChip,
     updateBagBadge: updateBagBadge,
@@ -16024,6 +17739,333 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 })();
 
 
+/* === src/js/engine/camera.js === */
+/* The camera: snap a photo of wherever she is (with whoever came along),
+   keep it in the photo album, and save it as a picture file.
+   A photo is stored as a small recipe and redrawn when it is shown. */
+(function () {
+  var TT = (window.TT = window.TT || {});
+
+  var MAX_PHOTOS = 30;
+  var FRAME_W = 880;
+  var FRAME_H = 600;
+  var inited = false;
+
+  function $(sel, ctx) {
+    return (ctx || document).querySelector(sel);
+  }
+  function D() {
+    return TT.state.data;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* put one finished <svg> inside another at (x, y, w, h) */
+  function nest(svg, x, y, w, h, par) {
+    return String(svg || "").replace(/^<svg\b[^>]*>/, function (tag) {
+      var vb = /viewBox="([^"]*)"/.exec(tag);
+      var pa = /preserveAspectRatio="([^"]*)"/.exec(tag);
+      var cls = /class="([^"]*)"/.exec(tag);
+      return (
+        '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (vb ? ' viewBox="' + vb[1] + '"' : "") +
+        ' preserveAspectRatio="' + (par || (pa ? pa[1] : "xMidYMid meet")) + '"' + (cls ? ' class="' + cls[1] + '"' : "") + ' overflow="visible">'
+      );
+    });
+  }
+
+  /* ---------- the recipe ---------- */
+  function activeSlot() {
+    var scene = $(".scene.on");
+    return scene ? scene.querySelector("[data-char-slot]") : null;
+  }
+
+  function snapshot() {
+    var d = D();
+    var slot = activeSlot();
+    var place = d.place;
+    var people;
+    if (place === "home") {
+      people = (d.housemates || []).map(function (h) {
+        return { key: h.key, outfit: h.outfit, hair: h.hair, hairC: h.hairC, pose: h.pose || "stand" };
+      });
+    } else {
+      people = (TT.ui.followers ? TT.ui.followers() : []).map(function (h) {
+        return { key: h.key, outfit: h.outfit, hair: h.hair, hairC: h.hairC, pose: null };
+      });
+    }
+    var now = new Date();
+    return {
+      id: now.getTime(),
+      date: now.getFullYear() + "." + (now.getMonth() + 1) + "." + now.getDate(),
+      place: place,
+      room: d.homeRoom,
+      wp: d.roomWallpapers && d.roomWallpapers[d.homeRoom],
+      time: d.timeOfDay,
+      country: place === "trip" && TT.scenes.trip ? TT.scenes.trip.country() : null,
+      look: {
+        outfit: d.outfit,
+        hair: d.hair,
+        hairColor: d.hairColor,
+        skinTone: d.skinTone,
+        face: d.face,
+        accessories: Object.assign({}, TT.ui.wornAccessories ? TT.ui.wornAccessories() : d.accessories),
+        expression: d.expression === "eating" ? "happy" : d.expression
+      },
+      pose: (slot && slot.getAttribute("data-pose-mode")) || d.pose || "stand",
+      people: people.slice(0, 5),
+      pets: place === "home" ? (d.activePets || []).slice(0, 2) : []
+    };
+  }
+
+  /* ---------- drawing a photo ---------- */
+  function placeName(ph) {
+    var W = TT.WORLD;
+    if (ph.place === "trip" && ph.country && TT.DATA.COUNTRIES[ph.country]) {
+      var c = TT.DATA.COUNTRIES[ph.country];
+      return { ko: c.ko, en: c.name };
+    }
+    return { ko: W.PLACE_KO ? W.PLACE_KO[ph.place] || W.PLACES[ph.place].ko : W.PLACES[ph.place].ko, en: W.PLACES[ph.place].en };
+  }
+
+  function backdrop(ph) {
+    var A = TT.art;
+    var p = ph.place;
+    try {
+      if (p === "home") return A.roomBackdropSVG(ph.room || "living", ph.wp, ph.time);
+      if (p === "park") return A.parkBackdropSVG(ph.time);
+      if (p === "beach") return A.beachBackdropSVG(ph.time);
+      if (p === "bakery") return A.bakeryBackdropSVG();
+      if (p === "ballet") return A.balletBackdropSVG();
+      if (p === "shop") return A.shopBackdropSVG();
+      if (p === "map") return A.mapBackdropSVG();
+      if (p === "castle") return A.castleBackdropSVG();
+      if (p === "airport") return A.airportBackdropSVG();
+      if (p === "trip" && ph.country) {
+        return A.tripBackdropSVG(ph.country).replace(/<\/svg>$/, nest(A.landmarkSVG(ph.country, 240), 470, 70, 280, 280) + "</svg>");
+      }
+      if (TT.WORLD.isStore(p)) {
+        var st = TT.WORLD.STORES[p] || {};
+        return (
+          '<svg viewBox="0 0 840 480" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="840" height="352" fill="' + (st.wall || "#ffe9d6") + '"/>' +
+          '<rect y="352" width="840" height="128" fill="' + (st.floor || "#f0dcb4") + '"/>' + nest(A.storeFixturesSVG(p), 0, 0, 840, 480) + "</svg>"
+        );
+      }
+    } catch (e) {}
+    return '<svg viewBox="0 0 840 480" xmlns="http://www.w3.org/2000/svg"><rect width="840" height="340" fill="#ffe3ee"/><rect y="340" width="840" height="140" fill="#f6d8b8"/><circle cx="700" cy="90" r="40" fill="#fff6b0"/></svg>';
+  }
+
+  var PHOTO_POSES = /^(stand|wave|dance|sit|spin|jump|sleep|cheer|tiptoe|bow)$/;
+
+  function people(ph) {
+    var out = "";
+    var A = TT.art;
+    var base = 210;
+    var list = ph.people || [];
+    list.forEach(function (hm, i) {
+      var p = TT.DATA.PEOPLE[hm.key];
+      if (!p) return;
+      var pose = hm.pose || ph.pose;
+      var h = Math.round((p.h * base) / 112);
+      var w = Math.round((h * 200) / 260);
+      var cx = i % 2 === 0 ? 420 - 150 - Math.floor(i / 2) * 120 : 420 + 150 + Math.floor(i / 2) * 120;
+      out += nest(A.renderNPC({ gender: p.gender, skin: p.skin, hairC: hm.hairC, hair: hm.hair, outfit: hm.outfit, glasses: p.glasses, beard: p.beard, pose: PHOTO_POSES.test(pose || "") ? pose : "stand", height: h }), cx - w / 2, 466 - h, w, h);
+    });
+    (ph.pets || []).forEach(function (k, i) {
+      if (!A.petIconSVG) return;
+      out += nest(A.petIconSVG(k, 90), i ? 120 : 690, 370, 90, 90);
+    });
+    var me = ph.look || {};
+    var mh = base;
+    var mw = Math.round((mh * 200) / 260);
+    out += nest(
+      A.renderCharacter({
+        outfit: me.outfit,
+        hair: me.hair,
+        hairColor: me.hairColor,
+        skinTone: me.skinTone,
+        face: me.face,
+        accessories: me.accessories,
+        expression: me.expression || "happy",
+        pose: PHOTO_POSES.test(ph.pose || "") ? ph.pose : "stand",
+        width: mw,
+        height: mh
+      }),
+      420 - mw / 2,
+      470 - mh,
+      mw,
+      mh
+    );
+    return out;
+  }
+
+  /* the whole polaroid: white frame, the picture, and a caption */
+  function photoSVG(ph, width) {
+    var name = placeName(ph);
+    var w = width || FRAME_W;
+    var h = Math.round((w * FRAME_H) / FRAME_W);
+    var clipId = "phclip" + ph.id + Math.floor(Math.random() * 1e6);
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + FRAME_W + " " + FRAME_H + '" width="' + w + '" height="' + h + '" class="photo-svg">' +
+      '<defs><clipPath id="' + clipId + '"><rect x="20" y="20" width="840" height="480" rx="6"/></clipPath></defs>' +
+      '<rect x="2" y="2" width="876" height="596" rx="18" fill="#fffdf8" stroke="#3d2c29" stroke-width="4"/>' +
+      '<g clip-path="url(#' + clipId + ')">' + nest(backdrop(ph), 20, 20, 840, 480, "xMidYMid slice") + '<g transform="translate(20 20)">' + people(ph) + "</g></g>" +
+      '<rect x="20" y="20" width="840" height="480" rx="6" fill="none" stroke="#3d2c29" stroke-width="3"/>' +
+      '<text x="40" y="560" font-family="Fredoka, Nunito, sans-serif" font-size="34" font-weight="700" fill="#3d2c29">📷 ' + esc(name.ko) + " · " + esc(name.en) + "</text>" +
+      '<text x="840" y="560" font-family="Fredoka, Nunito, sans-serif" font-size="26" fill="#9a8a84" text-anchor="end">' + esc(ph.date || "") + "</text>" +
+      "</svg>"
+    );
+  }
+
+  /* ---------- saving as a picture file ---------- */
+  function toPNG(ph, done) {
+    var svg = photoSVG(ph, FRAME_W * 2);
+    var img = new Image();
+    img.onload = function () {
+      var cv = document.createElement("canvas");
+      cv.width = FRAME_W * 2;
+      cv.height = FRAME_H * 2;
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fffdf8";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      done(cv);
+    };
+    img.onerror = function () {
+      done(null);
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function savePhoto(ph) {
+    toPNG(ph, function (cv) {
+      if (!cv) {
+        TT.ui.toast("Sorry, that photo could not be saved.", "warn");
+        return;
+      }
+      var name = "tiny-photo-" + ph.id + ".png";
+      var finish = function (url, revoke) {
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (revoke) setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 4000);
+        TT.ui.toast("Photo saved! 💾 " + name, "good");
+      };
+      if (cv.toBlob) {
+        cv.toBlob(function (blob) {
+          if (blob) finish(URL.createObjectURL(blob), true);
+          else finish(cv.toDataURL("image/png"), false);
+        }, "image/png");
+      } else {
+        finish(cv.toDataURL("image/png"), false);
+      }
+    });
+  }
+
+  /* ---------- snap! ---------- */
+  function flash() {
+    var f = $("#cameraFlash");
+    if (!f) return;
+    f.classList.remove("go");
+    void f.offsetWidth;
+    f.classList.add("go");
+  }
+
+  function snap() {
+    var d = D();
+    if (d.place === "map" && d.riding) return;
+    var ph = snapshot();
+    flash();
+    if (TT.audio) TT.audio.playSFX("shutter");
+    TT.ui.say("김치!", "Say kimchi! (Koreans say 'kimchi' instead of 'cheese')", "gimchi!", d.gender === "boy" ? "male" : "female", { priority: "tap" });
+    d.photos = (d.photos || []).concat([ph]).slice(-MAX_PHOTOS);
+    d.photosTaken = (d.photosTaken || 0) + 1;
+    TT.state.save();
+    if (TT.state.checkStickers) TT.state.checkStickers();
+    setTimeout(function () {
+      openPhoto(ph, true);
+    }, 420);
+  }
+
+  function findPhoto(id) {
+    var list = D().photos || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function openPhoto(ph, fresh) {
+    TT.modals.picker.open({
+      title: fresh ? "📷 찰칵! · Snap!" : "🖼️ 사진 · Photo",
+      min: 110,
+      sections: [
+        { title: '<div class="photo-big">' + photoSVG(ph, 560) + "</div>", items: [] },
+        {
+          items: [
+            { html: '<span class="pk-emoji">💾</span>', ko: "저장", en: "Save picture", onPick: function () { savePhoto(ph); } },
+            { html: '<span class="pk-emoji">🖼️</span>', ko: "앨범", en: "Photo album (" + (D().photos || []).length + ")", onPick: openAlbum },
+            {
+              html: '<span class="pk-emoji">🗑️</span>',
+              ko: "지우기",
+              en: "Delete",
+              onPick: function () {
+                D().photos = (D().photos || []).filter(function (p) {
+                  return p.id !== ph.id;
+                });
+                TT.state.save();
+                TT.ui.toast("Photo deleted.", "good");
+                if (D().photos.length) openAlbum();
+              }
+            }
+          ]
+        }
+      ]
+    });
+  }
+
+  function openAlbum() {
+    var list = (D().photos || []).slice().reverse();
+    TT.modals.picker.open({
+      title: "🖼️ 사진 앨범 · Photo Album (" + list.length + ")",
+      min: 150,
+      items: list.length
+        ? list.map(function (ph) {
+            var n = placeName(ph);
+            return {
+              html: photoSVG(ph, 140),
+              ko: n.ko,
+              en: n.en + " · " + ph.date,
+              onPick: function () {
+                var p = findPhoto(ph.id);
+                if (p) openPhoto(p, false);
+              }
+            };
+          })
+        : [{ html: '<span class="pk-emoji">📷</span>', ko: "사진이 없어요", en: "No photos yet — tap the camera to take one!" }]
+    });
+  }
+
+  function init() {
+    if (inited) return;
+    inited = true;
+    var btn = $("#cameraBtn");
+    if (btn) btn.addEventListener("click", snap);
+  }
+
+  TT.camera = {
+    init: init,
+    snap: snap,
+    openAlbum: openAlbum,
+    photoSVG: photoSVG,
+    toPNG: toPNG
+  };
+})();
+
+
 /* === src/js/scenes/home.js === */
 (function () {
   var TT = (window.TT = window.TT || {});
@@ -16093,7 +18135,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   var FLOOR_MIN = 2;
   var FLOOR_MAX = 26;
   /* furniture she can sit or lie on, with where her seat sits inside it */
-  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85, armchair: 0.8, beanbag: 0.85 };
+  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85, armchair: 0.8, beanbag: 0.85, rockingchair: 0.74, bench: 0.8 };
 
   function clampItemPos(it, size) {
     var box = stageBox();
@@ -16810,19 +18852,38 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         TT.audio.playSFX("click");
         break;
       case "aquarium":
+        feedFish(el, size);
+        break;
+      case "rock":
         c = itemCenter(el);
-        TT.audio.playSFX("splash");
+        TT.audio.playSFX("pop");
+        rockItem(el, "rocking");
         TT.ui.hearts("sceneHome", c.x);
-        [-4, 3, 8].forEach(function (dx, i) {
+        TT.ui.bubbleSay($("#bubbleHome"), "이랴! 달려라!", "Giddy-up, horsey!", "irya! dallyeora!");
+        break;
+      case "train":
+        c = itemCenter(el);
+        TT.audio.playSFX("horn");
+        rockItem(el, "chugging");
+        ["💨", "💨"].forEach(function (g, i) {
           TT.state.later(function () {
-            TT.ui.floaty(
-              "sceneHome",
-              '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#dff3ff" stroke="#4db8ff" stroke-width="2"/></svg>',
-              c.x + dx,
-              c.bottom + 14 + i * 3
-            );
-          }, i * 140);
+            TT.ui.floaty("sceneHome", '<span style="font-size:22px">' + g + "</span>", c.x - 3 - i * 3, c.bottom + 18);
+          }, i * 260);
         });
+        TT.ui.bubbleSay($("#bubbleHome"), "칙칙폭폭!", "Choo-choo!", "chikchik pokpok!");
+        break;
+      case "birdhouse":
+        c = itemCenter(el);
+        TT.audio.playSFX("note", 3);
+        TT.ui.bounce(el, "wiggle");
+        TT.ui.floaty("sceneHome", '<span style="font-size:26px">🐦</span>', c.x + 2, c.bottom + 30);
+        TT.ui.bubbleSay($("#bubbleHome"), "짹짹! 새가 왔어요", "Tweet tweet! A little bird!", "jjaekjjaek! saega wasseoyo");
+        break;
+      case "cuckoo":
+        c = itemCenter(el);
+        TT.audio.playSFX("bell");
+        rockItem(el, "cuckooing");
+        TT.ui.bubbleSay($("#bubbleHome"), "뻐꾹! 뻐꾹!", "Cuckoo! Cuckoo!", "ppeokkuk! ppeokkuk!");
         break;
       case "shelf":
         if (TT.modals && TT.modals.book && TT.modals.book.open) TT.modals.book.open();
@@ -16850,6 +18911,56 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       default:
         TT.ui.bounce(el);
     }
+  }
+
+  /* a quick wobble that the CSS draws from a class (rocking horse, train...) */
+  function rockItem(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    TT.state.later(function () {
+      el.classList.remove(cls);
+    }, 1700);
+  }
+
+  /* ---------- feeding the fish ---------- */
+  function feedFish(el, size) {
+    var d = D();
+    var c = itemCenter(el);
+    TT.audio.playSFX("splash");
+    /* the tank redraws with flakes on the water and the fish swimming up */
+    var svg = el.querySelector("svg");
+    if (svg) {
+      var tmp = document.createElement("div");
+      tmp.innerHTML = TT.art.furnitureSVG("aquarium", { width: size, height: size, fed: true });
+      if (tmp.firstChild) svg.parentNode.replaceChild(tmp.firstChild, svg);
+    }
+    el.classList.add("fish-fed");
+    [-4, 0, 4].forEach(function (dx, i) {
+      TT.state.later(function () {
+        TT.ui.floaty(
+          "sceneHome",
+          '<svg width="18" height="12" viewBox="0 0 18 12"><circle cx="4" cy="6" r="3" fill="#ff9a3c" stroke="#a8541c" stroke-width="1.2"/><circle cx="12" cy="4" r="2.6" fill="#ffd23f" stroke="#a8541c" stroke-width="1.2"/><circle cx="14" cy="9" r="2" fill="#e8454f"/></svg>',
+          c.x + dx,
+          c.bottom + 22 - i * 2
+        );
+      }, i * 120);
+    });
+    TT.state.later(function () {
+      TT.ui.hearts("sceneHome", c.x);
+      TT.audio.playSFX("bite");
+    }, 650);
+    TT.state.later(function () {
+      el.classList.remove("fish-fed");
+      var s2 = el.querySelector("svg");
+      if (!s2) return;
+      var t2 = document.createElement("div");
+      t2.innerHTML = TT.art.furnitureSVG("aquarium", { width: size, height: size });
+      if (t2.firstChild) s2.parentNode.replaceChild(t2.firstChild, s2);
+    }, 3200);
+    d.fishFed = (d.fishFed || 0) + 1;
+    TT.state.save();
+    TT.ui.bubbleSay($("#bubbleHome"), "물고기야, 밥 먹어!", "Fishies, dinner time!", "mulgogiya, bap meogeo!");
   }
 
   /* ---------- pets ---------- */
@@ -16961,7 +19072,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
   /* ---------- people who live in the house ---------- */
   var PEOPLE_SPOTS = [{ x: 30, y: 8 }, { x: 70, y: 7 }, { x: 84, y: 5 }, { x: 12, y: 18 }, { x: 56, y: 17 }];
 
-  function personSvg(hm, hh) {
+  var peopleEating = false;
+  var MAX_FOLLOWERS = 3;
+
+  function personSvg(hm, hh, still) {
     var p = TT.DATA.PEOPLE[hm.key];
     return TT.art.renderNPC({
       gender: p.gender,
@@ -16969,9 +19083,33 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       hairC: hm.hairC,
       hair: hm.hair,
       outfit: hm.outfit,
-      glasses: p.glasses,
+      glasses: p.glasses, beard: p.beard,
+      pose: still ? "stand" : hm.pose || "stand",
+      expression: peopleEating && !still ? "eating" : "happy",
       height: Math.round((hh || p.h) * sizeScale())
     });
+  }
+
+  /* the sofa / bed under a person's feet, if any */
+  function seatUnder(el) {
+    var layer = $("#homeItemsLayer");
+    if (!layer) return null;
+    var cr = el.getBoundingClientRect();
+    var fx = cr.left + cr.width / 2;
+    var fy = cr.bottom - cr.height * 0.06;
+    var hit = null;
+    Array.prototype.forEach.call(layer.children, function (it) {
+      if (!SEATS[it.dataset.key]) return;
+      var r = it.getBoundingClientRect();
+      if (fx >= r.left && fx <= r.right && fy >= r.top + r.height * 0.15 && fy <= r.bottom + r.height * 0.2) hit = it;
+    });
+    return hit;
+  }
+
+  function followerCount() {
+    return (D().housemates || []).filter(function (h) {
+      return h.follow;
+    }).length;
   }
 
   function findHousemate(key) {
@@ -16992,11 +19130,12 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       var x = typeof hm.x === "number" ? hm.x : spot.x;
       var y = typeof hm.y === "number" ? hm.y : spot.y;
       var el = document.createElement("div");
-      el.className = "home-person person-" + hm.key;
+      var seated = hm.pose === "sit" || hm.pose === "sleep";
+      el.className = "home-person person-" + hm.key + (peopleEating ? " eating-chomp" : "");
       el.dataset.person = hm.key;
       el.style.left = clamp(x, 0, 90) + "%";
-      el.style.bottom = clamp(y, FLOOR_MIN, FLOOR_MAX) + "%";
-      el.innerHTML = personSvg(hm) + '<span class="drag-label">' + p.ko + "</span>";
+      el.style.bottom = (seated ? clamp(y, FLOOR_MIN, 70) : clamp(y, FLOOR_MIN, FLOOR_MAX)) + "%";
+      el.innerHTML = personSvg(hm) + '<span class="drag-label">' + p.ko + (hm.follow ? " 🚶" : "") + "</span>";
       layer.appendChild(el);
       dragify(el, {
         move: function (l, t, st) {
@@ -17004,11 +19143,22 @@ window.VOICE_CLIPS = VOICE_CLIPS;
           el.style.bottom = ((st.box.h - (t + st.h)) / st.box.h) * 100 + "%";
         },
         drop: function () {
-          /* people stand on the floor too */
+          /* let go over a sofa or bed: they sit or lie down on it; anywhere
+             else they stand on the floor */
+          var seat = seatUnder(el);
           hm.x = clamp(parseFloat(el.style.left), 0, 90);
-          hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, FLOOR_MAX);
-          el.style.bottom = hm.y + "%";
+          if (seat) {
+            var f = TT.DATA.FURNITURE[seat.dataset.key];
+            hm.pose = f && f.interactive === "bed" ? "sleep" : "sit";
+            hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, 70);
+            TT.audio.playSFX("pop");
+            TT.ui.sayName(p.ko, p.name, p.rom);
+          } else {
+            if (hm.pose === "sit" || hm.pose === "sleep") hm.pose = "stand";
+            hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, FLOOR_MAX);
+          }
           TT.state.save();
+          renderPeople();
         },
         tap: function () {
           TT.ui.sayName(p.ko, p.name, p.rom);
@@ -17034,7 +19184,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         TT.ui.toast("The house is full! Send someone off first (up to " + TT.DATA.MAX_HOUSEMATES + " people).", "warn");
         return;
       }
-      d.housemates.push({ key: key, outfit: p.outfit, hair: p.hair, hairC: p.hairC, x: null, y: null });
+      d.housemates.push({ key: key, outfit: p.outfit, hair: p.hair, hairC: p.hairC, x: null, y: null, pose: "stand", follow: false });
       TT.ui.sayName(p.ko, p.name, p.rom);
       TT.ui.toast(p.name + " moved in! Tap them to dress them up.", "good");
       TT.ui.bubbleSay($("#bubbleHome"), "안녕하세요!", "Hello, everyone!", "annyeonghaseyo!");
@@ -17057,11 +19207,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
               var p = TT.DATA.PEOPLE[k];
               var hm = findHousemate(k);
               return {
-                html: personSvg(hm || { key: k, outfit: p.outfit, hair: p.hair, hairC: p.hairC }, 66),
+                html: personSvg(hm || { key: k, outfit: p.outfit, hair: p.hair, hairC: p.hairC }, 66, true),
                 ko: p.ko,
                 en: p.name,
                 on: !!hm,
-                note: hm ? "At home ✓" : "",
+                note: hm ? (hm.follow ? "Comes along 🚶" : "At home ✓") : "",
                 onPick: function () {
                   togglePerson(k);
                 }
@@ -17092,7 +19242,46 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         return [
           {
             title: '<div style="text-align:center;padding:2px 0">' + personSvg(hm, 120) + "<br><b>" + p.ko + "</b> · " + p.name + "</div>",
-            items: []
+            items: [
+              {
+                html: '<span style="font-size:34px;line-height:48px">' + (hm.follow ? "🏠" : "🚶") + "</span>",
+                ko: hm.follow ? "집에 있어요" : "같이 가요",
+                en: hm.follow ? "Stay home" : "Come with me!",
+                on: !!hm.follow,
+                note: hm.follow ? "Comes everywhere ✓" : "",
+                onPick: function () {
+                  if (!hm.follow && followerCount() >= MAX_FOLLOWERS) {
+                    TT.ui.toast("Up to " + MAX_FOLLOWERS + " people can come along. Ask someone to stay home first!", "warn");
+                    return;
+                  }
+                  hm.follow = !hm.follow;
+                  TT.state.save();
+                  renderPeople();
+                  TT.audio.playSFX("pop");
+                  if (hm.follow) {
+                    TT.ui.bubbleSay($("#bubbleHome"), p.ko + ", 같이 가요!", p.name + ", come with me!", p.rom + ", gachi gayo!");
+                    TT.ui.toast(p.name + " will come with you everywhere! 🚶", "good");
+                  } else {
+                    TT.ui.toast(p.name + " will stay at home.", "good");
+                  }
+                }
+              }
+            ]
+          },
+          {
+            title: 'Pose <i>포즈</i>',
+            items: [{ key: "stand", name: "Stand", ko: "서기", rom: "seogi" }].concat(TT.DATA.POSES).map(function (ps) {
+              return {
+                html: '<span style="font-size:30px;line-height:44px">' + (POSE_ICON[ps.key] || "🧍") + "</span>",
+                ko: ps.ko,
+                en: ps.name,
+                on: (hm.pose || "stand") === ps.key,
+                onPick: function () {
+                  set("pose", ps.key);
+                  TT.ui.sayName(ps.ko, ps.name, ps.rom);
+                }
+              };
+            })
           },
           {
             title: 'Clothes <i>옷</i>',
@@ -17265,6 +19454,18 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     TT.ui.sayName(p.voiceKo, p.name, p.rom);
     setPose(p.key);
     TT.ui.bounce(charEl());
+    /* everyone at home copies her */
+    var mates = D().housemates || [];
+    if (mates.length) {
+      mates.forEach(function (hm) {
+        hm.pose = p.key;
+      });
+      TT.state.save();
+      renderPeople();
+      TT.state.later(function () {
+        TT.ui.toast("Everyone copies you! 따라 해요 (ttara haeyo)", "good");
+      }, 300);
+    }
   }
 
   function eatFood(f) {
@@ -17286,6 +19487,16 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var eTok = ++eatToken;
     d.expression = "eating";
     TT.ui.refreshCharacters();
+    /* the family eats together with her */
+    if ((d.housemates || []).length) {
+      peopleEating = true;
+      renderPeople();
+      Array.prototype.forEach.call(document.querySelectorAll("#homePeopleLayer .home-person"), function (pe) {
+        var pl = parseFloat(pe.style.left) || 0;
+        var pb = parseFloat(pe.style.bottom) || 0;
+        TT.ui.floaty("sceneHome", TT.art.foodSVG(f.key, 30), pl + 4, pb + 26);
+      });
+    }
     TT.state.later(function () {
       if (eTok === eatToken) restoreExpression();
     }, 1500);
@@ -17314,6 +19525,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   function restoreExpression() {
     eatToken++;
+    if (peopleEating) {
+      peopleEating = false;
+      renderPeople();
+    }
     if (eatSavedExpr === null) return;
     var d = D();
     if (d.expression === "eating") d.expression = eatSavedExpr;
@@ -18345,7 +20560,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   /* ---------- helpers ---------- */
   function doorOf(key) {
-    var k = key === "closet" ? "home" : key === "playground" ? "school" : key;
+    var k = key === "closet" ? "home" : key === "playground" ? "school" : key === "trip" ? "airport" : key;
     var list = TT.WORLD.MAP_BUILDINGS;
     for (var i = 0; i < list.length; i++) {
       if (list[i].key === k) return list[i].door;
@@ -18389,7 +20604,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     var key = atPlace || D().atPlace || "home";
     var pin = $("#mapPin");
     var pos = TT.WORLD.PLACE_POS[key] || TT.WORLD.PLACE_POS.home;
-    var here = key === "closet" ? "home" : key === "playground" ? "school" : key;
+    var here = key === "closet" ? "home" : key === "playground" ? "school" : key === "trip" ? "airport" : key;
     if (pin) {
       if (!pin.firstChild) pin.innerHTML = PIN_SVG;
       pin.style.left = pos.x + "%";
@@ -18604,6 +20819,8 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         accessories: d.accessories,
         width: width
       });
+      /* the family members who come along walk right behind her */
+      if (TT.ui.followersHTML) trav.insertAdjacentHTML("beforeend", TT.ui.followersHTML({ base: 46, pose: "walk", cls: "map-followers" }));
     }
     trav.className = "moving " + line.cls;
     trav.style.transition = "none";
@@ -18783,6 +21000,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       { id: "produce", label: "🍎 Fruit & Veg" },
       { id: "fresh", label: "🥖 Fresh" },
       { id: "pantry", label: "🍜 Pantry" }
+    ],
+    woodshop: [
+      { id: "toys", label: "🐴 Wooden Toys" },
+      { id: "furniture", label: "🪑 Furniture" },
+      { id: "decor", label: "🏡 Decor" }
     ]
   };
 
@@ -18826,7 +21048,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 
   /* catalog items whose category isn't one of this store's tabs fall back to
      a sensible tab so every existing (and future) catalog entry is sold. */
-  var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor" };
+  var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor", woodshop: "decor" };
 
   function tabCategory(p, cat) {
     var tabs = tabsFor(p);
@@ -18871,9 +21093,15 @@ window.VOICE_CLIPS = VOICE_CLIPS;
         });
       } else {
         Object.keys(C.FURNITURE).forEach(function (key) {
-          if (tabCategory("furniture", C.FURNITURE[key].category) === t) out.push(entry("furniture", key, C.FURNITURE[key]));
+          var f = C.FURNITURE[key];
+          if (f.shop !== "wood" && tabCategory("furniture", f.category) === t) out.push(entry("furniture", key, f));
         });
       }
+    } else if (p === "woodshop") {
+      Object.keys(C.FURNITURE).forEach(function (key) {
+        var f = C.FURNITURE[key];
+        if (f.shop === "wood" && tabCategory("woodshop", f.category) === t) out.push(entry("furniture", key, f));
+      });
     } else if (p === "bike" || p === "car") {
       Object.keys(C.VEHICLES).forEach(function (key) {
         if (vehicleShop(C.VEHICLES[key]) === p) out.push(entry("vehicle", key, C.VEHICLES[key]));
@@ -19003,6 +21231,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       width: Math.round(bw * scale),
       height: Math.round(bh * scale)
     });
+    if (TT.ui.appendFollowers) TT.ui.appendFollowers(slot);
   }
 
   /* ---------- keeper ---------- */
@@ -23035,6 +25264,765 @@ window.VOICE_CLIPS = VOICE_CLIPS;
 })();
 
 
+/* === src/js/scenes/castle.js === */
+(function () {
+  var TT = (window.TT = window.TT || {});
+  TT.scenes = TT.scenes || {};
+
+  function $(sel, ctx) {
+    return (ctx || document).querySelector(sel);
+  }
+  function $$(sel, ctx) {
+    return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
+  }
+  function D() {
+    return TT.state.data;
+  }
+  function sfx(name) {
+    if (TT.audio) TT.audio.playSFX(name);
+  }
+
+  var inited = false;
+  var onThrone = false;
+  /* the crown from the cushion is only borrowed while she is in the castle */
+  var borrowed = false;
+  var balling = false;
+  var chestOpened = false;
+
+  function sceneActive() {
+    var s = $("#sceneCastle");
+    return !!(s && s.classList.contains("on"));
+  }
+  function sched(fn, ms) {
+    return TT.state.later(function () {
+      if (sceneActive()) fn();
+    }, ms);
+  }
+  function isBoy() {
+    return D().gender === "boy";
+  }
+  /* 공주님 (princess) or 왕자님 (prince) */
+  function royalTitle() {
+    return isBoy() ? { ko: "왕자님", en: "Prince", rom: "wangjanim" } : { ko: "공주님", en: "Princess", rom: "gongjunim" };
+  }
+
+  /* ---------- speech ---------- */
+  function hideBubble(id) {
+    var b = $(id);
+    if (b) b.classList.remove("show");
+  }
+  function queenSay(ko, en, rom, opts) {
+    hideBubble("#bubbleCastle");
+    TT.ui.displayBubble($("#bubbleQueen"), ko, en, rom);
+    TT.ui.say(ko, en, rom, "female", opts);
+  }
+  function meSay(ko, en, rom) {
+    hideBubble("#bubbleQueen");
+    TT.ui.displayBubble($("#bubbleCastle"), ko, en, rom);
+    TT.ui.say(ko, en, rom, isBoy() ? "male" : "female", { priority: "tap" });
+  }
+
+  /* ---------- her pose ---------- */
+  function setMode(mode) {
+    var ch = $("#castleChar");
+    if (!ch) return;
+    if (mode) ch.setAttribute("data-pose-mode", mode);
+    else ch.removeAttribute("data-pose-mode");
+    TT.ui.refreshCharacters();
+  }
+
+  function sitOnThrone() {
+    var ch = $("#castleChar");
+    if (!ch || balling) return;
+    if (onThrone) {
+      onThrone = false;
+      ch.classList.remove("on-throne");
+      setMode(null);
+      sfx("pop");
+      meSay("일어나요", "Up I get!", "ireonayo");
+      renderDock();
+      return;
+    }
+    onThrone = true;
+    ch.classList.add("on-throne");
+    setMode("sit");
+    sfx("fanfare");
+    TT.ui.hearts("sceneCastle", 50);
+    var t = royalTitle();
+    meSay("왕좌에 앉았어요!", "I'm sitting on the throne!", "wangjwae anjasseoyo!");
+    sched(function () {
+      queenSay("멋져요, " + t.ko + "!", "How lovely, " + t.en + "!", "meotjyeoyo, " + t.rom + "!", { priority: "queue" });
+    }, 1500);
+    renderDock();
+  }
+
+  function renderCrown() {
+    var host = $("#castleCrown");
+    if (host) host.innerHTML = TT.art.crownCushionSVG(96, borrowed) + '<span class="drag-label">왕관 Crown</span>';
+  }
+
+  function tryCrown() {
+    var d = D();
+    if (borrowed) {
+      TT.ui.wearOverride = null;
+      borrowed = false;
+      sfx("pop");
+      meSay("왕관을 돌려놔요", "I'll put the crown back.", "wanggwaneul dollyeonwayo");
+    } else if (d.accessories.head === "crown") {
+      sfx("sparkle");
+      meSay("벌써 왕관을 썼어요!", "I'm already wearing my crown!", "beolsseo wanggwaneul sseosseoyo!");
+      return;
+    } else {
+      TT.ui.wearOverride = { head: "crown" };
+      borrowed = true;
+      sfx("sparkle");
+      TT.ui.confetti("sceneCastle");
+      var t = royalTitle();
+      meSay("왕관을 써요!", "I'm wearing the crown! I'm a " + t.en.toLowerCase() + "!", "wanggwaneul sseoyo!");
+    }
+    renderCrown();
+    TT.ui.refreshCharacters();
+    renderDock();
+  }
+
+  function returnCrown() {
+    if (!borrowed) return;
+    TT.ui.wearOverride = null;
+    borrowed = false;
+  }
+
+  function dragonTap() {
+    var host = $("#castleDragon");
+    if (!host) return;
+    host.innerHTML = TT.art.dragonSVG(130, true);
+    host.classList.remove("peek");
+    void host.offsetWidth;
+    host.classList.add("peek");
+    sfx("whoosh");
+    TT.ui.hearts("sceneCastle", 82);
+    meSay("용이에요! 안녕, 용아!", "A dragon! Hello, little dragon!", "yongieyo! annyeong, yonga!");
+    sched(function () {
+      host.innerHTML = TT.art.dragonSVG(130, false);
+      host.classList.remove("peek");
+    }, 1800);
+  }
+
+  function chestTap() {
+    var el = $("#castleChest");
+    sfx("sparkle");
+    if (el) TT.ui.bounce(el, "wiggle");
+    if (!chestOpened) {
+      chestOpened = true;
+      TT.state.addCoins(2);
+      TT.ui.renderCoins();
+      TT.ui.coinsBurst("sceneCastle", 90);
+      TT.ui.toast("Royal treasure! +2 coins", "coin");
+    }
+    meSay("보물이에요!", "Treasure!", "bomurieyo!");
+  }
+
+  /* everyone dances: her, the royals and the family who came along */
+  function royalBall() {
+    if (balling) return;
+    balling = true;
+    var ch = $("#castleChar");
+    if (ch && onThrone) {
+      onThrone = false;
+      ch.classList.remove("on-throne");
+    }
+    setMode("dance");
+    $$("#sceneCastle .world-npc").forEach(function (el) {
+      el.classList.add("dancing");
+    });
+    renderRoyals("dance");
+    sfx("fanfare");
+    sched(function () {
+      sfx("musicbox");
+    }, 500);
+    TT.ui.confetti("sceneCastle");
+    queenSay("무도회 시작! 춤춰요!", "The Royal Ball begins! Let's dance!", "mudohoe sijak! chumchwoyo!");
+    sched(function () {
+      setMode("spin");
+      TT.ui.hearts("sceneCastle", 40);
+    }, 1600);
+    sched(function () {
+      setMode("dance");
+      TT.ui.confetti("sceneCastle");
+    }, 3000);
+    sched(function () {
+      balling = false;
+      setMode(null);
+      renderRoyals();
+      $$("#sceneCastle .world-npc").forEach(function (el) {
+        el.classList.remove("dancing");
+      });
+      var t = royalTitle();
+      queenSay("최고예요, " + t.ko + "!", "Wonderful dancing, " + t.en + "!", "choegoyeyo, " + t.rom + "!", { priority: "queue" });
+      renderDock();
+    }, 4600);
+    renderDock();
+  }
+
+  function renderRoyals(pose) {
+    ["queen", "king"].forEach(function (k) {
+      var el = $(k === "queen" ? "#castleQueen" : "#castleKing");
+      var r = TT.WORLD.ROYALS[k];
+      if (!el || !r) return;
+      el.innerHTML = TT.art.renderNPC(Object.assign({}, r, { height: r.h, pose: pose || "stand" })) + '<span class="tag drag-label">' + r.tag + "</span>";
+    });
+  }
+
+  /* ---------- dock ---------- */
+  function renderDock() {
+    var dock = $("#actionDock");
+    if (!dock || !sceneActive()) return;
+    var t = royalTitle();
+    dock.innerHTML =
+      '<div class="panel"><h3 class="panel-title">🏰 성 · Castle <small>' + t.ko + " · " + t.en + "</small></h3>" +
+      "<p>Sit on the throne, try on the crown, say hello to the dragon, or start the Royal Ball!</p>" +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn' + (onThrone ? " good" : "") + '" data-castle="throne">👑 <span class="ko">왕좌</span> <span class="en">Throne</span></button>' +
+      '<button type="button" class="btn' + (borrowed ? " good" : "") + '" data-castle="crown">💎 <span class="ko">왕관</span> <span class="en">Crown</span></button>' +
+      '<button type="button" class="btn" data-castle="dragon">🐉 <span class="ko">용</span> <span class="en">Dragon</span></button>' +
+      '<button type="button" class="btn' + (balling ? " good" : "") + '" data-castle="ball">💃 <span class="ko">무도회</span> <span class="en">Royal Ball</span></button>' +
+      "</div></div>";
+    $$("[data-castle]", dock).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-castle");
+        if (k === "throne") sitOnThrone();
+        else if (k === "crown") tryCrown();
+        else if (k === "dragon") dragonTap();
+        else if (k === "ball") royalBall();
+      });
+    });
+  }
+
+  /* ---------- lifecycle ---------- */
+  function init() {
+    if (inited) return;
+    inited = true;
+    var bg = $("#castleBg");
+    if (bg) bg.innerHTML = TT.art.castleBackdropSVG();
+    renderRoyals();
+    var q = $("#castleQueen");
+    if (q) {
+      q.addEventListener("click", function () {
+        var t = royalTitle();
+        sfx("click");
+        TT.ui.bounce(q);
+        queenSay("어서 오세요, " + t.ko + "!", "Welcome to my castle, " + t.en + "! (The Queen)", "eoseo oseyo, " + t.rom + "!", { priority: "tap" });
+      });
+    }
+    var k = $("#castleKing");
+    if (k) {
+      k.addEventListener("click", function () {
+        sfx("click");
+        TT.ui.bounce(k);
+        TT.ui.say("반가워요! 나는 왕이에요.", "Nice to meet you! I am the King.", "bangawoyo! naneun wangieyo.", "male", { priority: "tap" });
+      });
+    }
+    var th = $("#castleThrone");
+    if (th) th.addEventListener("click", sitOnThrone);
+    var cr = $("#castleCrown");
+    if (cr) cr.addEventListener("click", tryCrown);
+    var dr = $("#castleDragon");
+    if (dr) {
+      dr.innerHTML = TT.art.dragonSVG(130, false);
+      dr.addEventListener("click", dragonTap);
+    }
+    var chest = $("#castleChest");
+    if (chest) {
+      chest.innerHTML = TT.art.furnitureSVG("treasurechest", { width: 84, height: 84 }) + '<span class="drag-label">보물 Treasure</span>';
+      chest.addEventListener("click", chestTap);
+    }
+    var ball = $("#castleBallBtn");
+    if (ball) ball.addEventListener("click", royalBall);
+    var ch = $("#castleChar");
+    if (ch) {
+      ch.addEventListener("click", function () {
+        if (onThrone) {
+          sitOnThrone();
+          return;
+        }
+        var t = royalTitle();
+        sfx("pop");
+        TT.ui.bounce(ch);
+        meSay("나는 " + t.ko + "!", "I'm a " + t.en.toLowerCase() + "!", "naneun " + t.rom + "!");
+      });
+    }
+  }
+
+  function reset() {
+    onThrone = false;
+    balling = false;
+    var ch = $("#castleChar");
+    if (ch) {
+      ch.classList.remove("on-throne");
+      ch.removeAttribute("data-pose-mode");
+    }
+    $$("#sceneCastle .world-npc").forEach(function (el) {
+      el.classList.remove("dancing");
+    });
+  }
+
+  function onEnter() {
+    init();
+    reset();
+    chestOpened = false;
+    renderRoyals();
+    renderCrown();
+    renderDock();
+    TT.ui.refreshCharacters();
+    var t = royalTitle();
+    sched(function () {
+      queenSay("어서 오세요, " + t.ko + "!", "Welcome to the castle, " + t.en + "! (The Queen)", "eoseo oseyo, " + t.rom + "!", { priority: "queue" });
+    }, 900);
+  }
+
+  function onLeave() {
+    reset();
+    returnCrown();
+    TT.ui.refreshCharacters();
+    ["#bubbleQueen", "#bubbleCastle"].forEach(hideBubble);
+  }
+
+  TT.scenes.castle = { init: init, onEnter: onEnter, onLeave: onLeave };
+})();
+
+
+/* === src/js/scenes/airport.js === */
+/* The airport, the airplane flight and the countries she can visit. */
+(function () {
+  var TT = (window.TT = window.TT || {});
+  TT.scenes = TT.scenes || {};
+
+  function $(sel, ctx) {
+    return (ctx || document).querySelector(sel);
+  }
+  function $$(sel, ctx) {
+    return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
+  }
+  function D() {
+    return TT.state.data;
+  }
+  function sfx(name) {
+    if (TT.audio) TT.audio.playSFX(name);
+  }
+  function C() {
+    return TT.DATA.COUNTRIES;
+  }
+  function voice() {
+    return D().gender === "boy" ? "male" : "female";
+  }
+  function active(id) {
+    var s = $(id);
+    return !!(s && s.classList.contains("on"));
+  }
+
+  var FLIGHT_MS = 2800;
+  var STAMP_COINS = 3;
+  /* the country she is visiting (not saved: a reload starts at home) */
+  var country = null;
+  var flying = false;
+  var airportInited = false;
+  var tripInited = false;
+
+  function hide(id) {
+    var b = $(id);
+    if (b) b.classList.remove("show");
+  }
+
+  /* =====================================================
+     THE FLIGHT
+     ===================================================== */
+  function faceChip(look, size) {
+    var svg = TT.art.renderCharacter({
+      outfit: look.outfit,
+      hair: look.hair,
+      hairColor: look.hairColor,
+      skinTone: look.skinTone,
+      face: look.face,
+      accessories: { head: look.head || null, face: null, back: null },
+      expression: "happy",
+      pose: "stand",
+      width: size,
+      height: size
+    });
+    return svg.replace(/width="\d+" height="\d+" viewBox="0 0 200 260"/, 'width="' + size + '" height="' + size + '" viewBox="34 22 132 132"');
+  }
+  function followerChip(hm, size) {
+    var p = TT.DATA.PEOPLE[hm.key];
+    var svg = TT.art.renderNPC({ gender: p.gender, skin: p.skin, hairC: hm.hairC, hair: hm.hair, outfit: hm.outfit, glasses: p.glasses, beard: p.beard, height: size });
+    return svg.replace(/width="\d+" height="\d+" viewBox="0 0 200 260"/, 'width="' + size + '" height="' + size + '" viewBox="34 22 132 132"');
+  }
+
+  function planeHTML() {
+    var d = D();
+    var worn = TT.ui.wornAccessories ? TT.ui.wornAccessories() : d.accessories;
+    var faces = '<span class="plane-face">' + faceChip({ outfit: d.outfit, hair: d.hair, hairColor: d.hairColor, skinTone: d.skinTone, face: d.face, head: worn && worn.head }, 34) + "</span>";
+    (TT.ui.followers ? TT.ui.followers() : []).forEach(function (hm) {
+      faces += '<span class="plane-face">' + followerChip(hm, 34) + "</span>";
+    });
+    return TT.art.planeSVG(330) + '<div class="plane-faces">' + faces + "</div>";
+  }
+
+  /* fly off; done() runs once the plane has crossed the sky */
+  function fly(titleKo, titleEn, rom, done) {
+    var ov = $("#flightOverlay");
+    if (!ov || flying) return;
+    flying = true;
+    $("#flightPlane").innerHTML = planeHTML();
+    $("#flightTitle").innerHTML = '<span class="ft-ko">' + titleKo + '</span><span class="ft-en">' + titleEn + "</span>";
+    ov.hidden = false;
+    ov.classList.remove("go");
+    void ov.offsetWidth;
+    ov.classList.add("go");
+    sfx("plane");
+    TT.ui.say(titleKo, titleEn, rom, voice(), { priority: "tap" });
+    TT.state.later(function () {
+      flying = false;
+      endFlight();
+      if (done) done();
+    }, FLIGHT_MS);
+  }
+  function endFlight() {
+    flying = false;
+    var ov = $("#flightOverlay");
+    if (!ov) return;
+    ov.hidden = true;
+    ov.classList.remove("go");
+  }
+
+  function flyTo(key) {
+    var c = C()[key];
+    if (!c || flying) return;
+    D().flights = (D().flights || 0) + 1;
+    TT.state.save();
+    fly(c.ko + "에 가요!", "Off to " + c.name + "!", c.rom + "e gayo!", function () {
+      country = key;
+      TT.router.goPlace("trip", { silent: true });
+    });
+  }
+
+  function flyHome() {
+    if (flying) return;
+    fly("집에 가요!", "Flying home!", "jibe gayo!", function () {
+      country = null;
+      TT.router.goPlace("airport", { silent: true });
+    });
+  }
+
+  /* =====================================================
+     AIRPORT
+     ===================================================== */
+  function stampCount() {
+    return Object.keys(D().stamps || {}).length;
+  }
+
+  function renderBoard() {
+    var host = $("#airportBoard");
+    if (!host) return;
+    var stamps = D().stamps || {};
+    var html = '<div class="board-head">✈️ 어디로 가요? <small>Where shall we fly?</small></div><div class="board-grid">';
+    TT.DATA.COUNTRY_ORDER.forEach(function (k) {
+      var c = C()[k];
+      html +=
+        '<button type="button" class="board-btn' + (stamps[k] ? " visited" : "") + '" data-fly="' + k + '" aria-label="Fly to ' + c.name + '">' +
+        TT.art.flagSVG(k, 40) + '<span class="bb-ko">' + c.ko + '</span><span class="bb-en">' + c.name + "</span>" + (stamps[k] ? '<span class="bb-stamp">✓</span>' : "") + "</button>";
+    });
+    html += "</div>";
+    host.innerHTML = html;
+    $$("[data-fly]", host).forEach(function (b) {
+      b.addEventListener("click", function () {
+        flyTo(b.getAttribute("data-fly"));
+      });
+    });
+  }
+
+  function openPassport() {
+    var stamps = D().stamps || {};
+    TT.modals.picker.open({
+      title: "🛂 여권 · My Passport (" + stampCount() + " / " + TT.DATA.COUNTRY_ORDER.length + ")",
+      min: 104,
+      items: TT.DATA.COUNTRY_ORDER.map(function (k) {
+        var c = C()[k];
+        return {
+          html: TT.art.stampSVG(k, 64, !!stamps[k]),
+          ko: c.ko,
+          en: stamps[k] ? c.name : "Not visited yet",
+          on: !!stamps[k],
+          onPick: function () {
+            TT.ui.sayName(c.ko, c.name, c.rom);
+          }
+        };
+      })
+    });
+  }
+
+  function renderAirportDock() {
+    var dock = $("#actionDock");
+    if (!dock || !active("#sceneAirport")) return;
+    dock.innerHTML =
+      '<div class="panel"><h3 class="panel-title">✈️ 공항 · Airport <small>Stamps: ' + stampCount() + " / " + TT.DATA.COUNTRY_ORDER.length + "</small></h3>" +
+      "<p>Tap a country on the board to fly there by airplane! Your family members who come along fly with you.</p>" +
+      '<div class="btn-row"><button type="button" class="btn" id="passportBtn">🛂 <span class="ko">여권</span> <span class="en">Passport</span></button></div></div>';
+    $("#passportBtn", dock).addEventListener("click", openPassport);
+  }
+
+  function pilotSay(ko, en, rom, opts) {
+    hide("#bubbleAirport");
+    TT.ui.displayBubble($("#bubblePilot"), ko, en, rom);
+    TT.ui.say(ko, en, rom, "female", opts);
+  }
+
+  function airportInit() {
+    if (airportInited) return;
+    airportInited = true;
+    var bg = $("#airportBg");
+    if (bg) bg.innerHTML = TT.art.airportBackdropSVG();
+    var p = TT.WORLD.PILOT;
+    var pilot = $("#airportPilot");
+    if (pilot) {
+      pilot.innerHTML = TT.art.renderNPC(Object.assign({}, p, { height: p.h })) + '<span class="tag drag-label">' + p.tag + "</span>";
+      pilot.addEventListener("click", function () {
+        sfx("click");
+        TT.ui.bounce(pilot);
+        pilotSay("어디로 가요? 비행기를 타요!", "Where are we going? Let's take the airplane! (Captain Lee)", "eodiro gayo? bihaenggireul tayo!", { priority: "tap" });
+      });
+    }
+    var me = $("#airportChar");
+    if (me) {
+      me.addEventListener("click", function () {
+        sfx("pop");
+        TT.ui.bounce(me);
+        hide("#bubblePilot");
+        TT.ui.displayBubble($("#bubbleAirport"), "비행기 타고 싶어요!", "I want to ride the airplane!", "bihaenggi tago sipeoyo!");
+        TT.ui.say("비행기 타고 싶어요!", "I want to ride the airplane!", "bihaenggi tago sipeoyo!", voice(), { priority: "tap" });
+      });
+    }
+  }
+
+  TT.scenes.airport = {
+    init: airportInit,
+    onEnter: function () {
+      airportInit();
+      endFlight();
+      country = null;
+      renderBoard();
+      renderAirportDock();
+      TT.state.later(function () {
+        if (active("#sceneAirport")) pilotSay("어서 오세요! 어디로 가요?", "Welcome! Where would you like to fly? (Captain Lee)", "eoseo oseyo! eodiro gayo?", { priority: "queue" });
+      }, 900);
+    },
+    onLeave: function () {
+      endFlight();
+      hide("#bubblePilot");
+      hide("#bubbleAirport");
+    },
+    flyTo: flyTo
+  };
+
+  /* =====================================================
+     TRIP (a country)
+     ===================================================== */
+  function guideLook(key) {
+    var looks = {
+      japan: { gender: "female", skin: "#ffe9d2", hairC: "#2e2a26", hair: "bun", outfit: "picnic" },
+      china: { gender: "male", skin: "#ffe9d2", hairC: "#2e2a26", hair: "short", outfit: "navy" },
+      france: { gender: "female", skin: "#ffe9d2", hairC: "#b84a27", hair: "wavy", outfit: "red" },
+      usa: { gender: "male", skin: "#a56b45", hairC: "#2e2a26", hair: "cap", capC: "#4db8ff", outfit: "soccer" },
+      egypt: { gender: "female", skin: "#d9a06f", hairC: "#2e2a26", hair: "long", outfit: "lemon" },
+      australia: { gender: "male", skin: "#f4c79f", hairC: "#f2b134", hair: "short", outfit: "overalls" }
+    };
+    return looks[key] || looks.japan;
+  }
+
+  function guideSay(ko, en, rom, opts) {
+    hide("#bubbleTrip");
+    TT.ui.displayBubble($("#bubbleGuide"), ko, en, rom);
+    TT.ui.say(ko, en, rom, guideLook(country).gender, opts);
+  }
+  function meSay(ko, en, rom) {
+    hide("#bubbleGuide");
+    TT.ui.displayBubble($("#bubbleTrip"), ko, en, rom);
+    TT.ui.say(ko, en, rom, voice(), { priority: "tap" });
+  }
+
+  function sayHello() {
+    var c = C()[country];
+    if (!c) return;
+    sfx("bell");
+    hide("#bubbleTrip");
+    TT.ui.displayBubble($("#bubbleGuide"), c.helloLocal, c.helloSay + " — that's 안녕하세요 in " + c.name + "!", c.helloSay);
+    TT.ui.say("안녕하세요!", c.helloSay + "! That's how you say hello in " + c.name + ".", "annyeonghaseyo!", guideLook(country).gender, { priority: "tap" });
+    TT.ui.hearts("sceneTrip", 70);
+  }
+
+  function tapLandmark() {
+    var c = C()[country];
+    var el = $("#tripLandmark");
+    sfx("sparkle");
+    if (el) TT.ui.bounce(el, "wiggle");
+    TT.ui.confetti("sceneTrip");
+    meSay("와! " + c.landmark.ko + "!", "Wow! " + c.landmark.en + "!", "wa! " + c.landmark.rom + "!");
+  }
+  function tapAnimal() {
+    var c = C()[country];
+    var el = $("#tripAnimal");
+    sfx("pop");
+    if (el) TT.ui.bounce(el);
+    TT.ui.hearts("sceneTrip", 88);
+    meSay(c.animal.ko + "야, 안녕!", "Hello, " + c.animal.en.toLowerCase() + "! " + c.animal.sound, c.animal.rom + "ya, annyeong!");
+  }
+  function tapFood() {
+    var c = C()[country];
+    var el = $("#tripFood");
+    sfx("eat");
+    if (el) TT.ui.bounce(el);
+    var ch = $("#tripChar");
+    if (ch) {
+      ch.classList.add("eating-chomp");
+      TT.state.later(function () {
+        ch.classList.remove("eating-chomp");
+      }, 1400);
+    }
+    TT.ui.floaty("sceneTrip", TT.art.worldFoodSVG(c.food.key, 40), 14, 34);
+    meSay(c.food.ko + " 맛있어요!", c.food.en + " — yummy!", c.food.rom + " masisseoyo!");
+  }
+
+  function renderTrip() {
+    var c = C()[country];
+    if (!c) return;
+    var bg = $("#tripBg");
+    if (bg) bg.innerHTML = TT.art.tripBackdropSVG(country);
+    var lm = $("#tripLandmark");
+    if (lm) {
+      lm.innerHTML = TT.art.landmarkSVG(country, 260) + '<span class="drag-label">' + c.landmark.ko + " " + c.landmark.en + "</span>";
+      lm.setAttribute("aria-label", c.landmark.en);
+    }
+    var an = $("#tripAnimal");
+    if (an) {
+      an.innerHTML = TT.art.animalSVG(c.animal.key, 104) + '<span class="drag-label">' + c.animal.ko + " " + c.animal.en + "</span>";
+      an.setAttribute("aria-label", c.animal.en);
+    }
+    var fd = $("#tripFood");
+    if (fd) {
+      fd.innerHTML = TT.art.foodCartSVG(country, 150) + '<span class="cart-food">' + TT.art.worldFoodSVG(c.food.key, 40) + '</span><span class="drag-label">' + c.food.ko + " " + c.food.en + "</span>";
+      fd.setAttribute("aria-label", c.food.en);
+    }
+    var g = $("#tripGuide");
+    if (g) g.innerHTML = TT.art.renderNPC(Object.assign({ height: 124, glasses: false }, guideLook(country))) + '<span class="tag drag-label">가이드 · Guide</span>';
+    var title = $("#tripTitle");
+    if (title) title.innerHTML = TT.art.flagSVG(country, 38) + '<span><b>' + c.ko + "</b> · " + c.name + "</span>";
+    var sc = $("#sceneTrip");
+    if (sc) sc.className = sc.className.replace(/\btrip-\w+\b/g, "").trim() + " trip-" + country;
+  }
+
+  function renderTripDock() {
+    var dock = $("#actionDock");
+    var c = C()[country];
+    if (!dock || !c || !active("#sceneTrip")) return;
+    dock.innerHTML =
+      '<div class="panel"><h3 class="panel-title">🌏 ' + c.ko + " · " + c.name + " <small>Passport: " + stampCount() + " / " + TT.DATA.COUNTRY_ORDER.length + "</small></h3>" +
+      "<p>Tap the " + c.landmark.en + ", the " + c.animal.en.toLowerCase() + " and the food stall. Hello here is <b>" + c.helloLocal + "</b> (" + c.helloSay + ").</p>" +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn" data-trip="hello">👋 <span class="ko">' + c.helloLocal + '</span> <span class="en">Say hello</span></button>' +
+      '<button type="button" class="btn" data-trip="food">🍽️ <span class="ko">' + c.food.ko + '</span> <span class="en">' + c.food.en + "</span></button>" +
+      '<button type="button" class="btn" data-trip="passport">🛂 <span class="ko">여권</span> <span class="en">Passport</span></button>' +
+      '<button type="button" class="btn good" data-trip="home">✈️ <span class="ko">집으로</span> <span class="en">Fly home</span></button>' +
+      "</div></div>";
+    $$("[data-trip]", dock).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-trip");
+        if (k === "hello") sayHello();
+        else if (k === "food") tapFood();
+        else if (k === "passport") openPassport();
+        else if (k === "home") flyHome();
+      });
+    });
+  }
+
+  /* first visit: a passport stamp and a few coins */
+  function stampPassport() {
+    var d = D();
+    var c = C()[country];
+    if (d.stamps[country]) return;
+    d.stamps[country] = true;
+    TT.state.addCoins(STAMP_COINS);
+    TT.ui.renderCoins();
+    TT.state.save();
+    TT.state.later(function () {
+      if (!active("#sceneTrip")) return;
+      sfx("fanfare");
+      TT.ui.coinsBurst("sceneTrip", 50);
+      TT.ui.toast("🛂 New passport stamp: " + c.name + "! +" + STAMP_COINS + " coins", "coin");
+      if (TT.state.checkStickers) TT.state.checkStickers();
+    }, 1200);
+  }
+
+  function tripInit() {
+    if (tripInited) return;
+    tripInited = true;
+    var lm = $("#tripLandmark");
+    if (lm) lm.addEventListener("click", tapLandmark);
+    var an = $("#tripAnimal");
+    if (an) an.addEventListener("click", tapAnimal);
+    var fd = $("#tripFood");
+    if (fd) fd.addEventListener("click", tapFood);
+    var g = $("#tripGuide");
+    if (g) {
+      g.addEventListener("click", function () {
+        TT.ui.bounce(g);
+        sayHello();
+      });
+    }
+    var home = $("#tripHomeBtn");
+    if (home) home.addEventListener("click", flyHome);
+    var me = $("#tripChar");
+    if (me) {
+      me.addEventListener("click", function () {
+        var c = C()[country];
+        if (!c) return;
+        sfx("pop");
+        TT.ui.bounce(me);
+        meSay(c.ko + "에 왔어요!", "I'm in " + c.name + "!", c.rom + "e wasseoyo!");
+      });
+    }
+  }
+
+  TT.scenes.trip = {
+    init: tripInit,
+    onEnter: function () {
+      tripInit();
+      endFlight();
+      /* she can only be abroad after a flight; otherwise land at the airport */
+      if (!country || !C()[country]) {
+        TT.state.later(function () {
+          TT.router.goPlace("airport", { silent: true });
+        }, 0);
+        return;
+      }
+      renderTrip();
+      renderTripDock();
+      stampPassport();
+      var c = C()[country];
+      TT.state.later(function () {
+        if (!active("#sceneTrip")) return;
+        guideSay(c.helloLocal + " " + "안녕하세요!", c.helloSay + "! Welcome to " + c.name + "!", c.helloSay + " annyeonghaseyo!", { priority: "queue" });
+      }, 900);
+    },
+    onLeave: function () {
+      endFlight();
+      hide("#bubbleGuide");
+      hide("#bubbleTrip");
+    },
+    country: function () {
+      return country;
+    }
+  };
+})();
+
+
 /* === src/js/modals/bag.js === */
 (function () {
   var TT = (window.TT = window.TT || {});
@@ -25067,7 +28055,10 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       bakery: "sceneBakery",
       park: "scenePark",
       beach: "sceneBeach",
-      ballet: "sceneBallet"
+      ballet: "sceneBallet",
+      castle: "sceneCastle",
+      airport: "sceneAirport",
+      trip: "sceneTrip"
     };
     return map[place] || "sceneHome";
   }
@@ -25100,7 +28091,7 @@ window.VOICE_CLIPS = VOICE_CLIPS;
     if (piano) piano.classList.remove("show");
 
     data.place = place;
-    if (place !== "map" && place !== "closet" && place !== "playground") {
+    if (place !== "map" && place !== "closet" && place !== "playground" && place !== "trip") {
       data.atPlace = place;
     }
     data.visitedPlaces[place] = true;
@@ -25309,7 +28300,11 @@ window.VOICE_CLIPS = VOICE_CLIPS;
       TT.scenes && TT.scenes.bakery,
       TT.scenes && TT.scenes.park,
       TT.scenes && TT.scenes.beach,
-      TT.scenes && TT.scenes.ballet
+      TT.scenes && TT.scenes.ballet,
+      TT.scenes && TT.scenes.castle,
+      TT.scenes && TT.scenes.airport,
+      TT.scenes && TT.scenes.trip,
+      TT.camera
     ];
 
     var seen = [];

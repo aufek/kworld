@@ -66,7 +66,7 @@
   var FLOOR_MIN = 2;
   var FLOOR_MAX = 26;
   /* furniture she can sit or lie on, with where her seat sits inside it */
-  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85, armchair: 0.8, beanbag: 0.85 };
+  var SEATS = { bed: 0.78, sofa: 0.78, cushion: 0.85, armchair: 0.8, beanbag: 0.85, rockingchair: 0.74, bench: 0.8 };
 
   function clampItemPos(it, size) {
     var box = stageBox();
@@ -783,19 +783,38 @@
         TT.audio.playSFX("click");
         break;
       case "aquarium":
+        feedFish(el, size);
+        break;
+      case "rock":
         c = itemCenter(el);
-        TT.audio.playSFX("splash");
+        TT.audio.playSFX("pop");
+        rockItem(el, "rocking");
         TT.ui.hearts("sceneHome", c.x);
-        [-4, 3, 8].forEach(function (dx, i) {
+        TT.ui.bubbleSay($("#bubbleHome"), "이랴! 달려라!", "Giddy-up, horsey!", "irya! dallyeora!");
+        break;
+      case "train":
+        c = itemCenter(el);
+        TT.audio.playSFX("horn");
+        rockItem(el, "chugging");
+        ["💨", "💨"].forEach(function (g, i) {
           TT.state.later(function () {
-            TT.ui.floaty(
-              "sceneHome",
-              '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#dff3ff" stroke="#4db8ff" stroke-width="2"/></svg>',
-              c.x + dx,
-              c.bottom + 14 + i * 3
-            );
-          }, i * 140);
+            TT.ui.floaty("sceneHome", '<span style="font-size:22px">' + g + "</span>", c.x - 3 - i * 3, c.bottom + 18);
+          }, i * 260);
         });
+        TT.ui.bubbleSay($("#bubbleHome"), "칙칙폭폭!", "Choo-choo!", "chikchik pokpok!");
+        break;
+      case "birdhouse":
+        c = itemCenter(el);
+        TT.audio.playSFX("note", 3);
+        TT.ui.bounce(el, "wiggle");
+        TT.ui.floaty("sceneHome", '<span style="font-size:26px">🐦</span>', c.x + 2, c.bottom + 30);
+        TT.ui.bubbleSay($("#bubbleHome"), "짹짹! 새가 왔어요", "Tweet tweet! A little bird!", "jjaekjjaek! saega wasseoyo");
+        break;
+      case "cuckoo":
+        c = itemCenter(el);
+        TT.audio.playSFX("bell");
+        rockItem(el, "cuckooing");
+        TT.ui.bubbleSay($("#bubbleHome"), "뻐꾹! 뻐꾹!", "Cuckoo! Cuckoo!", "ppeokkuk! ppeokkuk!");
         break;
       case "shelf":
         if (TT.modals && TT.modals.book && TT.modals.book.open) TT.modals.book.open();
@@ -823,6 +842,56 @@
       default:
         TT.ui.bounce(el);
     }
+  }
+
+  /* a quick wobble that the CSS draws from a class (rocking horse, train...) */
+  function rockItem(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    TT.state.later(function () {
+      el.classList.remove(cls);
+    }, 1700);
+  }
+
+  /* ---------- feeding the fish ---------- */
+  function feedFish(el, size) {
+    var d = D();
+    var c = itemCenter(el);
+    TT.audio.playSFX("splash");
+    /* the tank redraws with flakes on the water and the fish swimming up */
+    var svg = el.querySelector("svg");
+    if (svg) {
+      var tmp = document.createElement("div");
+      tmp.innerHTML = TT.art.furnitureSVG("aquarium", { width: size, height: size, fed: true });
+      if (tmp.firstChild) svg.parentNode.replaceChild(tmp.firstChild, svg);
+    }
+    el.classList.add("fish-fed");
+    [-4, 0, 4].forEach(function (dx, i) {
+      TT.state.later(function () {
+        TT.ui.floaty(
+          "sceneHome",
+          '<svg width="18" height="12" viewBox="0 0 18 12"><circle cx="4" cy="6" r="3" fill="#ff9a3c" stroke="#a8541c" stroke-width="1.2"/><circle cx="12" cy="4" r="2.6" fill="#ffd23f" stroke="#a8541c" stroke-width="1.2"/><circle cx="14" cy="9" r="2" fill="#e8454f"/></svg>',
+          c.x + dx,
+          c.bottom + 22 - i * 2
+        );
+      }, i * 120);
+    });
+    TT.state.later(function () {
+      TT.ui.hearts("sceneHome", c.x);
+      TT.audio.playSFX("bite");
+    }, 650);
+    TT.state.later(function () {
+      el.classList.remove("fish-fed");
+      var s2 = el.querySelector("svg");
+      if (!s2) return;
+      var t2 = document.createElement("div");
+      t2.innerHTML = TT.art.furnitureSVG("aquarium", { width: size, height: size });
+      if (t2.firstChild) s2.parentNode.replaceChild(t2.firstChild, s2);
+    }, 3200);
+    d.fishFed = (d.fishFed || 0) + 1;
+    TT.state.save();
+    TT.ui.bubbleSay($("#bubbleHome"), "물고기야, 밥 먹어!", "Fishies, dinner time!", "mulgogiya, bap meogeo!");
   }
 
   /* ---------- pets ---------- */
@@ -934,7 +1003,10 @@
   /* ---------- people who live in the house ---------- */
   var PEOPLE_SPOTS = [{ x: 30, y: 8 }, { x: 70, y: 7 }, { x: 84, y: 5 }, { x: 12, y: 18 }, { x: 56, y: 17 }];
 
-  function personSvg(hm, hh) {
+  var peopleEating = false;
+  var MAX_FOLLOWERS = 3;
+
+  function personSvg(hm, hh, still) {
     var p = TT.DATA.PEOPLE[hm.key];
     return TT.art.renderNPC({
       gender: p.gender,
@@ -942,9 +1014,33 @@
       hairC: hm.hairC,
       hair: hm.hair,
       outfit: hm.outfit,
-      glasses: p.glasses,
+      glasses: p.glasses, beard: p.beard,
+      pose: still ? "stand" : hm.pose || "stand",
+      expression: peopleEating && !still ? "eating" : "happy",
       height: Math.round((hh || p.h) * sizeScale())
     });
+  }
+
+  /* the sofa / bed under a person's feet, if any */
+  function seatUnder(el) {
+    var layer = $("#homeItemsLayer");
+    if (!layer) return null;
+    var cr = el.getBoundingClientRect();
+    var fx = cr.left + cr.width / 2;
+    var fy = cr.bottom - cr.height * 0.06;
+    var hit = null;
+    Array.prototype.forEach.call(layer.children, function (it) {
+      if (!SEATS[it.dataset.key]) return;
+      var r = it.getBoundingClientRect();
+      if (fx >= r.left && fx <= r.right && fy >= r.top + r.height * 0.15 && fy <= r.bottom + r.height * 0.2) hit = it;
+    });
+    return hit;
+  }
+
+  function followerCount() {
+    return (D().housemates || []).filter(function (h) {
+      return h.follow;
+    }).length;
   }
 
   function findHousemate(key) {
@@ -965,11 +1061,12 @@
       var x = typeof hm.x === "number" ? hm.x : spot.x;
       var y = typeof hm.y === "number" ? hm.y : spot.y;
       var el = document.createElement("div");
-      el.className = "home-person person-" + hm.key;
+      var seated = hm.pose === "sit" || hm.pose === "sleep";
+      el.className = "home-person person-" + hm.key + (peopleEating ? " eating-chomp" : "");
       el.dataset.person = hm.key;
       el.style.left = clamp(x, 0, 90) + "%";
-      el.style.bottom = clamp(y, FLOOR_MIN, FLOOR_MAX) + "%";
-      el.innerHTML = personSvg(hm) + '<span class="drag-label">' + p.ko + "</span>";
+      el.style.bottom = (seated ? clamp(y, FLOOR_MIN, 70) : clamp(y, FLOOR_MIN, FLOOR_MAX)) + "%";
+      el.innerHTML = personSvg(hm) + '<span class="drag-label">' + p.ko + (hm.follow ? " 🚶" : "") + "</span>";
       layer.appendChild(el);
       dragify(el, {
         move: function (l, t, st) {
@@ -977,11 +1074,22 @@
           el.style.bottom = ((st.box.h - (t + st.h)) / st.box.h) * 100 + "%";
         },
         drop: function () {
-          /* people stand on the floor too */
+          /* let go over a sofa or bed: they sit or lie down on it; anywhere
+             else they stand on the floor */
+          var seat = seatUnder(el);
           hm.x = clamp(parseFloat(el.style.left), 0, 90);
-          hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, FLOOR_MAX);
-          el.style.bottom = hm.y + "%";
+          if (seat) {
+            var f = TT.DATA.FURNITURE[seat.dataset.key];
+            hm.pose = f && f.interactive === "bed" ? "sleep" : "sit";
+            hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, 70);
+            TT.audio.playSFX("pop");
+            TT.ui.sayName(p.ko, p.name, p.rom);
+          } else {
+            if (hm.pose === "sit" || hm.pose === "sleep") hm.pose = "stand";
+            hm.y = clamp(parseFloat(el.style.bottom), FLOOR_MIN, FLOOR_MAX);
+          }
           TT.state.save();
+          renderPeople();
         },
         tap: function () {
           TT.ui.sayName(p.ko, p.name, p.rom);
@@ -1007,7 +1115,7 @@
         TT.ui.toast("The house is full! Send someone off first (up to " + TT.DATA.MAX_HOUSEMATES + " people).", "warn");
         return;
       }
-      d.housemates.push({ key: key, outfit: p.outfit, hair: p.hair, hairC: p.hairC, x: null, y: null });
+      d.housemates.push({ key: key, outfit: p.outfit, hair: p.hair, hairC: p.hairC, x: null, y: null, pose: "stand", follow: false });
       TT.ui.sayName(p.ko, p.name, p.rom);
       TT.ui.toast(p.name + " moved in! Tap them to dress them up.", "good");
       TT.ui.bubbleSay($("#bubbleHome"), "안녕하세요!", "Hello, everyone!", "annyeonghaseyo!");
@@ -1030,11 +1138,11 @@
               var p = TT.DATA.PEOPLE[k];
               var hm = findHousemate(k);
               return {
-                html: personSvg(hm || { key: k, outfit: p.outfit, hair: p.hair, hairC: p.hairC }, 66),
+                html: personSvg(hm || { key: k, outfit: p.outfit, hair: p.hair, hairC: p.hairC }, 66, true),
                 ko: p.ko,
                 en: p.name,
                 on: !!hm,
-                note: hm ? "At home ✓" : "",
+                note: hm ? (hm.follow ? "Comes along 🚶" : "At home ✓") : "",
                 onPick: function () {
                   togglePerson(k);
                 }
@@ -1065,7 +1173,46 @@
         return [
           {
             title: '<div style="text-align:center;padding:2px 0">' + personSvg(hm, 120) + "<br><b>" + p.ko + "</b> · " + p.name + "</div>",
-            items: []
+            items: [
+              {
+                html: '<span style="font-size:34px;line-height:48px">' + (hm.follow ? "🏠" : "🚶") + "</span>",
+                ko: hm.follow ? "집에 있어요" : "같이 가요",
+                en: hm.follow ? "Stay home" : "Come with me!",
+                on: !!hm.follow,
+                note: hm.follow ? "Comes everywhere ✓" : "",
+                onPick: function () {
+                  if (!hm.follow && followerCount() >= MAX_FOLLOWERS) {
+                    TT.ui.toast("Up to " + MAX_FOLLOWERS + " people can come along. Ask someone to stay home first!", "warn");
+                    return;
+                  }
+                  hm.follow = !hm.follow;
+                  TT.state.save();
+                  renderPeople();
+                  TT.audio.playSFX("pop");
+                  if (hm.follow) {
+                    TT.ui.bubbleSay($("#bubbleHome"), p.ko + ", 같이 가요!", p.name + ", come with me!", p.rom + ", gachi gayo!");
+                    TT.ui.toast(p.name + " will come with you everywhere! 🚶", "good");
+                  } else {
+                    TT.ui.toast(p.name + " will stay at home.", "good");
+                  }
+                }
+              }
+            ]
+          },
+          {
+            title: 'Pose <i>포즈</i>',
+            items: [{ key: "stand", name: "Stand", ko: "서기", rom: "seogi" }].concat(TT.DATA.POSES).map(function (ps) {
+              return {
+                html: '<span style="font-size:30px;line-height:44px">' + (POSE_ICON[ps.key] || "🧍") + "</span>",
+                ko: ps.ko,
+                en: ps.name,
+                on: (hm.pose || "stand") === ps.key,
+                onPick: function () {
+                  set("pose", ps.key);
+                  TT.ui.sayName(ps.ko, ps.name, ps.rom);
+                }
+              };
+            })
           },
           {
             title: 'Clothes <i>옷</i>',
@@ -1238,6 +1385,18 @@
     TT.ui.sayName(p.voiceKo, p.name, p.rom);
     setPose(p.key);
     TT.ui.bounce(charEl());
+    /* everyone at home copies her */
+    var mates = D().housemates || [];
+    if (mates.length) {
+      mates.forEach(function (hm) {
+        hm.pose = p.key;
+      });
+      TT.state.save();
+      renderPeople();
+      TT.state.later(function () {
+        TT.ui.toast("Everyone copies you! 따라 해요 (ttara haeyo)", "good");
+      }, 300);
+    }
   }
 
   function eatFood(f) {
@@ -1259,6 +1418,16 @@
     var eTok = ++eatToken;
     d.expression = "eating";
     TT.ui.refreshCharacters();
+    /* the family eats together with her */
+    if ((d.housemates || []).length) {
+      peopleEating = true;
+      renderPeople();
+      Array.prototype.forEach.call(document.querySelectorAll("#homePeopleLayer .home-person"), function (pe) {
+        var pl = parseFloat(pe.style.left) || 0;
+        var pb = parseFloat(pe.style.bottom) || 0;
+        TT.ui.floaty("sceneHome", TT.art.foodSVG(f.key, 30), pl + 4, pb + 26);
+      });
+    }
     TT.state.later(function () {
       if (eTok === eatToken) restoreExpression();
     }, 1500);
@@ -1287,6 +1456,10 @@
 
   function restoreExpression() {
     eatToken++;
+    if (peopleEating) {
+      peopleEating = false;
+      renderPeople();
+    }
     if (eatSavedExpr === null) return;
     var d = D();
     if (d.expression === "eating") d.expression = eatSavedExpr;

@@ -1,0 +1,699 @@
+/* ==========================================================
+   THE WIDER WORLD: castle, airport, flights, trips abroad,
+   the family who comes along, and the camera
+   ========================================================== */
+
+/* ---------- family who come along ---------- */
+[data-char-slot] {
+  isolation: isolate;
+}
+.followers {
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.followers.side-left {
+  right: 62%;
+  flex-direction: row-reverse;
+}
+.followers.side-right {
+  left: 62%;
+}
+.follower {
+  display: block;
+  flex: none;
+  margin: 0 -12px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.follower > svg {
+  display: block;
+  pointer-events: none;
+}
+.follower:hover {
+  filter: brightness(1.04);
+}
+/* on the map they trot behind the little walker */
+#mapTraveler .map-followers .follower {
+  margin: 0 -6px;
+  pointer-events: none;
+}
+#mapTraveler.flip .followers.side-left {
+  right: auto;
+  left: 62%;
+  flex-direction: row;
+}
+#mapTraveler.flip .followers svg {
+  transform: scaleX(-1);
+}
+
+/* ---------- shared scene bits ---------- */
+#castleBg,
+#airportBg,
+#tripBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#castleBg > svg,
+#airportBg > svg,
+#tripBg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.world-npc,
+.world-char {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.world-npc > svg,
+.world-char > svg {
+  flex: none;
+  filter: drop-shadow(0 3px 0 rgba(61, 44, 41, 0.06));
+}
+.world-npc {
+  z-index: 6;
+  bottom: 5%;
+}
+.world-char {
+  z-index: 8;
+  bottom: 5%;
+}
+.world-npc .drag-label {
+  white-space: nowrap;
+}
+#sceneCastle .equip,
+#sceneTrip .equip {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+#sceneCastle .equip > svg,
+#sceneTrip .equip > svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+#sceneCastle .equip:hover,
+#sceneTrip .equip:hover {
+  transform: translateY(-3px);
+}
+.world-npc.dancing > svg {
+  animation: worldDance 0.7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes worldDance {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-6px); }
+}
+
+/* ---------- castle ---------- */
+#sceneCastle {
+  background: #e9e2f4;
+}
+#castleThrone {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 39.5%;
+  width: 150px;
+  height: 210px;
+  padding: 0;
+  border: 0;
+  border-radius: 60px 60px 10px 10px;
+  background: transparent;
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+#castleThrone:focus-visible {
+  outline: 3px dashed #ff6b9d;
+}
+#castleQueen {
+  left: 4%;
+}
+#castleKing {
+  right: 13%;
+}
+#castleChar {
+  left: 22%;
+}
+#castleChar.on-throne {
+  left: 50%;
+  bottom: 43%;
+  z-index: 7;
+  --base-tf: translateX(-50%);
+  transform: var(--base-tf);
+}
+#castleDragon {
+  z-index: 2;
+  left: 76.5%;
+  bottom: 49%;
+}
+#castleDragon.peek > svg {
+  animation: dragonPeek 0.9s ease-in-out 2;
+}
+@keyframes dragonPeek {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px) rotate(-3deg); }
+}
+.dragon-breath {
+  animation: dragonPuff 0.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+@keyframes dragonPuff {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+#castleCrown {
+  z-index: 5;
+  left: 62%;
+  bottom: 9%;
+}
+#castleChest {
+  z-index: 5;
+  right: 1%;
+  bottom: 5%;
+}
+#castleBallBtn {
+  top: 10px;
+  left: 10px;
+  background: #ffe9a8;
+}
+
+/* ---------- airport ---------- */
+#sceneAirport {
+  background: #eaf4ff;
+}
+#airportBoard {
+  position: absolute;
+  z-index: 10;
+  left: 3%;
+  top: 14%;
+  width: 470px;
+  padding: 10px 12px 12px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: #2d3550;
+  color: #fff;
+  box-shadow: 0 5px 0 rgba(61, 44, 41, 0.2);
+}
+#airportBoard .board-head {
+  margin-bottom: 8px;
+  font: 800 19px var(--font-head);
+  color: #ffd23f;
+}
+#airportBoard .board-head small {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  opacity: 0.85;
+}
+#airportBoard .board-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.board-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 7px 4px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-family: var(--font-head);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.board-btn:hover {
+  transform: translateY(-2px);
+  background: #fff6d6;
+}
+.board-btn:active {
+  transform: translateY(2px);
+}
+.board-btn .flag-svg {
+  display: block;
+  border-radius: 3px;
+}
+.board-btn .bb-ko {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.board-btn .bb-en {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.board-btn .bb-stamp {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #7ed957;
+  color: #fff;
+  font: 800 14px/20px var(--font-head);
+  text-align: center;
+}
+#airportPilot {
+  right: 6%;
+}
+#airportChar {
+  left: 62%;
+}
+
+/* ---------- a trip abroad ---------- */
+#tripLandmark {
+  z-index: 2;
+  left: 44%;
+  bottom: 29%;
+}
+#tripFood {
+  z-index: 4;
+  left: 2%;
+  bottom: 6%;
+}
+#tripFood .cart-food {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#tripAnimal {
+  z-index: 5;
+  right: 3%;
+  bottom: 6%;
+}
+#tripGuide {
+  left: 68%;
+}
+#tripChar {
+  left: 32%;
+}
+.trip-title {
+  position: absolute;
+  z-index: 20;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  font: 600 16px var(--font-head);
+  color: var(--ink);
+  pointer-events: none;
+}
+.trip-title .flag-svg {
+  display: block;
+  border-radius: 4px;
+}
+.trip-title b {
+  font-weight: 800;
+}
+#tripHomeBtn {
+  top: 10px;
+  right: 10px;
+  background: #d9f2ff;
+}
+
+/* ---------- the flight ---------- */
+#flightOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: linear-gradient(#7cc8ff, #d9f1ff 70%, #fff6e6);
+}
+#flightOverlay[hidden] {
+  display: none;
+}
+.flight-clouds {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70px 30px at 10% 30%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 50px 22px at 14% 26%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 90px 34px at 46% 74%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 60px 24px at 52% 70%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 80px 30px at 82% 40%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 46px 20px at 30% 88%, #fff 60%, transparent 62%);
+  background-size: 100% 100%;
+  opacity: 0.95;
+}
+#flightOverlay.go .flight-clouds {
+  animation: flightClouds 1.4s linear infinite;
+}
+@keyframes flightClouds {
+  from { background-position: 0 0; }
+  to { background-position: -100% 0; }
+}
+.flight-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 330px;
+  transform: translate(-50%, -50%);
+}
+.flight-plane > svg {
+  display: block;
+  overflow: visible;
+}
+#flightOverlay.go .flight-plane {
+  animation: flightAcross 2.8s cubic-bezier(0.35, 0, 0.65, 1) both;
+}
+@keyframes flightAcross {
+  0% { transform: translate(-190%, -10%) rotate(-6deg); }
+  20% { transform: translate(-80%, -60%) rotate(-3deg); }
+  40% { transform: translate(-50%, -48%) rotate(1deg); }
+  60% { transform: translate(-50%, -56%) rotate(-1deg); }
+  80% { transform: translate(-20%, -50%) rotate(2deg); }
+  100% { transform: translate(110%, -90%) rotate(-8deg); }
+}
+.plane-faces {
+  position: absolute;
+  left: 86px;
+  top: 40px;
+  display: flex;
+  gap: 2px;
+}
+.plane-face {
+  display: block;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #bfe6ff;
+}
+.plane-face > svg {
+  display: block;
+}
+.flight-title {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.flight-title .ft-ko {
+  font: 800 26px var(--font-head);
+}
+.flight-title .ft-en {
+  font: 600 15px var(--font-head);
+  opacity: 0.8;
+}
+
+/* ---------- the camera ---------- */
+#cameraFlash {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#cameraFlash.go {
+  animation: cameraFlash 0.5s ease-out;
+}
+@keyframes cameraFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.photo-big {
+  display: flex;
+  justify-content: center;
+}
+.photo-big > svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+.picker-item .photo-svg {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+}
+.pk-emoji {
+  display: block;
+  font-size: 38px;
+  line-height: 1.2;
+}
+
+/* ---------- home: fish dinner and the wooden toys ---------- */
+.home-item.fish-fed > svg {
+  animation: fishFed 0.6s ease-in-out 3;
+}
+@keyframes fishFed {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.home-item.rocking > svg {
+  animation: rockHorse 0.55s ease-in-out 3;
+  transform-origin: 50% 92%;
+}
+@keyframes rockHorse {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+.home-item.chugging > svg {
+  animation: chugTrain 1.6s ease-in-out;
+}
+@keyframes chugTrain {
+  0% { transform: translateX(0); }
+  40% { transform: translateX(26px) translateY(-1px); }
+  50% { transform: translateX(26px); }
+  100% { transform: translateX(0); }
+}
+.home-item.cuckooing .cuckoo-bird {
+  animation: cuckooOut 0.5s ease-in-out 3;
+  transform-box: fill-box;
+  transform-origin: right center;
+}
+@keyframes cuckooOut {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(6px) scale(1.4); }
+}
+.peek-bird {
+  animation: birdPeek 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes birdPeek {
+  0%, 70%, 100% { transform: translateY(0); }
+  80% { transform: translateY(-3px) rotate(-10deg); }
+  90% { transform: translateY(0) rotate(6deg); }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 600px) {
+  .world-npc,
+  .world-char {
+    bottom: 14px;
+    --base-tf: scale(0.66);
+    transform: var(--base-tf);
+    transform-origin: bottom left;
+  }
+  .world-char {
+    --base-tf: scale(0.72);
+  }
+  .world-npc .drag-label {
+    bottom: -16px;
+    font-size: 12px;
+  }
+  #castleQueen {
+    left: 2px;
+  }
+  #castleKing {
+    right: 2px;
+    transform-origin: bottom right;
+  }
+  #castleChar {
+    left: 24%;
+  }
+  #castleChar.on-throne {
+    left: 50%;
+    bottom: 43%;
+    --base-tf: translateX(-50%) scale(0.72);
+    transform-origin: bottom center;
+  }
+  #castleThrone {
+    width: 116px;
+    height: 160px;
+  }
+  #castleDragon {
+    left: auto;
+    right: 4px;
+    bottom: 56%;
+    transform: scale(0.6);
+    transform-origin: bottom right;
+  }
+  #castleCrown {
+    left: auto;
+    right: 26%;
+    bottom: 6%;
+    transform: scale(0.7);
+    transform-origin: bottom right;
+  }
+  #castleChest {
+    right: auto;
+    left: 6px;
+    bottom: 30%;
+    transform: scale(0.6);
+    transform-origin: bottom left;
+  }
+  #castleQueen .drag-label,
+  #tripFood .drag-label {
+    left: 0;
+    transform: none;
+  }
+  #castleKing .drag-label,
+  #airportPilot .drag-label,
+  #tripAnimal .drag-label {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  #castleBallBtn,
+  #tripHomeBtn {
+    top: 8px;
+    min-height: 40px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+  #castleBallBtn {
+    left: 8px;
+  }
+  #tripHomeBtn {
+    right: 8px;
+  }
+  #airportBoard {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    width: auto;
+    padding: 6px 8px 8px;
+    border-width: 3px;
+  }
+  #airportBoard .board-head {
+    margin-bottom: 5px;
+    font-size: 15px;
+  }
+  #airportBoard .board-grid {
+    gap: 5px;
+  }
+  .board-btn {
+    padding: 4px 2px;
+  }
+  .board-btn .flag-svg {
+    width: 30px;
+    height: 20px;
+  }
+  .board-btn .bb-ko {
+    font-size: 14px;
+  }
+  .board-btn .bb-en {
+    font-size: 11px;
+  }
+  #airportPilot {
+    right: 2px;
+    transform-origin: bottom right;
+  }
+  #airportChar {
+    left: 34%;
+  }
+  #tripLandmark {
+    left: 40%;
+    bottom: 29%;
+    transform: scale(0.62);
+    transform-origin: bottom left;
+  }
+  #tripFood {
+    left: 2px;
+    bottom: 8px;
+    transform: scale(0.62);
+    transform-origin: bottom left;
+  }
+  #tripAnimal {
+    right: 2px;
+    bottom: 8px;
+    transform: scale(0.66);
+    transform-origin: bottom right;
+  }
+  #tripGuide {
+    left: auto;
+    right: 18%;
+    transform-origin: bottom right;
+  }
+  #tripChar {
+    left: 34%;
+  }
+  .trip-title {
+    top: 8px;
+    left: 8px;
+    font-size: 13px;
+    padding: 2px 10px 2px 4px;
+  }
+  .trip-title .flag-svg {
+    width: 30px;
+    height: 20px;
+  }
+  .flight-plane {
+    width: 260px;
+  }
+  .flight-plane > svg {
+    width: 260px;
+    height: auto;
+  }
+  .plane-faces {
+    left: 66px;
+    top: 30px;
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+  .flight-title .ft-ko {
+    font-size: 20px;
+  }
+}

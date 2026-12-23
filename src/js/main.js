@@ -27,7 +27,10 @@
       bakery: "sceneBakery",
       park: "scenePark",
       beach: "sceneBeach",
-      ballet: "sceneBallet"
+      ballet: "sceneBallet",
+      castle: "sceneCastle",
+      airport: "sceneAirport",
+      trip: "sceneTrip"
     };
     return map[place] || "sceneHome";
   }
@@ -60,7 +63,7 @@
     if (piano) piano.classList.remove("show");
 
     data.place = place;
-    if (place !== "map" && place !== "closet" && place !== "playground") {
+    if (place !== "map" && place !== "closet" && place !== "playground" && place !== "trip") {
       data.atPlace = place;
     }
     data.visitedPlaces[place] = true;
@@ -269,7 +272,11 @@
       TT.scenes && TT.scenes.bakery,
       TT.scenes && TT.scenes.park,
       TT.scenes && TT.scenes.beach,
-      TT.scenes && TT.scenes.ballet
+      TT.scenes && TT.scenes.ballet,
+      TT.scenes && TT.scenes.castle,
+      TT.scenes && TT.scenes.airport,
+      TT.scenes && TT.scenes.trip,
+      TT.camera
     ];
 
     var seen = [];

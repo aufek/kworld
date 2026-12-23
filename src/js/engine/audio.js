@@ -441,6 +441,15 @@
         tone(ctx, 740, 0.05, 0.14, "triangle", 0.07, 360);
       } else if (name === "whoosh") {
         tone(ctx, 220, 0, 0.16, "sine", 0.08, 520);
+      } else if (name === "shutter") {
+        tone(ctx, 1800, 0, 0.03, "square", 0.05, 900);
+        tone(ctx, 1200, 0.06, 0.04, "square", 0.05, 600);
+      } else if (name === "plane") {
+        tone(ctx, 140, 0, 1.2, "sawtooth", 0.035, 320);
+        tone(ctx, 210, 0.1, 1.1, "triangle", 0.05, 460);
+      } else if (name === "hammer") {
+        tone(ctx, 300, 0, 0.05, "square", 0.07, 140);
+        tone(ctx, 300, 0.16, 0.05, "square", 0.07, 140);
       } else if (name === "fanfare") {
         [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
           tone(ctx, f, i * 0.09, 0.26, "triangle", 0.11);

@@ -275,15 +275,96 @@
         skinTone: d.skinTone,
         face: d.face,
         expression: d.expression,
-        accessories: d.accessories,
+        accessories: wornAccessories(),
         pose: mode || d.pose,
         width: w,
         height: h
       });
+      appendFollowers(slot);
     });
     /* asleep in a real bed, she is drawn into the bed instead */
     if (TT.scenes && TT.scenes.home && TT.scenes.home.syncBed) TT.scenes.home.syncBed();
     renderPlayerChip();
+  }
+
+  /* what she wears right now, including anything only borrowed for a
+     moment (the castle's crown), which is never saved */
+  function wornAccessories() {
+    var d = TT.state.data;
+    var o = TT.ui.wearOverride;
+    return o ? Object.assign({}, d.accessories, o) : d.accessories;
+  }
+
+  /* ---------- family members who come along ---------- */
+  /* At home they live in the house, and in the closet / her own shop she is
+     on her own; everywhere else they stand right behind her. */
+  var NO_FOLLOW = { homeChar: 1, closetChar: 1, shopChar: 1 };
+  /* poses they can copy; fishing, riding and driving are hers alone */
+  var COPY_POSES = /^(stand|wave|dance|sit|spin|jump|sleep|cheer|tiptoe|bow|walk)$/;
+
+  function followers() {
+    var d = TT.state && TT.state.data;
+    if (!d || !TT.DATA.PEOPLE) return [];
+    return (d.housemates || []).filter(function (h) {
+      return h.follow && TT.DATA.PEOPLE[h.key];
+    });
+  }
+
+  function followerSvg(hm, height, pose, expr) {
+    var p = TT.DATA.PEOPLE[hm.key];
+    return TT.art.renderNPC({
+      gender: p.gender,
+      skin: p.skin,
+      hairC: hm.hairC,
+      hair: hm.hair,
+      outfit: hm.outfit,
+      glasses: p.glasses, beard: p.beard,
+      pose: COPY_POSES.test(pose || "") ? pose : "stand",
+      expression: expr || "happy",
+      height: height
+    });
+  }
+
+  /* opts: base (her height in px), pose, side ("left" | "right"), cls */
+  function followersHTML(opts) {
+    opts = opts || {};
+    var list = followers();
+    if (!list.length || !TT.art || !TT.art.renderNPC) return "";
+    var d = TT.state.data;
+    var base = opts.base || 110;
+    var expr = d.expression === "eating" ? "eating" : "happy";
+    var html = '<div class="followers side-' + (opts.side || "left") + (opts.cls ? " " + opts.cls : "") + '" aria-hidden="true">';
+    list.forEach(function (hm) {
+      var p = TT.DATA.PEOPLE[hm.key];
+      html += '<span class="follower" data-person="' + hm.key + '" title="' + p.name + " · " + p.ko + '">' + followerSvg(hm, Math.round((p.h * base) / 112), opts.pose, expr) + "</span>";
+    });
+    return html + "</div>";
+  }
+
+  function appendFollowers(slot) {
+    if (!slot || NO_FOLLOW[slot.id]) return;
+    var old = slot.querySelector(".followers");
+    if (old) old.remove();
+    var d = TT.state.data;
+    var bh = parseFloat(slot.getAttribute("data-bh")) || 110;
+    var scale = slot.getAttribute("data-scalable") !== "false" ? d.charSize || 1 : 1;
+    var html = followersHTML({
+      base: bh * scale,
+      pose: slot.getAttribute("data-pose-mode") || d.pose,
+      side: slot.getAttribute("data-follow-side") || "left"
+    });
+    if (!html) return;
+    slot.insertAdjacentHTML("beforeend", html);
+    var box = slot.querySelector(".followers");
+    box.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest(".follower");
+      if (!el) return;
+      e.stopPropagation();
+      var p = TT.DATA.PEOPLE[el.getAttribute("data-person")];
+      if (!p) return;
+      sayName(p.ko, p.name, p.rom);
+      bounce(el);
+    });
   }
 
   function renderPlayerChip() {
@@ -362,6 +443,11 @@
     hideToast: hideToast,
     bounce: bounce,
     refreshCharacters: refreshCharacters,
+    wearOverride: null,
+    wornAccessories: wornAccessories,
+    followers: followers,
+    followersHTML: followersHTML,
+    appendFollowers: appendFollowers,
     renderCoins: renderCoins,
     renderPlayerChip: renderPlayerChip,
     updateBagBadge: updateBagBadge,

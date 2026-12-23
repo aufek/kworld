@@ -235,7 +235,7 @@ try {
   assert(counts.outfits === 37, `Expected 37 outfits, got ${counts.outfits}`);
   assert(counts.accessories === 12, `Expected 12 accessories, got ${counts.accessories}`);
   assert(counts.pets === 8, `Expected 8 pets, got ${counts.pets}`);
-  assert(counts.furniture === 41, `Expected 41 furniture items, got ${counts.furniture}`);
+  assert(counts.furniture === 49, `Expected 49 furniture items, got ${counts.furniture}`);
   assert(counts.wallpapers === 8, `Expected 8 wallpapers, got ${counts.wallpapers}`);
   assert(counts.fish === 7, `Expected 7 pond fish, got ${counts.fish}`);
   assert(counts.quests === 22, `Expected 22 quests, got ${counts.quests}`);
@@ -245,7 +245,7 @@ try {
   assert(beachArt.n === 22, `Expected 22 beach finds, got ${beachArt.n}`);
   assert(beachArt.missing.length === 0, "Beach finds without their own art: " + beachArt.missing.join(", "));
   assert(beachArt.noOutfitArt.length === 0, "Outfits without icon art: " + beachArt.noOutfitArt.join(", "));
-  console.log("  [OK] Catalog, Quest & Sticker counts (37/12/8/41/8/7/22/25) and 22 beach finds verified");
+  console.log("  [OK] Catalog, Quest & Sticker counts (37/12/8/49/8/7/22/25) and 22 beach finds verified");
 
   // 1. HOME + NO-JUMP BOUNCE
   await checkPageClean("home");
@@ -375,7 +375,7 @@ try {
   await cdp.eval(`TT.modals.picker.close()`);
   await cdp.screenshot("desk-home-people.png");
   await cdp.eval(`(() => { TT.state.data.housemates = []; TT.state.save(); TT.scenes.home.refresh(); document.getElementById('homePeopleLayer').innerHTML = ''; })()`);
-  console.log("  [OK] 41 furniture items with art, bigger piano, and people moving in & getting dressed verified");
+  console.log("  [OK] 49 furniture items with art, bigger piano, and people moving in & getting dressed verified");
 
   // 2. CLOSET
   await cdp.eval(`document.getElementById('closetBtnHome').click()`);
@@ -553,11 +553,11 @@ try {
   assert(deskCollapsed.showcaseW > cartAddInfo.openShowcaseW, "Desktop showcase must widen when cart is collapsed");
   await cdp.screenshot("desk-store-cart-collapsed.png");
 
-  // Re-expand desktop cart and verify keeper speech vs cart before checkout in clothing, plus all 6 stores!
+  // Re-expand desktop cart and verify keeper speech vs cart before checkout in clothing, plus all 8 stores!
   await cdp.eval(`document.getElementById('cartToggleBtn').click()`);
   await sleep(150);
 
-  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop", "grocery"]) {
+  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop", "grocery", "woodshop"]) {
     await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
     await sleep(220);
     await checkPageClean("desk-store-" + st);
@@ -652,7 +652,7 @@ try {
   })()`);
   assert(bagCheck.bagTabIssues === 0, "Bag tabs must not clip horizontally");
   assert(bagCheck.placedCount >= 1, "Placed item should appear in #homeItemsLayer");
-  console.log("  [OK] All 6 Stores Desktop keeper/cart zero-overlap, checkout, Toast lifecycle, and Bag-to-Home passed");
+  console.log("  [OK] All 8 Stores Desktop keeper/cart zero-overlap, checkout, Toast lifecycle, and Bag-to-Home passed");
 
   // 6. SCHOOL (5 modes: Letters, Syllable Builder ㄱ+ㅏ=가 + Challenge, Quiz, Flashcards, Match Game!)
   await cdp.eval(`TT.router.goPlace('school')`);
@@ -791,6 +791,134 @@ try {
   assert(balletDone.sticker, "The Ballet sticker should unlock after the first routine");
   await cdp.screenshot("desk-ballet.png");
   console.log("  [OK] Ballet Studio (hold a move, wrong-tap retry, 4-move class, +3 coins, sticker) passed");
+
+  // 7c. THE WIDER WORLD: family comes along, castle, airport & trips, camera, fish dinner, woodshop
+  await cdp.eval(`(() => {
+    const d = TT.state.data;
+    d.housemates = [
+      { key: 'mom', outfit: 'sweater', hair: 'wavy', hairC: '#3a2a22', x: 30, y: 60, pose: 'stand', follow: true },
+      { key: 'dad', outfit: 'hoodie', hair: 'short', hairC: '#2e2a26', x: 60, y: 60, pose: 'stand', follow: true },
+      { key: 'baby', outfit: 'bear', hair: 'pixie', hairC: '#6b3f2a', x: 80, y: 60, pose: 'stand', follow: false }
+    ];
+    TT.state.save();
+  })()`);
+  await cdp.eval(`TT.router.goPlace('park')`);
+  await sleep(300);
+  const follow = await cdp.eval(`(() => {
+    const slot = document.querySelector('.scene.on [data-char-slot]');
+    return { n: slot ? slot.querySelectorAll('.followers .follower').length : 0, who: slot ? Array.from(slot.querySelectorAll('.follower')).map(e => e.dataset.person).join() : '' };
+  })()`);
+  assert(follow.n === 2 && follow.who === "mom,dad", "Mom and Dad (not the baby) should come along to the park: " + JSON.stringify(follow));
+
+  await cdp.eval(`TT.router.goPlace('castle')`);
+  await sleep(300);
+  await checkPageClean("castle");
+  const castle = await cdp.eval(`(() => {
+    const d = TT.state.data;
+    const coins = d.coins;
+    const headBefore = d.accessories.head;
+    document.getElementById('castleThrone').click();
+    const ch = document.getElementById('castleChar');
+    const throne = ch.classList.contains('on-throne') && ch.getAttribute('data-pose-mode') === 'sit';
+    document.querySelector('#actionDock [data-castle="crown"]').click();
+    const crown = TT.ui.wornAccessories().head === 'crown' && d.accessories.head === headBefore;
+    document.getElementById('castleChest').click();
+    document.getElementById('castleChest').click();
+    return { throne, crown, coinGain: d.coins - coins, royals: document.querySelectorAll('#sceneCastle .world-npc svg').length, followers: ch.querySelectorAll('.follower').length };
+  })()`);
+  assert(castle.throne, "Tapping the throne should sit her on it");
+  assert(castle.crown, "Trying on the crown must show it without saving it to her own accessories");
+  assert(castle.coinGain === 2, "The castle treasure gives +2 coins once per visit, got " + castle.coinGain);
+  assert(castle.royals === 2 && castle.followers === 2, "Queen, King and the family should all be in the castle: " + JSON.stringify(castle));
+  await cdp.screenshot("desk-castle.png");
+  await cdp.eval(`document.querySelector('#actionDock [data-castle="ball"]').click()`);
+  await sleep(900);
+  const ball = await cdp.eval(`({ mode: document.getElementById('castleChar').getAttribute('data-pose-mode'), dancing: document.querySelectorAll('#sceneCastle .world-npc.dancing').length })`);
+  assert(ball.mode === "dance" && ball.dancing === 2, "The Royal Ball should get everyone dancing: " + JSON.stringify(ball));
+  await cdp.screenshot("desk-castle-ball.png");
+
+  await cdp.eval(`TT.router.goPlace('airport')`);
+  await sleep(300);
+  await checkPageClean("airport");
+  const crownGone = await cdp.eval(`TT.ui.wornAccessories().head === TT.state.data.accessories.head`);
+  assert(crownGone, "The borrowed crown stays at the castle");
+  const board = await cdp.eval(`document.querySelectorAll('#airportBoard [data-fly]').length`);
+  assert(board === 6, "The departures board should list 6 countries, got " + board);
+  await cdp.screenshot("desk-airport.png");
+  const coinsBeforeTrip = await cdp.eval(`TT.state.data.coins`);
+  await cdp.eval(`document.querySelector('#airportBoard [data-fly="japan"]').click()`);
+  await sleep(1300);
+  const flying = await cdp.eval(`({ shown: !document.getElementById('flightOverlay').hidden, faces: document.querySelectorAll('#flightPlane .plane-face').length })`);
+  assert(flying.shown && flying.faces === 3, "The plane should fly with her and the two who came along: " + JSON.stringify(flying));
+  await cdp.screenshot("desk-flight.png");
+  await sleep(2000);
+  await checkPageClean("trip-japan");
+  const trip = await cdp.eval(`({ place: TT.state.data.place, country: TT.scenes.trip.country(), stamp: !!TT.state.data.stamps.japan, gain: TT.state.data.coins - ${coinsBeforeTrip}, title: document.getElementById('tripTitle').textContent, overlay: document.getElementById('flightOverlay').hidden })`);
+  assert(trip.place === "trip" && trip.country === "japan" && trip.overlay, "Flying to Japan should land in Japan: " + JSON.stringify(trip));
+  assert(trip.stamp && trip.gain === 3 && /Japan/.test(trip.title), "The first visit stamps the passport and gives +3 coins: " + JSON.stringify(trip));
+  await cdp.eval(`(() => { document.getElementById('tripAnimal').click(); document.getElementById('tripLandmark').click(); })()`);
+  await sleep(300);
+  await cdp.screenshot("desk-trip-japan.png");
+
+  // the camera: snap, it lands in the album, and it turns into a picture file
+  const photosBefore = await cdp.eval(`(TT.state.data.photos || []).length`);
+  await cdp.eval(`document.getElementById('cameraBtn').click()`);
+  await sleep(700);
+  const snapRes = await cdp.eval(`({ n: TT.state.data.photos.length, taken: TT.state.data.photosTaken, open: TT.modals.picker.isOpen(), big: !!document.querySelector('.photo-big svg'), last: TT.state.data.photos[TT.state.data.photos.length - 1] })`);
+  assert(snapRes.n === photosBefore + 1 && snapRes.open && snapRes.big, "Taking a photo should save it and show it: " + JSON.stringify({ n: snapRes.n, open: snapRes.open }));
+  assert(snapRes.last.place === "trip" && snapRes.last.country === "japan" && snapRes.last.people.length === 2, "The photo should remember Japan and the family: " + JSON.stringify(snapRes.last));
+  await cdp.screenshot("desk-photo.png");
+  const png = await cdp.eval(`new Promise(res => TT.camera.toPNG(TT.state.data.photos[TT.state.data.photos.length - 1], cv => res(cv ? cv.toDataURL('image/png').length : 0)))`);
+  assert(png > 5000, "A photo should turn into a PNG picture, got " + png + " bytes");
+  await cdp.eval(`TT.camera.openAlbum()`);
+  await sleep(200);
+  const album = await cdp.eval(`document.querySelectorAll('#pickerGrid .picker-item .photo-svg').length`);
+  assert(album === snapRes.n, "The album should show every photo");
+  await cdp.eval(`TT.modals.picker.close()`);
+
+  await cdp.eval(`document.getElementById('tripHomeBtn').click()`);
+  await sleep(3300);
+  const back = await cdp.eval(`TT.state.data.place`);
+  assert(back === "airport", "Flying home should land back at the airport, got " + back);
+
+  // feeding the fish at home
+  await cdp.eval(`TT.router.goPlace('home')`);
+  await sleep(300);
+  const fish = await cdp.eval(`(async () => {
+    const d = TT.state.data;
+    d.ownedFurniture.aquarium = true;
+    document.querySelector('#homeRoomTabs [data-room="living"]').click();
+    TT.state.placeFurniture('aquarium', 'living', 70, 40);
+    TT.scenes.home.refresh();
+    await new Promise(r => setTimeout(r, 250));
+    const before = d.fishFed || 0;
+    const el = document.querySelector('#homeItemsLayer .item-aquarium');
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 12, pointerType: 'mouse', button: 0, isPrimary: true };
+    el.dispatchEvent(new PointerEvent('pointerdown', o));
+    el.dispatchEvent(new PointerEvent('pointerup', o));
+    await new Promise(r => setTimeout(r, 300));
+    const out = { fed: (d.fishFed || 0) - before, flakes: !!el.querySelector('.fish-flakes, [class*="flake"]'), cls: el.classList.contains('fish-fed') };
+    TT.state.removePlacedFurniture('aquarium');
+    TT.scenes.home.refresh();
+    return out;
+  })()`);
+  assert(fish.fed === 1 && fish.cls, "Tapping the fish tank should feed the fish: " + JSON.stringify(fish));
+
+  // the woodworker sells wooden furniture and toys
+  const wood = await cdp.eval(`(() => {
+    TT.router.goPlace('woodshop');
+    const keys = Object.keys(TT.DATA.FURNITURE).filter(k => TT.DATA.FURNITURE[k].shop === 'wood');
+    return { keys: keys.length, keeper: !!document.querySelector('#storeKeeper svg') };
+  })()`);
+  assert(wood.keys === 8 && wood.keeper, "The woodshop should have Mr Namu and 8 wooden things: " + JSON.stringify(wood));
+  await sleep(300);
+  await cdp.screenshot("desk-woodshop.png");
+  await cdp.eval(`TT.router.goPlace('map')`);
+  await sleep(300);
+  await cdp.screenshot("desk-map-world.png");
+  await cdp.eval(`(() => { TT.state.data.housemates = []; TT.state.save(); })()`);
+  console.log("  [OK] Family comes along, castle (throne, crown, treasure, ball), flights & passport, camera & album, fish dinner, woodshop passed");
 
   // 8. BAKERY (order ticket in dock, one-screen cake studio, +8 coins for a matching order)
   await cdp.eval(`TT.router.goPlace('bakery')`);
@@ -1000,7 +1128,7 @@ try {
   await cdp.screenshot("mob-map.png");
 
   // Mobile All-6 Stores Keeper Speech vs Cart & Showcase Zero-Overlap + Store Bubbles
-  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop", "grocery"]) {
+  for (const st of ["hair", "clothing", "bike", "car", "furniture", "petshop", "grocery", "woodshop"]) {
     await cdp.eval(`TT.router.goPlace(${JSON.stringify(st)})`);
     await sleep(240);
     await checkPageClean("mobile-store-" + st);
@@ -1190,7 +1318,47 @@ try {
   assert(!rectsOverlap(mobBallet.char, mobBallet.music, 1), "Mobile #balletChar must not overlap #balletMusic");
   await cdp.screenshot("mob-ballet.png");
 
-  console.log("  [OK] Mobile 390x844 layout, all 6 stores, overlap & clipping checks passed across all scenes");
+  await cdp.eval(`(() => { TT.state.data.housemates = [{ key: 'mom', outfit: 'sweater', hair: 'wavy', hairC: '#3a2a22', x: 30, y: 60, pose: 'stand', follow: true }]; TT.state.save(); TT.router.goPlace('castle'); })()`);
+  await sleep(300);
+  await checkPageClean("mobile-castle");
+  const mobCastle = await cdp.eval(`({
+    queen: document.getElementById('castleQueen').getBoundingClientRect().toJSON(),
+    king: document.getElementById('castleKing').getBoundingClientRect().toJSON(),
+    char: document.getElementById('castleChar').getBoundingClientRect().toJSON(),
+    ball: document.getElementById('castleBallBtn').getBoundingClientRect().toJSON(),
+    stage: document.getElementById('stage').getBoundingClientRect().toJSON()
+  })`);
+  assert(!rectsOverlap(mobCastle.char, mobCastle.queen, 4) && !rectsOverlap(mobCastle.char, mobCastle.king, 4), "Mobile castle: she must not overlap the Queen or King");
+  assert(mobCastle.king.right <= mobCastle.stage.right + 1 && mobCastle.queen.left >= mobCastle.stage.left - 1, "Mobile castle: the royals must stay on the stage");
+  await cdp.screenshot("mob-castle.png");
+
+  await cdp.eval(`TT.router.goPlace('airport')`);
+  await sleep(300);
+  await checkPageClean("mobile-airport");
+  const mobAir = await cdp.eval(`({
+    board: document.getElementById('airportBoard').getBoundingClientRect().toJSON(),
+    pilot: document.getElementById('airportPilot').getBoundingClientRect().toJSON(),
+    stage: document.getElementById('stage').getBoundingClientRect().toJSON()
+  })`);
+  assert(mobAir.board.right <= mobAir.stage.right + 1 && mobAir.board.bottom <= mobAir.stage.bottom, "Mobile departures board must fit on the stage");
+  await cdp.screenshot("mob-airport.png");
+  await cdp.eval(`TT.scenes.airport.flyTo('egypt')`);
+  await sleep(3300);
+  await checkPageClean("mobile-trip");
+  const mobTrip = await cdp.eval(`({
+    place: TT.state.data.place,
+    title: document.getElementById('tripTitle').getBoundingClientRect().toJSON(),
+    home: document.getElementById('tripHomeBtn').getBoundingClientRect().toJSON(),
+    animal: document.getElementById('tripAnimal').getBoundingClientRect().toJSON(),
+    stage: document.getElementById('stage').getBoundingClientRect().toJSON()
+  })`);
+  assert(mobTrip.place === "trip", "Mobile: flying to Egypt should land there");
+  assert(!rectsOverlap(mobTrip.title, mobTrip.home, 1), "Mobile trip: the country title must not overlap the Fly Home button");
+  assert(mobTrip.animal.right <= mobTrip.stage.right + 1, "Mobile trip: the animal must stay on the stage");
+  await cdp.screenshot("mob-trip.png");
+  await cdp.eval(`(() => { TT.state.data.housemates = []; TT.state.save(); })()`);
+
+  console.log("  [OK] Mobile 390x844 layout, all 8 stores, overlap & clipping checks passed across all scenes");
 
   collectErrors();
   assert(consoleErrors.length === 0, "Console errors detected: " + consoleErrors.join("; "));

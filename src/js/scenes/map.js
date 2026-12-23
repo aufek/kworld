@@ -23,7 +23,7 @@
 
   /* ---------- helpers ---------- */
   function doorOf(key) {
-    var k = key === "closet" ? "home" : key === "playground" ? "school" : key;
+    var k = key === "closet" ? "home" : key === "playground" ? "school" : key === "trip" ? "airport" : key;
     var list = TT.WORLD.MAP_BUILDINGS;
     for (var i = 0; i < list.length; i++) {
       if (list[i].key === k) return list[i].door;
@@ -67,7 +67,7 @@
     var key = atPlace || D().atPlace || "home";
     var pin = $("#mapPin");
     var pos = TT.WORLD.PLACE_POS[key] || TT.WORLD.PLACE_POS.home;
-    var here = key === "closet" ? "home" : key === "playground" ? "school" : key;
+    var here = key === "closet" ? "home" : key === "playground" ? "school" : key === "trip" ? "airport" : key;
     if (pin) {
       if (!pin.firstChild) pin.innerHTML = PIN_SVG;
       pin.style.left = pos.x + "%";
@@ -282,6 +282,8 @@
         accessories: d.accessories,
         width: width
       });
+      /* the family members who come along walk right behind her */
+      if (TT.ui.followersHTML) trav.insertAdjacentHTML("beforeend", TT.ui.followersHTML({ base: 46, pose: "walk", cls: "map-followers" }));
     }
     trav.className = "moving " + line.cls;
     trav.style.transition = "none";

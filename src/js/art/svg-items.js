@@ -141,7 +141,7 @@
 
   /* tolerant key aliases (other data files may use friendlier ids) */
   var ALIAS = {
-    furniture: { closet: "shelf", salonChair: "sofa", teddy: "plush", toybox: "toy", mirror: "painting", sink: "stove", bench: "sofa", fountain: "aquarium", desk: "table", flower: "flowers", carpet: "rug" },
+    furniture: { closet: "shelf", salonChair: "sofa", teddy: "plush", mirror: "painting", sink: "stove", fountain: "aquarium", desk: "table", flower: "flowers", carpet: "rug" },
     vehicle: { yellowCar: "car-sun", pinkCar: "car-pink", redCar: "car-red", blueCar: "car-sky", rainbowBike: "bike-rainbow", pinkBike: "bike-pink", greenBike: "bike-leaf", yellowBike: "bike-sky", schoolBus: "car-camper", iceCreamTruck: "car-icecream", skateboard: "scooter", bike: "bike-pink", car: "car-red" },
     food: { riceball: "rice", bread: "bungeo", ramen: "noodles", tteokbokki: "tteok", kimbap: "gimbap", pancake: "cake", cookie: "mandu", dumpling: "mandu", fish: "bungeo" },
     sell: { bread: "cookie", bread2: "cookie", apple: "candy", honeyJar: "juice", berry: "flower", fish: "toy" },
@@ -643,15 +643,19 @@
       s += '<g class="piano-note" fill="#ff6b9d"><circle cx="102" cy="14" r="3"/><path d="M105 14 V3 L112 5" stroke="#ff6b9d" stroke-width="2" fill="none"/></g>';
       return s;
     },
-    aquarium: function () {
+    aquarium: function (o) {
+      var fed = !!(o && o.fed);
       var wg = lg("#bfe9ff", "#6cc4f0");
       var s = shadow(60, 112, 52) + '<circle cx="60" cy="56" r="56" fill="' + rg("#9fe4ff", "#9fe4ff", 0.45, 0) + '" class="aqua-glow"/>';
       s += R(12, 78, 96, 32, 6, WOOD, 3) + R(18, 100, 10, 10, 2, WOOD_D, 2) + R(92, 100, 10, 10, 2, WOOD_D, 2) + R(12, 78, 96, 8, 4, WOOD_D, 3);
       s += R(12, 22, 96, 60, 8, wg, 3.2) + clip("M12 22 H108 V82 H12Z", P("M12 70 Q36 66 60 72 T108 70 V82 H12Z", "#f4dba0", 0) + dots([[28, 76], [52, 78], [84, 75], [98, 77]], 1.6, "#e0bf7a") + E(32, 70, 8, 6, "#a8a8b8", 2) + E(34, 68, 3, 2, "#fff", 0, 'opacity=".6"'));
       s += L("M82 74 C78 62 90 56 84 44", "#4fbf6b", 3.4) + L("M90 74 C94 62 84 54 90 42", "#3ecf8e", 3.4) + L("M68 74 C64 66 70 60 66 52", "#69db7c", 3);
-      s += '<g class="fish fish-a">' + P("M36 40 Q46 32 56 40 Q46 48 36 40Z", "#ff9a3c", 2.2) + P("M56 40 L64 34 L64 46Z", "#ffb25b", 2) + C(41, 39, 1.6, OL, 0) + "</g>";
-      s += '<g class="fish fish-b">' + P("M70 56 Q78 50 86 56 Q78 62 70 56Z", "#ff6b9d", 2) + P("M86 56 L92 51 L92 61Z", "#ff9ec0", 2) + C(74, 55, 1.4, OL, 0) + "</g>";
-      s += '<g class="fish fish-c">' + P("M24 58 Q31 52 38 58 Q31 64 24 58Z", "#4db8ff", 2) + P("M38 58 L43 54 L43 62Z", "#8fd0ff", 2) + C(28, 57, 1.3, OL, 0) + "</g>";
+      /* fed: flakes float on the water and every fish swims up to nibble */
+      if (fed) s += '<g class="fish-food">' + dots([[30, 29, "#ff9a3c"], [44, 28, "#ffd23f"], [58, 30, "#e8454f"], [70, 28, "#ff9a3c"], [84, 29, "#ffd23f"], [52, 33, "#ff9a3c"], [76, 34, "#e8454f"]], 1.8, "#ff9a3c") + "</g>";
+      s += (fed ? '<g transform="translate(0 -6)">' : "") + '<g class="fish fish-a">' + P("M36 40 Q46 32 56 40 Q46 48 36 40Z", "#ff9a3c", 2.2) + P("M56 40 L64 34 L64 46Z", "#ffb25b", 2) + C(41, 39, 1.6, OL, 0) + "</g>" + (fed ? "</g>" : "");
+      s += (fed ? '<g transform="translate(-14 -22)">' : "") + '<g class="fish fish-b">' + P("M70 56 Q78 50 86 56 Q78 62 70 56Z", "#ff6b9d", 2) + P("M86 56 L92 51 L92 61Z", "#ff9ec0", 2) + C(74, 55, 1.4, OL, 0) + "</g>" + (fed ? "</g>" : "");
+      s += (fed ? '<g transform="translate(6 -22)">' : "") + '<g class="fish fish-c">' + P("M24 58 Q31 52 38 58 Q31 64 24 58Z", "#4db8ff", 2) + P("M38 58 L43 54 L43 62Z", "#8fd0ff", 2) + C(28, 57, 1.3, OL, 0) + "</g>" + (fed ? "</g>" : "");
+      if (fed) s += '<g fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"><circle cx="40" cy="30" r="2.4"/><circle cx="62" cy="31" r="2"/><circle cx="30" cy="34" r="1.8"/></g>';
       s += '<g class="bubbles" fill="#fff" fill-opacity=".6" stroke="#fff"><circle cx="50" cy="62" r="2.4"/><circle cx="54" cy="52" r="1.8"/><circle cx="48" cy="44" r="2.2"/></g>';
       s += flower(46, 73, 3.2, "#ff9ec0", "#ffd23f") + ST(74, 76, 4, "#ffb25b", 1.4) + C(100, 34, 1.8, "#fff", 0, 'opacity=".8"') + C(95, 30, 1.1, "#fff", 0, 'opacity=".8"');
       s += L("M18 28 L18 52", "#fff", 3.4, 0.5) + L("M26 28 L26 34", "#fff", 3.4, 0.5) + R(10, 18, 100, 8, 4, WOOD_D, 3) + R(80, 14, 20, 6, 2, "#fff8c0", 2);
@@ -965,6 +969,87 @@
       sparkle(26, 18, 7, "#fff6b0") + sparkle(98, 14, 6, "#ffd23f") + sparkle(60, 8, 5, "#fff")
     );
   };
+  /* ---------- handmade wooden things from the woodshop ---------- */
+  FURN.rockinghorse = function () {
+    return (
+      shadow(60, 112, 50) +
+      P("M8 100 Q60 124 112 100", "none", 0) + L("M8 98 Q60 122 112 98", OL, 9) + L("M8 98 Q60 122 112 98", WOOD_D, 5) +
+      L("M34 106 L40 76 M86 106 L80 76", OL, 7) + L("M34 106 L40 76 M86 106 L80 76", WOOD, 3.6) +
+      P("M28 78 Q30 62 48 62 L78 62 Q92 62 92 76 Q92 84 82 84 L38 84 Q28 84 28 78Z", WOOD_L, 3) +
+      P("M76 64 L84 30 Q86 22 94 22 Q106 24 108 36 L104 40 Q98 36 94 40 L90 64Z", WOOD_L, 3) +
+      P("M86 26 Q80 30 78 44 Q76 54 80 62 L74 62 Q70 46 76 32Z", "#ff6b9d", 2.4) + P("M86 22 L88 12 L94 22Z", WOOD_L, 2.4) +
+      C(97, 32, 2.2, OL, 0) + C(106, 38, 1.4, OL, 0) + L("M98 44 L100 54", OL, 2) +
+      R(46, 58, 24, 8, 3, "#e8454f", 2.4) + C(58, 70, 3, "#ffd23f", 1.6) +
+      P("M28 74 Q14 74 12 88 Q20 84 28 82Z", "#ff6b9d", 2.4) + L("M38 66 Q50 64 60 66", "#fff", 3, 0.5)
+    );
+  };
+  FURN.rockingchair = function () {
+    return (
+      shadow(60, 112, 46) +
+      L("M14 104 Q60 120 106 104", OL, 8) + L("M14 104 Q60 120 106 104", WOOD_D, 4.4) +
+      L("M30 110 L32 70 M88 110 L86 70", OL, 7) + L("M30 110 L32 70 M88 110 L86 70", WOOD, 3.6) +
+      R(26, 12, 10, 64, 4, WOOD, 3) + R(84, 12, 10, 64, 4, WOOD, 3) + R(30, 8, 60, 12, 5, WOOD_L, 3) +
+      R(40, 22, 7, 46, 2, WOOD_L, 2.2) + R(56, 22, 7, 46, 2, WOOD_L, 2.2) + R(72, 22, 7, 46, 2, WOOD_L, 2.2) +
+      R(20, 66, 80, 12, 4, WOOD_L, 3) + R(26, 58, 68, 12, 6, "#8fd9c4", 2.6) + L("M34 62 H86", "#fff", 2, 0.5) +
+      L("M16 50 H34 M86 50 H104", OL, 6) + L("M16 50 H34 M86 50 H104", WOOD_D, 3)
+    );
+  };
+  FURN.woodtrain = function () {
+    var wh = function (x) {
+      return C(x, 98, 9, WOOD_D, 2.6) + C(x, 98, 3.2, "#ffd23f", 1.6);
+    };
+    return (
+      shadow(60, 112, 54) +
+      R(8, 60, 42, 30, 5, "#e8454f", 3) + R(14, 40, 26, 24, 3, WOOD_L, 3) + R(10, 34, 34, 8, 3, "#e8454f", 2.6) + R(18, 46, 12, 10, 2, "#bfe6ff", 2) +
+      R(44, 50, 10, 14, 2, OL, 0) + R(42, 44, 14, 8, 3, "#4a3a38", 2.2) + P("M50 70 L56 84 L44 84Z", "#ffd23f", 2) +
+      R(64, 62, 46, 28, 5, "#4db8ff", 3) + R(70, 52, 34, 12, 3, WOOD_L, 2.4) + C(76, 52, 5, "#3ecf8e", 2) + R(86, 46, 10, 10, 2, "#ffd23f", 2) +
+      L("M50 84 H66", OL, 3) + wh(20) + wh(40) + wh(74) + wh(100) + L("M34 30 Q30 20 38 14 Q46 10 44 4", "#fff", 4, 0.75)
+    );
+  };
+  FURN.blocks = function () {
+    var blk = function (x, y, s, c, ch) {
+      return R(x, y, s, s, 3, c, 3) + R(x + 4, y + 4, s - 8, s - 8, 2, "none", 1.4, 'opacity=".45"') + '<text x="' + (x + s / 2) + '" y="' + (y + s / 2 + 6) + '" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="17" fill="#fff" stroke="' + OL + '" stroke-width="1" text-anchor="middle">' + ch + "</text>";
+    };
+    return shadow(60, 112, 50) + blk(14, 76, 32, "#ff6b9d", "가") + blk(46, 76, 32, "#4db8ff", "나") + blk(78, 76, 32, "#3ecf8e", "다") + blk(30, 44, 32, "#ffd23f", "A") + blk(62, 44, 32, "#b388ff", "B") + blk(46, 12, 32, WOOD, "★");
+  };
+  FURN.birdhouse = function () {
+    return (
+      shadow(60, 112, 30) +
+      R(54, 64, 12, 48, 2, WOOD_D, 3) + R(40, 106, 40, 7, 3, WOOD_D, 2.4) +
+      R(32, 30, 56, 38, 4, WOOD_L, 3) + P("M24 34 L60 6 L96 34Z", "#e8454f", 3) + L("M34 30 L60 11", "#fff", 2.4, 0.4) +
+      C(60, 46, 9, "#5a3a28", 2.6) + R(56, 58, 8, 4, 2, WOOD_D, 2) + L("M60 62 V68", OL, 2.4) +
+      '<g class="peek-bird">' + C(60, 46, 6, "#ffd23f", 1.8) + C(58, 45, 1.2, OL, 0) + P("M54 47 L50 48 L54 49Z", "#ff9a3c", 1.2) + "</g>" +
+      flower(38, 26, 3, "#ff9ec0", "#ffd23f") + flower(82, 26, 3, "#fff", "#ffd23f")
+    );
+  };
+  FURN.bench = function () {
+    return (
+      shadow(60, 112, 56) +
+      R(14, 86, 8, 24, 2, WOOD_D, 2.6) + R(98, 86, 8, 24, 2, WOOD_D, 2.6) +
+      R(6, 74, 108, 10, 4, WOOD_L, 3) + R(6, 84, 108, 6, 3, WOOD, 2.4) +
+      R(12, 38, 96, 10, 4, WOOD_L, 3) + R(12, 52, 96, 10, 4, WOOD_L, 3) + R(16, 34, 8, 42, 2, WOOD, 2.6) + R(96, 34, 8, 42, 2, WOOD, 2.6) +
+      L("M30 42 H60 M44 56 H84", "#fff", 2, 0.45) + P(heartPath(60, 46, 4), "#ff9ec0", 1.4)
+    );
+  };
+  FURN.cuckoo = function () {
+    return (
+      shadow(60, 112, 26) +
+      L("M52 70 V100 M68 70 V96", "#8e8680", 2) + P("M48 100 L52 92 L56 100 L52 110Z", "#ffd23f", 1.8) + P("M64 96 L68 88 L72 96 L68 106Z", "#ffd23f", 1.8) +
+      R(28, 30, 64, 46, 4, WOOD, 3) + P("M18 34 L60 2 L102 34Z", WOOD_D, 3) + L("M26 30 L60 8", "#fff", 2.4, 0.35) +
+      R(50, 14, 20, 14, 3, "#5a3a28", 2.4) + '<g class="cuckoo-bird">' + C(60, 20, 5, "#ff9ec0", 1.6) + P("M54 20 L49 21 L54 23Z", "#ff9a3c", 1.2) + C(58, 19, 1, OL, 0) + "</g>" +
+      C(60, 52, 15, "#fffaf0", 2.6) + L("M60 52 V42 M60 52 L68 56", OL, 2.2) + C(60, 52, 1.8, OL, 0) +
+      P("M30 76 Q44 84 60 76 Q76 84 90 76", "none", 2.4) + L("M34 34 L44 34 M76 34 L86 34", "#ffd23f", 3)
+    );
+  };
+  FURN.toybox = function () {
+    return (
+      shadow(60, 112, 52) +
+      R(12, 52, 96, 56, 6, WOOD, 3) + L("M12 70 H108 M12 88 H108", WOOD_D, 2, 0.7) + P("M10 54 L22 30 L98 30 L110 54Z", WOOD_L, 3) +
+      R(44, 64, 32, 28, 5, "#fff3dc", 2.4) + '<text x="60" y="84" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="14" fill="#e8454f" text-anchor="middle">TOYS</text>' +
+      C(30, 26, 9, "#ff6b9d", 2.4) + R(54, 14, 16, 16, 3, "#4db8ff", 2.4) + P("M82 30 L90 10 L98 30Z", "#ffd23f", 2.4) + L("M32 18 L30 10", OL, 2) +
+      C(20, 104, 3, WOOD_D, 1.6) + C(100, 104, 3, WOOD_D, 1.6)
+    );
+  };
   /* up to three stuffed animals snuggled on the quilt next to her */
   var BED_SLOTS = [[96, 76, 0.22], [88, 90, 0.27], [66, 91, 0.3]];
   function bedPlushies(list) {
@@ -980,7 +1065,7 @@
     }
     return s;
   }
-  var FURN_KEYS = ["bed", "table", "shelf", "tv", "sofa", "flowers", "toy", "lamp", "piano", "aquarium", "rug", "stove", "fridge", "plant", "plush", "clock", "painting", "cushion", "teatable", "musicbox", "vanity", "fairylights", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino", "armchair", "beanbag", "wardrobe", "nightstand", "diningtable", "playtent", "dollhouse", "easel", "globe", "treasurechest"];
+  var FURN_KEYS = ["bed", "table", "shelf", "tv", "sofa", "flowers", "toy", "lamp", "piano", "aquarium", "rug", "stove", "fridge", "plant", "plush", "clock", "painting", "cushion", "teatable", "musicbox", "vanity", "fairylights", "plushunicorn", "plushbunny", "plushcat", "plushpanda", "plushpuppy", "plushsheep", "plushpenguin", "plushfrog", "plushdino", "armchair", "beanbag", "wardrobe", "nightstand", "diningtable", "playtent", "dollhouse", "easel", "globe", "treasurechest", "rockinghorse", "rockingchair", "woodtrain", "blocks", "birdhouse", "bench", "cuckoo", "toybox"];
 
   function furnitureSVG(key, opts) {
     opts = opts || {};

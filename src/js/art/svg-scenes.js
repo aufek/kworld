@@ -194,22 +194,26 @@
     var W = TT.WORLD;
     var rows = W.MAP_ROWS;
     var lanes = W.MAP_LANES;
+    var H = W.MAP_VIEW.h;
     var i;
-    s += R(0, 0, 840, 480, 0, "#a9e09a", 0);
-    [[130, 168, 150, 40], [470, 318, 190, 46], [300, 460, 200, 34], [560, 30, 170, 36], [80, 330, 90, 40]].forEach(function (g) {
+    s += R(0, 0, 840, H, 0, "#a9e09a", 0);
+    [[130, 168, 150, 40], [470, 318, 190, 46], [300, 460, 200, 34], [560, 30, 170, 36], [80, 330, 90, 40], [260, 560, 180, 30]].forEach(function (g) {
       s += E(g[0], g[1], g[2], g[3], "#9fd990", 0, 'opacity=".7"');
     });
 
     /* the coast */
-    var sandEdge = "M690 -10 C674 80 706 150 684 240 C666 330 702 400 680 490";
-    var seaEdge = "M790 -10 C770 80 802 160 780 250 C764 340 796 420 774 490";
+    var sandEdge = "M690 -10 C674 80 706 150 684 240 C666 330 702 400 680 490 C670 540 690 570 684 " + (H + 10);
+    var seaEdge = "M790 -10 C770 80 802 160 780 250 C764 340 796 420 774 490 C766 540 792 570 786 " + (H + 10);
     s += P(sandEdge + " H850 V-10Z", "#f8e3ac", 0) + L(sandEdge, "#e6c986", 4);
     s += P(seaEdge + " H850 V-10Z", "#6cc4ee", 0) + L(seaEdge, "#fff", 7) + '<g class="river-shimmer">';
-    [[812, 40], [820, 120], [806, 196], [818, 262], [804, 330], [822, 420], [800, 456]].forEach(function (w, k) {
+    [[812, 40], [820, 120], [806, 196], [818, 262], [804, 330], [822, 420], [800, 456], [818, 520], [808, 570]].forEach(function (w, k) {
       s += '<g class="twinkle" style="animation-delay:' + ((k * 0.43) % 2).toFixed(2) + 's">' + L("M" + (w[0] - 12) + " " + w[1] + " q6 -5 12 0 t12 0", "#fff", 2.4, 0.8) + "</g>";
     });
     s += "</g>";
     s += P("M802 376 L836 376 L828 388 L808 388Z", "#ff6b8a", 2.4) + L("M818 376 V348", OL, 2) + P("M820 350 L820 372 L836 372Z", "#fff", 2);
+    /* the airport's runway on the sand, with a little plane waiting on it */
+    s += R(710, 318, 30, 118, 6, "#8e96a6", 2.6) + L("M725 326 V428", "#fff", 2.6, 0.9, 'stroke-dasharray="9 8"');
+    s += '<g transform="translate(725 352)">' + P("M0 -16 C3 -16 4 -10 4 -4 L16 3 L16 7 L4 4 L3 12 L8 16 L8 18 L0 16 L-8 18 L-8 16 L-3 12 L-4 4 L-16 7 L-16 3 L-4 -4 C-4 -10 -3 -16 0 -16Z", "#fff", 2) + L("M-12 4 L-4 2 M12 4 L4 2", "#ff6b9d", 2) + "</g>";
     function palm(x, y) {
       var p = E(x, y + 2, 20, 5, OL, 0, 'opacity=".14"') + P("M" + (x - 3) + " " + y + " Q" + (x + 5) + " " + (y - 22) + " " + x + " " + (y - 42) + " L" + (x + 7) + " " + (y - 42) + " Q" + (x + 11) + " " + (y - 20) + " " + (x + 5) + " " + y + "Z", "#b07a48", 2.4);
       [[-26, -34], [26, -34], [-18, -58], [20, -58]].forEach(function (fr, k) {
@@ -217,8 +221,8 @@
       });
       return p + C(x + 3, y - 41, 4, "#8a5a3c", 1.8);
     }
-    s += palm(766, 190) + palm(722, 428);
-    s += ST(712, 322, 8, "#ff8f66", 1.6) + P("M748 346 Q742 334 754 332 Q766 334 760 346Z", "#ffb3cf", 1.8);
+    s += palm(766, 190) + palm(764, 470);
+    s += ST(762, 300, 8, "#ff8f66", 1.6) + P("M752 112 Q746 100 758 98 Q770 100 764 112Z", "#ffb3cf", 1.8);
 
     /* streets: all the kerbs first, then all the paving, so corners merge */
     var left = lanes[0];
@@ -241,13 +245,16 @@
       for (i = right + 18; i < bd.x + 14; i += 11) s += L("M" + i + " " + (bd.y - 10) + " V" + (bd.y + 10), "#a8794a", 2, 0.8);
     });
 
-    /* the park: a hedged lawn with a pond, right on the bottom street */
+    /* the park: a hedged lawn with a pond, right on its street */
+    var pk = W.PLACE_POS && W.MAP_BUILDINGS.filter(function (b) { return b.key === "park"; })[0];
+    var py = pk ? pk.door.y - 432 : 0;
+    s += '<g transform="translate(0 ' + py + ')">';
     s += R(350, 338, 170, 76, 18, "#85d47a", 3) + R(358, 345, 154, 62, 13, "#98de8a", 0);
     s += E(474, 378, 34, 19, "#5aaee0", 3) + E(474, 378, 27, 13, "#8fd0f5", 0) + L("M456 375 q6 -3 12 0 M478 384 q6 -3 12 0", "#fff", 2, 0.8);
     [[466, 372], [486, 380]].forEach(function (d) {
       s += E(d[0], d[1] + 3, 6, 4, "#ffe14d", 1.8) + C(d[0] + 4, d[1] - 2, 3.4, "#ffe14d", 1.8) + P("M" + (d[0] + 7) + " " + (d[1] - 2) + " l4 1 l-4 2Z", "#ff9a3c", 1);
     });
-    s += flowerPatch(368, 392, 0.6) + flowerPatch(448, 356, 0.5, ["#fff", "#ffd23f", "#ff9ec0"]);
+    s += flowerPatch(368, 392, 0.6) + flowerPatch(448, 356, 0.5, ["#fff", "#ffd23f", "#ff9ec0"]) + "</g>";
 
     /* a patch of ground under every building */
     W.MAP_BUILDINGS.forEach(function (b) {
@@ -256,13 +263,18 @@
     });
 
     /* trees and flowers in the gaps between the streets */
+    var r0 = rows[0] + 50;
+    var r1 = rows[1] + 50;
+    var r2 = rows[2] + 50;
+    var r3 = rows[3] + 30;
     s += cherry(58, 40, 0.62) + pine(184, 42, 0.75) + pine(334, 40, 0.65) + cherry(486, 42, 0.64) + pine(622, 42, 0.75);
-    s += pine(66, 184, 0.75) + cherry(184, 186, 0.62) + pine(486, 184, 0.72) + cherry(610, 186, 0.6);
-    s += cherry(66, 334, 0.6) + pine(184, 336, 0.7) + pine(298, 334, 0.62);
-    s += flowerPatch(262, 168, 0.8) + flowerPatch(412, 170, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]) + flowerPatch(540, 168, 0.8, ["#b388ff", "#fff", "#ff9ec0"]);
-    s += flowerPatch(120, 320, 0.8) + flowerPatch(410, 316, 0.8) + flowerPatch(546, 318, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]);
-    s += bush(70, 466, 0.8) + flowerPatch(150, 462, 0.8) + bush(226, 468, 0.75) + flowerPatch(300, 462, 0.8, ["#b388ff", "#fff", "#ff9ec0"]) + bush(384, 466, 0.8) + flowerPatch(470, 462, 0.8) + bush(556, 468, 0.75) + flowerPatch(624, 462, 0.8);
-    return svgWrap("0 0 840 480", s, "map-svg map-backdrop", { par: "none" });
+    s += pine(66, r0, 0.7) + cherry(184, r0, 0.6) + pine(486, r0, 0.68) + cherry(610, r0, 0.58);
+    s += cherry(66, r1, 0.58) + pine(184, r1, 0.66) + pine(298, r1, 0.6);
+    s += flowerPatch(262, r0 - 14, 0.8) + flowerPatch(412, r0 - 12, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]) + flowerPatch(540, r0 - 14, 0.8, ["#b388ff", "#fff", "#ff9ec0"]);
+    s += flowerPatch(120, r1 - 14, 0.8) + flowerPatch(546, r1 - 16, 0.8, ["#fff", "#ffd23f", "#ff9ec0"]);
+    s += pine(54, r2, 0.62) + cherry(258, r2, 0.56) + pine(380, r2, 0.6) + cherry(610, r2, 0.56) + flowerPatch(190, r2 - 12, 0.7) + flowerPatch(440, r2 - 12, 0.7, ["#b388ff", "#fff", "#ff9ec0"]);
+    s += bush(56, r3, 0.7) + flowerPatch(250, r3 - 2, 0.7) + bush(312, r3, 0.66) + flowerPatch(390, r3 - 2, 0.7, ["#b388ff", "#fff", "#ff9ec0"]) + bush(600, r3, 0.66) + flowerPatch(630, r3 - 2, 0.7);
+    return svgWrap("0 0 840 " + H, s, "map-svg map-backdrop", { par: "none" });
   }
   /* =====================================================
      MAP BUILDINGS (viewBox 0 0 80 80)
@@ -359,6 +371,42 @@
         C(40, 28, 8.5, "#fff", 2.4) + L("M33 30 Q40 22 47 30 M36 31 L44 31", "#ff5d8f", 1.8) + C(40, 24, 2.2, "#ffd9bf", 1.2) + ST(22, 22, 4, "#ffd23f", 1.2) + ST(58, 22, 4, "#ffd23f", 1.2) +
         win(16, 42, 14, 14, "#fff3fa") + R(36, 46, 14, 24, 7, "#c98a52", 2.6) + C(46, 58, 1.4, "#ffd23f", 0) + win(54, 42, 10, 14, "#fff3fa") +
         P("M20 62 Q24 56 28 62 L26 66 L22 66Z", "#ffb6d9", 1.6) + L("M22 60 L24 54 M26 60 L24 54", "#ff7aa8", 1.4) + flowerBox(52, 62)
+      );
+    },
+    woodshop: function () {
+      var logs = "";
+      [[10, 64], [18, 64], [14, 57]].forEach(function (g) {
+        logs += C(g[0], g[1], 4.2, "#d9a46a", 1.8) + C(g[0], g[1], 1.8, "none", 1.1);
+      });
+      return (
+        R(14, 32, 54, 38, 3, "#c98a52", 3) + L("M14 41 H68 M14 50 H68 M14 59 H68", "#a8693a", 1.6, 0.8) + P("M8 34 L41 12 L74 34Z", "#8a5a3c", 3) + L("M18 32 L41 17", "#fff", 2.4, 0.35) +
+        R(26, 4, 30, 12, 4, "#fff3dc", 2.4) + L("M31 13 L39 6 M36 13 L44 6", "#8a5a3c", 2.4) + P("M44 7 L52 7 L52 12 L44 12Z", "#9aa3b2", 1.6) +
+        win(20, 40, 14, 12, "#fff3d6") + R(42, 46, 16, 24, 3, "#7a4a2a", 2.6) + C(54, 58, 1.4, "#ffd23f", 0) + logs + R(62, 52, 12, 18, 2, "#d9a46a", 2) + L("M64 56 H72 M64 62 H72", "#a8693a", 1.4)
+      );
+    },
+    castle: function () {
+      var crenels = function (x, y, w, n) {
+        var c = "";
+        var sw = w / (n * 2 - 1);
+        for (var k = 0; k < n; k++) c += R(x + k * sw * 2, y, sw, 6, 0.5, "#e9e2f4", 2);
+        return c;
+      };
+      return (
+        R(16, 30, 48, 40, 2, "#e9e2f4", 3) + crenels(16, 24, 48, 5) +
+        R(2, 22, 16, 48, 2, "#ddd3ee", 3) + P("M0 24 L10 4 L20 24Z", "#b388ff", 3) + R(62, 22, 16, 48, 2, "#ddd3ee", 3) + P("M60 24 L70 4 L80 24Z", "#b388ff", 3) +
+        L("M10 4 V-6", OL, 1.8) + P("M10 -6 L18 -3 L10 0Z", "#ff6b9d", 1.4) + L("M70 4 V-6", OL, 1.8) + P("M70 -6 L78 -3 L70 0Z", "#ffd23f", 1.4) +
+        P("M30 70 V54 Q40 42 50 54 V70Z", "#8a5a3c", 2.6) + L("M35 56 V70 M40 50 V70 M45 56 V70", "#6b3f2a", 1.4, 0.8) +
+        P("M6 38 Q10 32 14 38 V46 H6Z", "#bfe6ff", 2) + P("M66 38 Q70 32 74 38 V46 H66Z", "#bfe6ff", 2) + P("M24 38 Q28 33 32 38 V44 H24Z", "#bfe6ff", 2) + P("M48 38 Q52 33 56 38 V44 H48Z", "#bfe6ff", 2) +
+        R(36, 32, 8, 6, 1, "#ffd23f", 1.6) + P("M36 32 L37 28 L40 31 L43 28 L44 32Z", "#ffd23f", 1.4)
+      );
+    },
+    airport: function () {
+      return (
+        R(6, 40, 68, 30, 4, "#e6f2ff", 3) + P("M4 42 Q40 26 76 42Z", "#7fc4f5", 3) + R(10, 48, 60, 12, 3, "#bfe6ff", 2.4) + L("M22 48 V60 M34 48 V60 M46 48 V60 M58 48 V60", OL, 1.4, 0.6) +
+        R(32, 60, 16, 10, 2, "#9aa3b2", 2.2) + L("M40 60 V70", OL, 1.4) +
+        R(54, 6, 10, 36, 2, "#fff", 2.6) + R(50, 0, 18, 10, 3, "#bfe6ff", 2.4) + L("M54 5 H64", OL, 1.2, 0.6) + C(59, -4, 2, "#ff6b6b", 1.2) +
+        '<g transform="translate(24 20) rotate(-14)">' + P("M-14 0 C-14 -3 -10 -4 0 -4 L10 -4 C14 -4 16 -2 16 0 C16 2 14 3 10 3 L-10 3 C-13 3 -14 2 -14 0Z", "#fff", 2) +
+        P("M-2 -1 L-8 -12 L-4 -12 L6 -1Z", "#ff6b9d", 1.6) + P("M-2 2 L-6 9 L-3 9 L5 2Z", "#ff6b9d", 1.6) + P("M-12 -1 L-15 -8 L-12 -8 L-8 -2Z", "#ff6b9d", 1.4) + C(6, -1, 1, "#4db8ff", 0) + C(10, -1, 1, "#4db8ff", 0) + "</g>"
       );
     },
     school: function () {
@@ -952,6 +1000,23 @@
         for (i = 0; i < 5; i++) s += R(691 + i * 11, 268 + (i % 2) * 4, 9, 29 - (i % 2) * 4, 2, tin[i], 1.6) + L("M" + (691 + i * 11) + " " + (276 + (i % 2) * 4) + " h9", "#fff", 1.6, 0.8) + R(691 + i * 11, 316 + ((i + 1) % 2) * 3, 9, 29 - ((i + 1) % 2) * 3, 4, tin[(i + 3) % 5], 1.6) + R(691 + i * 11, 312 + ((i + 1) % 2) * 3, 9, 5, 1, "#c98a52", 1.4);
         /* a basket of vegetables and a bag of carrots */
         s += feet(796, 56) + P("M776 318 H818 L811 352 H783Z", "#d9a46a", 2.8) + R(773, 312, 48, 9, 3, "#e8b87a", 2.4) + L("M780 328 H814 M782 338 H812", "#a8794a", 1.8) + P("M786 312 L792 292 L798 312Z", "#ff8a3c", 2) + P("M800 312 L808 290 L813 312Z", "#ff8a3c", 2) + P("M788 292 L792 284 L796 292Z", "#4fbf6b", 1.6) + P("M804 290 L809 282 L812 290Z", "#4fbf6b", 1.6) + C(795, 308, 7, "#e8454f", 2) + L("M795 300 l-2 -5", "#2d9b66", 2);
+        break;
+      case "woodshop":
+        s += topStrings(["#ffe08a", "#ffc6a0", "#fff8e0"]);
+        /* pegboard of tools over a sturdy workbench */
+        s += R(22, 124, 122, 104, 6, "#e8c28e", 3.2);
+        for (i = 0; i < 6; i++) for (b = 0; b < 5; b++) s += C(34 + i * 20, 136 + b * 20, 1.6, "#a8794a", 0);
+        s += P("M34 150 L92 150 L92 168 L44 168 Q34 168 34 160Z", "#cfd6e4", 2.4) + L("M40 168 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5", OL, 1.4) + R(92, 146, 22, 26, 6, "#e8454f", 2.4);
+        s += R(40, 186, 8, 34, 2, "#c98a52", 2) + R(30, 178, 28, 12, 3, "#8e96a6", 2.4) + L("M76 184 L104 214", "#4db8ff", 6) + C(72, 180, 7, "none", 3) + R(118, 182, 8, 38, 3, "#ffd23f", 2.2) + P("M114 182 L130 182 L126 174 L118 174Z", "#8e96a6", 2);
+        s += feet(82, 140) + leg(24, 290) + leg(134, 290) + R(16, 276, 134, 14, 4, "#c98a52", 2.8) + R(30, 320, 106, 8, 3, "#a8794a", 2.4);
+        s += R(40, 254, 60, 22, 3, "#f0d3a4", 2.4) + L("M50 254 V276 M64 254 V276", "#d9a46a", 1.6) + P("M106 276 L112 258 L122 258 L128 276Z", "#f6e3c4", 2) + C(117, 252, 6, "#ff9ec0", 2);
+        s += '<g fill="#f6d9a8" stroke="none">' + "<circle cx='60' cy='352' r='5'/><circle cx='70' cy='350' r='4'/><circle cx='104' cy='352' r='4'/></g>";
+        /* planks leaning on the wall and a sawhorse with a plank on it */
+        s += feet(716, 90);
+        [[668, "#d9a46a"], [684, "#c98a52"], [700, "#e8b87a"]].forEach(function (pl, k) {
+          s += P("M" + pl[0] + " 352 L" + (pl[0] + 20) + " 352 L" + (pl[0] + 34) + " " + (170 + k * 12) + " L" + (pl[0] + 18) + " " + (168 + k * 12) + "Z", pl[1], 2.6);
+        });
+        s += feet(790, 80) + L("M762 352 L776 300 M818 352 L804 300", "#8a5a3c", 6) + L("M762 352 L776 300 M818 352 L804 300", "#c98a52", 3) + R(748, 290, 84, 12, 3, "#e8b87a", 2.6) + L("M760 296 H820", "#c98a52", 1.4, 0.8);
         break;
       default:
         break;
@@ -1662,6 +1727,15 @@
     s += sparkle(430, 190, 6, "#fff", "sparkle-dot");
     return svgWrap("0 0 840 480", s, "shop-svg");
   }
+  /* drawing helpers shared with svg-world.js (castle, airport, countries) */
+  TT.art._sc = {
+    OL: OL, f: f, P: P, L: L, C: C, E: E, R: R, ST: ST, starPath: starPath, sparkle: sparkle, heartPath: heartPath, flower: flower, cloud: cloud,
+    pine: pine, cherry: cherry, bush: bush, flowerPatch: flowerPatch, halo: halo, fairyString: fairyString, bunting: bunting, windowSVG: windowSVG,
+    lg: lg, lg3: lg3, rg: rg, mix: mix, lighten: lighten, darken: darken, svgWrap: svgWrap,
+    reset: function () {
+      defsAcc = [];
+    }
+  };
   TT.art.shopBackdropSVG = shopBackdropSVG;
   TT.art.fishShadowSVG = fishShadowSVG;
   TT.art.parkCatchSVG = parkCatchSVG;

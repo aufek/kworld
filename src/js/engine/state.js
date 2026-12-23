@@ -13,6 +13,7 @@
   var listeners = {};
   var timers = [];
   var nextPlacementId = 1;
+  var MAX_PHOTOS = 30;
 
   function defaultData() {
     return {
@@ -82,6 +83,11 @@
       quizStreak: 0,
       fishCaught: 0,
       ducksFed: 0,
+      fishFed: 0,
+      photos: [],
+      photosTaken: 0,
+      stamps: {},
+      flights: 0,
       unlockedStickers: {},
       caughtFish: {},
       bakeryOrdersDone: 0,
@@ -178,6 +184,11 @@
       quizStreak: data.quizStreak,
       fishCaught: data.fishCaught,
       ducksFed: data.ducksFed,
+      fishFed: data.fishFed,
+      photos: data.photos,
+      photosTaken: data.photosTaken,
+      stamps: data.stamps,
+      flights: data.flights,
       unlockedStickers: data.unlockedStickers,
       caughtFish: data.caughtFish,
       bakeryOrdersDone: data.bakeryOrdersDone,
@@ -679,8 +690,16 @@
         hair: TT.DATA.HAIR[h.hair] || h.hair === "bald" ? h.hair : p.hair,
         hairC: typeof h.hairC === "string" && /^#[0-9a-f]{6}$/i.test(h.hairC) ? h.hairC : p.hairC,
         x: typeof h.x === "number" && isFinite(h.x) ? h.x : null,
-        y: typeof h.y === "number" && isFinite(h.y) ? h.y : null
+        y: typeof h.y === "number" && isFinite(h.y) ? h.y : null,
+        pose: typeof h.pose === "string" && /^(stand|wave|dance|sit|spin|jump|sleep|cheer)$/.test(h.pose) ? h.pose : "stand",
+        follow: !!h.follow
       };
+    });
+    /* at most three of them come along on outings */
+    data.housemates.filter(function (h) {
+      return h.follow;
+    }).slice(3).forEach(function (h) {
+      h.follow = false;
     });
     ["ownedAccessories", "ownedFurniture", "ownedGroceries", "ownedVehicles", "questProgress", "questClaimed", "discoveredWords", "visitedPlaces", "playgroundPlayed"].forEach(function (k) {
       if (!data[k] || typeof data[k] !== "object" || Array.isArray(data[k])) data[k] = {};
@@ -702,13 +721,25 @@
     data.matchGamesWon = count(data.matchGamesWon);
     data.fishCaught = count(data.fishCaught);
     data.ducksFed = count(data.ducksFed);
+    data.fishFed = count(data.fishFed);
+    data.photosTaken = count(data.photosTaken);
+    data.flights = count(data.flights);
+    data.stamps = plainObj(data.stamps);
+    Object.keys(data.stamps).forEach(function (k) {
+      if (!TT.DATA.COUNTRIES || !TT.DATA.COUNTRIES[k]) delete data.stamps[k];
+      else data.stamps[k] = true;
+    });
+    /* photos are small recipes (where, who, which pose), redrawn when shown */
+    data.photos = (Array.isArray(data.photos) ? data.photos : []).filter(function (ph) {
+      return ph && typeof ph === "object" && typeof ph.place === "string" && TT.WORLD.PLACES[ph.place] && ph.look && typeof ph.look === "object";
+    }).slice(-MAX_PHOTOS);
     data.quizStreak = count(data.quizStreak);
     if (data.soundMode !== "sound" && data.soundMode !== "name") data.soundMode = "sound";
     data.cart = [];
     data.riding = false;
     data.selling = false;
     data.place = "home";
-    if (!data.atPlace) data.atPlace = "home";
+    if (!data.atPlace || !TT.WORLD.PLACES[data.atPlace] || data.atPlace === "trip") data.atPlace = "home";
 
     data.placedItems.forEach(function (it) {
       if (it && typeof it.id === "string" && /^p(\d+)$/.test(it.id)) {

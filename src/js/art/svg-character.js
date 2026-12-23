@@ -1158,7 +1158,7 @@
   /* eye colours; the default is the plain dark eye */
   var IRIS = { dark: OL, brown: "#9a5f2c", blue: "#2f86d6", green: "#2f9d63", purple: "#8257cf" };
 
-  function faceSVG(S, expr, browC, gid, face) {
+  function faceSVG(S, expr, browC, gid, face, beard) {
     face = face || {};
     var kind = face.eyes || "round";
     var iris = IRIS[face.eyeColor] || OL;
@@ -1286,7 +1286,20 @@
     /* open eyes blink gently (CSS animates .eyes-blink); closed eyes stay still */
     var shut = expr === "sleepy" || expr === "eating" || (kind === "smile" && expr !== "sparkle");
     if (!shut) eyes = '<g class="eyes-blink" style="transform-origin:100px 94px">' + eyes + "</g>";
+    if (beard) s += beardSVG(browC);
     return s + brows + eyes + mouth;
+  }
+
+  /* a full, soft beard along the jaw with a little moustache; the mouth is drawn on top */
+  function beardSVG(c) {
+    var b = lighten(c, 0.2);
+    return (
+      '<g class="beard">' +
+      P("M55 100 Q56 141 100 147 Q144 141 145 100 Q138 121 121 125 Q110 121 100 123 Q90 121 79 125 Q62 121 55 100 Z", b, 2.8) +
+      L("M72 132 Q76 137 82 139 M118 139 Q124 137 128 132 M96 141 Q100 144 104 141", lighten(c, 0.45), 2, 0.7) +
+      P("M85 107.5 Q92 102 100 105.5 Q108 102 115 107.5 Q108 109.5 100 107.5 Q92 109.5 85 107.5 Z", b, 2.2) +
+      "</g>"
+    );
   }
 
   /* ---------- accessories ---------- */
@@ -1502,7 +1515,7 @@
     }
     upper += hp.mid;
     if (part !== "body") {
-      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid, o.face);
+      var headG = '<g transform="translate(0 ' + HEAD_DROP + ')"><g class="head">' + faceSVG(S, expr, darken(hairC, 0.15), gid, o.face, o.beard);
       headG += hp.front;
       if (out.gear) headG += out.gear;
       if (o.npcHat) headG += o.npcHat;
@@ -1594,15 +1607,18 @@
       skinTone: npc.skin || "peach",
       expression: npc.expression || "happy",
       accessories: {},
-      pose: "stand",
+      pose: npc.pose || "stand",
       npcFlag: true,
       npcHat: hat,
       glassesStyle: "round"
     };
-    if (npc.glasses) o.accessories = { face: "glasses" };
+    if (npc.accessories) o.accessories = Object.assign({}, npc.accessories);
+    if (npc.glasses) o.accessories.face = "glasses";
+    if (npc.beard) o.beard = true;
     var ci = charInner(o);
+    var poseCls = npc.pose ? " pose-" + ci.poseKey : "";
     return (
-      '<svg width="' + w + '" height="' + h + '" viewBox="0 0 200 260" class="char-svg npc-svg npc-' + (role || "npc") + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (role || "npc") + '" overflow="visible">' +
+      '<svg width="' + w + '" height="' + h + '" viewBox="0 0 200 260" class="char-svg npc-svg npc-' + (role || "npc") + poseCls + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (role || "npc") + '" overflow="visible">' +
       "<defs>" + ci.defs + "</defs>" + wrapPose(ci.content, ci.poseKey, ci.pc) + "</svg>"
     );
   }

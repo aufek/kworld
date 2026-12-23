@@ -34,6 +34,11 @@
       { id: "produce", label: "🍎 Fruit & Veg" },
       { id: "fresh", label: "🥖 Fresh" },
       { id: "pantry", label: "🍜 Pantry" }
+    ],
+    woodshop: [
+      { id: "toys", label: "🐴 Wooden Toys" },
+      { id: "furniture", label: "🪑 Furniture" },
+      { id: "decor", label: "🏡 Decor" }
     ]
   };
 
@@ -77,7 +82,7 @@
 
   /* catalog items whose category isn't one of this store's tabs fall back to
      a sensible tab so every existing (and future) catalog entry is sold. */
-  var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor" };
+  var CATEGORY_FALLBACK = { clothing: "special", furniture: "decor", woodshop: "decor" };
 
   function tabCategory(p, cat) {
     var tabs = tabsFor(p);
@@ -122,9 +127,15 @@
         });
       } else {
         Object.keys(C.FURNITURE).forEach(function (key) {
-          if (tabCategory("furniture", C.FURNITURE[key].category) === t) out.push(entry("furniture", key, C.FURNITURE[key]));
+          var f = C.FURNITURE[key];
+          if (f.shop !== "wood" && tabCategory("furniture", f.category) === t) out.push(entry("furniture", key, f));
         });
       }
+    } else if (p === "woodshop") {
+      Object.keys(C.FURNITURE).forEach(function (key) {
+        var f = C.FURNITURE[key];
+        if (f.shop === "wood" && tabCategory("woodshop", f.category) === t) out.push(entry("furniture", key, f));
+      });
     } else if (p === "bike" || p === "car") {
       Object.keys(C.VEHICLES).forEach(function (key) {
         if (vehicleShop(C.VEHICLES[key]) === p) out.push(entry("vehicle", key, C.VEHICLES[key]));
@@ -254,6 +265,7 @@
       width: Math.round(bw * scale),
       height: Math.round(bh * scale)
     });
+    if (TT.ui.appendFollowers) TT.ui.appendFollowers(slot);
   }
 
   /* ---------- keeper ---------- */

@@ -159,13 +159,22 @@
     dollhouse: { key: "dollhouse", name: "Dollhouse", ko: "인형의 집", rom: "inhyeongui jip", price: 18, category: "decor", defaultRoom: "upstairs", interactive: "toy", w: 96, h: 100 },
     easel: { key: "easel", name: "Painting Easel", ko: "이젤", rom: "ijel", price: 12, category: "interactive", defaultRoom: "upstairs", interactive: "easel", w: 84, h: 108 },
     globe: { key: "globe", name: "World Globe", ko: "지구본", rom: "jigubon", price: 11, category: "interactive", defaultRoom: "living", interactive: "globe", w: 64, h: 76 },
-    treasurechest: { key: "treasurechest", name: "Treasure Chest", ko: "보물 상자", rom: "bomul sangja", price: 14, category: "decor", defaultRoom: "basement", interactive: "chest", w: 80, h: 64 }
+    treasurechest: { key: "treasurechest", name: "Treasure Chest", ko: "보물 상자", rom: "bomul sangja", price: 14, category: "decor", defaultRoom: "basement", interactive: "chest", w: 80, h: 64 },
+    /* handmade in Mr Namu's woodshop (shop: "wood"), not sold in the furniture store */
+    rockinghorse: { key: "rockinghorse", name: "Rocking Horse", ko: "흔들 목마", rom: "heundeul mongma", price: 16, category: "toys", defaultRoom: "upstairs", interactive: "rock", w: 100, h: 88, shop: "wood" },
+    rockingchair: { key: "rockingchair", name: "Rocking Chair", ko: "흔들의자", rom: "heundeul-uija", price: 14, category: "furniture", defaultRoom: "living", interactive: "sofa", w: 86, h: 104, shop: "wood" },
+    woodtrain: { key: "woodtrain", name: "Wooden Train", ko: "나무 기차", rom: "namu gicha", price: 12, category: "toys", defaultRoom: "upstairs", interactive: "train", w: 116, h: 58, shop: "wood" },
+    blocks: { key: "blocks", name: "Wooden Blocks", ko: "나무 블록", rom: "namu beullok", price: 8, category: "toys", defaultRoom: "upstairs", interactive: "toy", w: 72, h: 64, shop: "wood" },
+    birdhouse: { key: "birdhouse", name: "Birdhouse", ko: "새집", rom: "saejip", price: 9, category: "decor", defaultRoom: "garden", interactive: "birdhouse", w: 58, h: 84, shop: "wood" },
+    bench: { key: "bench", name: "Wooden Bench", ko: "나무 벤치", rom: "namu benchi", price: 12, category: "furniture", defaultRoom: "garden", interactive: "sofa", w: 124, h: 70, shop: "wood" },
+    cuckoo: { key: "cuckoo", name: "Cuckoo Clock", ko: "뻐꾸기시계", rom: "ppeokkugi sigye", price: 15, category: "decor", defaultRoom: "living", interactive: "cuckoo", w: 60, h: 88, shop: "wood" },
+    toybox: { key: "toybox", name: "Toy Box", ko: "장난감 상자", rom: "jangnangam sangja", price: 11, category: "furniture", defaultRoom: "upstairs", interactive: "chest", w: 86, h: 64, shop: "wood" }
   };
 
   /* people who can move into the house; she can dress them up from the home screen */
   var PEOPLE = {
     mom: { key: "mom", name: "Mom", ko: "엄마", rom: "eomma", gender: "female", skin: "#ffe9d2", hairC: "#3a2a22", hair: "wavy", outfit: "sweater", h: 126, glasses: false },
-    dad: { key: "dad", name: "Dad", ko: "아빠", rom: "appa", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "hoodie", h: 134, glasses: true },
+    dad: { key: "dad", name: "Dad", ko: "아빠", rom: "appa", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "hoodie", h: 134, glasses: false, beard: true },
     grandma: { key: "grandma", name: "Grandma", ko: "할머니", rom: "halmeoni", gender: "female", skin: "#ffd9bf", hairC: "#cfcfcf", hair: "bun", outfit: "rainbow", h: 120, glasses: true },
     grandpa: { key: "grandpa", name: "Grandpa", ko: "할아버지", rom: "harabeoji", gender: "male", skin: "#f4c79f", hairC: "#e8e8e8", hair: "bald", outfit: "sweater", h: 126, glasses: true },
     brother: { key: "brother", name: "Little Brother", ko: "남동생", rom: "namdongsaeng", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "short", outfit: "soccer", h: 100, glasses: false },

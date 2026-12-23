@@ -137,6 +137,38 @@
       rom: "balle gyosil",
       hint: "Ms Bora's Ballet Class! Press <b>Start class</b>, listen to the Korean call and tap the matching move, or try each move for fun.",
       isStore: false
+    },
+    woodshop: {
+      key: "woodshop",
+      ko: "목공소",
+      en: "Woodworker",
+      rom: "mokgongso",
+      hint: "Welcome to Mr Namu's Woodshop! Everything here is made from wood: rocking horses, toy trains, birdhouses and more.",
+      isStore: true
+    },
+    castle: {
+      key: "castle",
+      ko: "성",
+      en: "Castle",
+      rom: "seong",
+      hint: "The Royal Castle! Sit on the throne, try on the crown, wake the friendly dragon or start a <b>Royal Ball</b>.",
+      isStore: false
+    },
+    airport: {
+      key: "airport",
+      ko: "공항",
+      en: "Airport",
+      rom: "gonghang",
+      hint: "The Airport! Tap a country on the board to fly there by airplane, and collect a passport stamp from each one.",
+      isStore: false
+    },
+    trip: {
+      key: "trip",
+      ko: "여행",
+      en: "Trip",
+      rom: "yeohaeng",
+      hint: "You're abroad! Tap the landmark, the animal and the food stall, and say hello the local way.",
+      isStore: false
     }
   };
 
@@ -160,15 +192,16 @@
     car: { sign: "자동차 가게 · Car Shop", wall: "#e4e8f0", floor: "#b8c0cf" },
     furniture: { sign: "가구 가게 · Furniture Shop", wall: "#fff0d0", floor: "#e0b07a" },
     petshop: { sign: "동물 가게 · Pet Shop", wall: "#dff7e8", floor: "#f4e4c4" },
-    grocery: { sign: "식료품점 · Grocery Store", wall: "#e8f8d6", floor: "#f0dcb4" }
+    grocery: { sign: "식료품점 · Grocery Store", wall: "#e8f8d6", floor: "#f0dcb4" },
+    woodshop: { sign: "목공소 · Woodworker", wall: "#f6e3c4", floor: "#d9a46a" }
   };
 
-  var MAP_VIEW = { w: 840, h: 480 };
+  var MAP_VIEW = { w: 840, h: 590 };
 
-  /* The town is a simple street grid (map units): three east-west streets
+  /* The town is a simple street grid (map units): four east-west streets
      joined by three north-south lanes. Every building stands just above its
      street, and the traveller walks the streets between the doors. */
-  var MAP_ROWS = [132, 282, 432];
+  var MAP_ROWS = [128, 268, 408, 548];
   var MAP_LANES = [22, 334, 654];
   var MAP_SPOTS = [
     { k: "hair", x: 110, row: 0 },
@@ -184,7 +217,10 @@
     { k: "shop", x: 258, row: 2 },
     { k: "park", x: 410, row: 2 },
     { k: "ballet", x: 564, row: 2 },
-    { k: "grocery", x: 724, row: 0 }
+    { k: "grocery", x: 724, row: 0 },
+    { k: "woodshop", x: 178, row: 3 },
+    { k: "castle", x: 494, row: 3 },
+    { k: "airport", x: 724, row: 3 }
   ];
   /* how far a building's centre sits above its street */
   var MAP_LIFT = 48;
@@ -211,6 +247,7 @@
   });
   PLACE_POS.closet = PLACE_POS.home;
   PLACE_POS.playground = PLACE_POS.school;
+  PLACE_POS.trip = PLACE_POS.airport;
 
   var SHOPKEEPERS = {
     hair: {
@@ -368,6 +405,29 @@
       leaveEn: "Thank you! Come again!",
       leaveRom: "gamsahamnida! tto oseyo!"
     },
+    woodshop: {
+      tag: "나무 아저씨 · Mr Namu",
+      gender: "male",
+      skin: "#f4c79f",
+      hairC: "#6b3f2a",
+      hair: "cap",
+      capC: "#c98a52",
+      outfit: "overalls",
+      h: 128,
+      glasses: false,
+      greetKo: "어서 오세요! 나무로 만들었어요.",
+      greetEn: "Welcome! I made all of these from wood. (Mr Namu)",
+      greetRom: "eoseo oseyo! namuro mandeureosseoyo.",
+      girlKo: "와! 나무 장난감이 많아요.",
+      girlEn: "Wow! There are lots of wooden toys.",
+      girlRom: "wa! namu jangnangami manayo.",
+      browseKo: "아주 튼튼해요!",
+      browseEn: "It's very sturdy! (Mr Namu)",
+      browseRom: "aju teunteunhaeyo!",
+      leaveKo: "감사합니다! 또 오세요!",
+      leaveEn: "Thank you! Come again!",
+      leaveRom: "gamsahamnida! tto oseyo!"
+    },
     bakery: {
       tag: "민호 셰프 · Chef Minho",
       gender: "male",
@@ -432,6 +492,22 @@
     doneRom: "choegoyeyo!"
   };
 
+  var ROYALS = {
+    queen: { tag: "여왕님 · The Queen", gender: "female", skin: "#ffe9d2", hairC: "#e0a64a", hair: "long", outfit: "princess", h: 132, glasses: false, accessories: { head: "crown" } },
+    king: { tag: "왕 · The King", gender: "male", skin: "#f4c79f", hairC: "#6b3f2a", hair: "short", outfit: "suit", h: 140, glasses: false, accessories: { head: "crown" } }
+  };
+
+  var PILOT = {
+    tag: "이 기장님 · Captain Lee",
+    gender: "female",
+    skin: "#ffd9bf",
+    hairC: "#2e2a26",
+    hair: "bob",
+    outfit: "sailor",
+    h: 130,
+    glasses: false
+  };
+
   var SHOPPERS = [
     { id: "mina", label: "Mina", gender: "female", skin: "#ffd9bf", hairC: "#6b3f2a", hair: "pigtails", outfit: "dress", h: 108, glasses: false },
     { id: "juno", label: "Juno", gender: "male", skin: "#f4c79f", hairC: "#2e2a26", hair: "cap", capC: "#3ecf8e", outfit: "overalls", h: 108, glasses: false },
@@ -462,6 +538,8 @@
     SHOPKEEPERS: SHOPKEEPERS,
     TEACHER: TEACHER,
     BALLET_TEACHER: BALLET_TEACHER,
+    ROYALS: ROYALS,
+    PILOT: PILOT,
     SHOPPERS: SHOPPERS
   };
 })();
